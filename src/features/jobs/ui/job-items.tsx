@@ -8,19 +8,22 @@ import { KIND_LABEL, MODE_LABEL, salaryLabel } from "../labels";
 interface JobItemProps {
   readonly job: Job;
   readonly company: Company | undefined;
-  readonly href: string;
   readonly now: Date;
 }
 
-function companyName(company: Company | undefined): string {
+export function companyName(company: Company | undefined): string {
   return company?.tradeName || company?.legalName || "Empresa";
 }
 
+export function jobHref(jobId: string): string {
+  return `/vacantes/${jobId}`;
+}
+
 // Fila de vacante: logo grande a la izquierda, título en dos líneas y datos clave.
-export function JobRow({ job, company, href, now }: JobItemProps) {
+export function JobRow({ job, company, now }: JobItemProps) {
   return (
     <li>
-      <Link href={href} className="pressable flex gap-4 p-4 hover:bg-muted/60 md:px-5">
+      <Link href={jobHref(job.id)} className="pressable flex gap-4 p-4 hover:bg-muted/60 md:px-5">
         <CompanyLogo name={companyName(company)} logoUrl={company?.logoUrl ?? null} />
         <span className="min-w-0 flex-1 space-y-1">
           <span className="line-clamp-2 block text-lg leading-snug font-semibold">{job.title}</span>
@@ -45,11 +48,11 @@ export function JobRow({ job, company, href, now }: JobItemProps) {
 }
 
 // Tarjeta para carruseles horizontales: la siguiente asoma para invitar a deslizar.
-export function JobCard({ job, company, href }: Omit<JobItemProps, "now">) {
+export function JobCard({ job, company }: Omit<JobItemProps, "now">) {
   return (
     <li className="w-[85%] shrink-0 snap-start sm:w-80">
       <Link
-        href={href}
+        href={jobHref(job.id)}
         className="pressable flex h-full flex-col gap-4 rounded-card border bg-card p-5 hover:border-primary/50"
       >
         <span className="flex items-center gap-3">

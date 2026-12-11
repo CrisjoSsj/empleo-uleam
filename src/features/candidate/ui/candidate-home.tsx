@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { User } from "@/shared/domain/types";
 import { formatRelative } from "@/shared/format";
 import { useDatabase } from "@/shared/storage/store";
@@ -9,7 +10,7 @@ import { SearchField } from "@/shared/ui/search-field";
 import { APPLICATION_STATUS, StatusBadge } from "@/shared/ui/status";
 import { CompanyLogo } from "@/features/company/ui/company-logo";
 import { isJobOpen } from "@/features/jobs/labels";
-import { JobCard } from "@/features/jobs/ui/job-items";
+import { JobCard, jobHref } from "@/features/jobs/ui/job-items";
 import { OpenJobsList } from "@/features/jobs/ui/open-jobs-list";
 
 export function CandidateHome({ user }: { readonly user: User }) {
@@ -36,12 +37,7 @@ export function CandidateHome({ user }: { readonly user: User }) {
           <Section title={`Para ${profile.career}`} index={0}>
             <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:scroll-px-0 md:px-0">
               {forCareer.map((job) => (
-                <JobCard
-                  key={job.id}
-                  job={job}
-                  company={db.companies.find((item) => item.id === job.companyId)}
-                  href="/candidato"
-                />
+                <JobCard key={job.id} job={job} company={db.companies.find((item) => item.id === job.companyId)} />
               ))}
             </ul>
           </Section>
@@ -60,17 +56,22 @@ export function CandidateHome({ user }: { readonly user: User }) {
                   const company = db.companies.find((item) => item.id === job?.companyId);
                   const name = company?.tradeName || company?.legalName || "Empresa";
                   return (
-                    <li key={application.id} className="flex gap-4 p-4 md:px-5">
-                      <CompanyLogo name={name} logoUrl={company?.logoUrl ?? null} />
-                      <span className="min-w-0 flex-1 space-y-2">
-                        <span className="block">
-                          <span className="line-clamp-2 block font-semibold">{job?.title}</span>
-                          <span className="block truncate text-sm text-muted-foreground">
-                            {name} · Postulaste {formatRelative(application.createdAt, now)}
+                    <li key={application.id}>
+                      <Link href={jobHref(application.jobId)} className="pressable flex gap-4 p-4 hover:bg-muted/60 md:px-5">
+                        <CompanyLogo name={name} logoUrl={company?.logoUrl ?? null} />
+                        <span className="min-w-0 flex-1 space-y-2">
+                          <span className="block">
+                            <span className="line-clamp-2 block font-semibold">{job?.title}</span>
+                            <span className="block truncate text-sm text-muted-foreground">
+                              {name} · Postulaste {formatRelative(application.createdAt, now)}
+                            </span>
                           </span>
+                          <StatusBadge meta={APPLICATION_STATUS[application.status]} />
+                          {application.discardReason && (
+                            <span className="block text-sm text-muted-foreground">Motivo: {application.discardReason}</span>
+                          )}
                         </span>
-                        <StatusBadge meta={APPLICATION_STATUS[application.status]} />
-                      </span>
+                      </Link>
                     </li>
                   );
                 })}
@@ -80,7 +81,7 @@ export function CandidateHome({ user }: { readonly user: User }) {
         )}
 
         <Section title={isSearching ? "Resultados" : "Todas las vacantes"} index={2}>
-          <OpenJobsList detailHref="/candidato" query={query} />
+          <OpenJobsList query={query} />
         </Section>
       </PageBody>
     </>
