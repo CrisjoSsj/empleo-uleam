@@ -1,0 +1,87 @@
+import {
+  CircleCheck,
+  CircleDashed,
+  CircleX,
+  Clock,
+  Eye,
+  type LucideIcon,
+} from "lucide-react";
+import type {
+  ApplicationStatus,
+  CompanyStatus,
+  JobStatus,
+} from "@/shared/domain/types";
+import { cn } from "@/lib/utils";
+
+type Tone = "neutral" | "progress" | "success" | "warning" | "danger";
+
+interface StatusMeta {
+  readonly label: string;
+  readonly tone: Tone;
+}
+
+// Etiquetas de estado del Anexo A (A.5, A.7, A.18). El color nunca va solo: siempre ícono y texto.
+export const COMPANY_STATUS: Readonly<Record<CompanyStatus, StatusMeta>> = {
+  pendiente: { label: "Pendiente", tone: "neutral" },
+  en_revision: { label: "En revisión", tone: "progress" },
+  observada: { label: "Observada", tone: "warning" },
+  aprobada: { label: "Aprobada", tone: "success" },
+  rechazada: { label: "Rechazada", tone: "danger" },
+  suspendida: { label: "Suspendida", tone: "danger" },
+};
+
+export const JOB_STATUS: Readonly<Record<JobStatus, StatusMeta>> = {
+  borrador: { label: "Borrador", tone: "neutral" },
+  en_revision: { label: "En revisión", tone: "progress" },
+  observada: { label: "Observada", tone: "warning" },
+  publicada: { label: "Publicada", tone: "success" },
+  pausada: { label: "Pausada", tone: "neutral" },
+  cerrada: { label: "Cerrada", tone: "neutral" },
+  vencida: { label: "Vencida", tone: "danger" },
+};
+
+export const APPLICATION_STATUS: Readonly<
+  Record<ApplicationStatus, StatusMeta>
+> = {
+  enviada: { label: "Enviada", tone: "neutral" },
+  en_revision: { label: "En revisión", tone: "progress" },
+  preseleccionada: { label: "Preseleccionada", tone: "progress" },
+  entrevista: { label: "Entrevista", tone: "progress" },
+  evaluacion: { label: "Evaluación", tone: "progress" },
+  oferta: { label: "Oferta", tone: "success" },
+  contratada: { label: "Contratada", tone: "success" },
+  descartada: { label: "No seleccionada", tone: "danger" },
+  retirada: { label: "Retirada", tone: "neutral" },
+};
+
+const TONE_STYLE: Readonly<
+  Record<Tone, { readonly className: string; readonly icon: LucideIcon }>
+> = {
+  neutral: { className: "bg-muted text-foreground", icon: CircleDashed },
+  progress: { className: "bg-info/12 text-info", icon: Clock },
+  success: { className: "bg-success/12 text-success", icon: CircleCheck },
+  warning: { className: "bg-warning/15 text-warning", icon: Eye },
+  danger: { className: "bg-destructive/10 text-destructive", icon: CircleX },
+};
+
+export function StatusBadge({
+  meta,
+  className,
+}: {
+  readonly meta: StatusMeta;
+  readonly className?: string;
+}) {
+  const { className: toneClass, icon: Icon } = TONE_STYLE[meta.tone];
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium whitespace-nowrap",
+        toneClass,
+        className,
+      )}
+    >
+      <Icon aria-hidden="true" className="size-4" />
+      {meta.label}
+    </span>
+  );
+}
