@@ -4,12 +4,11 @@ import { Button } from "@/components/ui/button";
 import type { JobKind, WorkMode } from "@/shared/domain/types";
 import { MANABI_CANTONS } from "@/shared/domain/catalogs";
 import { formatMoney } from "@/shared/format";
+import { NativeSelect } from "@/shared/ui/native-select";
 import { countActiveFilters, SALARY_FLOORS, type JobFilters } from "../filters";
 import { KIND_LABEL, MODE_LABEL } from "../labels";
 
 const ANY = "";
-const SELECT_CLASS =
-  "h-11 w-full rounded-control border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
 
 interface FilterSelectProps {
   readonly id: string;
@@ -22,7 +21,6 @@ interface FilterSelectProps {
   }[];
 }
 
-// Select nativo: en el celular abre el selector del sistema, que ya es accesible y familiar.
 function FilterSelect({
   id,
   label,
@@ -35,13 +33,12 @@ function FilterSelect({
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      <select
+      <NativeSelect
         id={id}
         value={value}
         onChange={(event: ChangeEvent<HTMLSelectElement>) =>
           onChange(event.target.value)
         }
-        className={SELECT_CLASS}
       >
         <option value={ANY}>Cualquiera</option>
         {options.map((option) => (
@@ -49,7 +46,7 @@ function FilterSelect({
             {option.label}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </div>
   );
 }
