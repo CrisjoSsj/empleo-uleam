@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Check } from "lucide-react";
 import type { CompanyStatus, User } from "@/shared/domain/types";
 import { canCompanyPublishJobs } from "@/shared/domain/workflows";
@@ -108,14 +109,19 @@ export function CompanyHome({ user }: { readonly user: User }) {
                 {jobs.map((job) => {
                   const count = db.applications.filter((item) => item.jobId === job.id).length;
                   return (
-                    <li key={job.id} className="flex flex-wrap items-center justify-between gap-3 p-4 md:px-5">
-                      <span className="min-w-0 flex-1">
-                        <span className="line-clamp-2 block font-semibold">{job.title}</span>
-                        <span className="block text-sm text-muted-foreground tabular-nums">
-                          {count === 1 ? "1 postulación" : `${count} postulaciones`}
+                    <li key={job.id}>
+                      <Link
+                        href={`/empresa/vacantes/${job.id}`}
+                        className="pressable flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-muted/60 md:px-5"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="line-clamp-2 block font-semibold">{job.title}</span>
+                          <span className="block text-sm text-muted-foreground tabular-nums">
+                            {count === 1 ? "1 postulación" : `${count} postulaciones`}
+                          </span>
                         </span>
-                      </span>
-                      <StatusBadge meta={JOB_STATUS[job.status]} />
+                        <StatusBadge meta={JOB_STATUS[job.status]} />
+                      </Link>
                     </li>
                   );
                 })}

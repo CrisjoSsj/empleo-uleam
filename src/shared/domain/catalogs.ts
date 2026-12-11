@@ -136,3 +136,25 @@ export const DISCARD_REASONS = [
   "Se eligió a otra persona para la plaza",
   "La vacante se cerró sin contratación",
 ] as const;
+
+// A.5: tipos de contrato (también los usa el registro de contratación A.8).
+export const CONTRACT_TYPES = [
+  "Indefinido",
+  "Plazo fijo",
+  "Ocasional",
+  "Por obra",
+  "Prácticas",
+  "Servicios profesionales",
+] as const;
+
+// A.8: rangos de remuneración; el monto exacto es opcional y el prototipo no lo pide.
+export const SALARY_RANGES = [
+  "Hasta $500",
+  "$501 – $800",
+  "$801 – $1.200",
+  "$1.201 – $2.000",
+  "Más de $2.000",
+] as const;
+
+// A.7: modalidad de la entrevista.
+export const INTERVIEW_MODES = ["Presencial", "Videollamada", "Llamada telefónica"] as const;
