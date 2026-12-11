@@ -66,8 +66,10 @@ test("a company takes an application from sent to hired and the candidate confir
   ).toBeVisible();
 
   await page.getByRole("link", { name: "Volver a las postulaciones" }).click();
-  await expect(page.getByText("Cerrada", { exact: true })).toBeVisible();
-  await expect(page.getByText("1 de 1 plaza cubierta")).toBeVisible();
+  // Next mantiene montada (oculta) la página anterior; se busca solo dentro de la franja de esta vacante.
+  const hero = page.locator("section", { has: page.getByRole("heading", { level: 1, name: JOB }) });
+  await expect(hero.getByText("Cerrada", { exact: true })).toBeVisible();
+  await expect(hero.getByText("1 de 1 plaza cubierta")).toBeVisible();
 
   await signInAsCandidate(page);
   await page
