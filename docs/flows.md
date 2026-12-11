@@ -11,10 +11,11 @@ Cada flujo va del disparador hasta que quien lo inició conoce el resultado. For
 - **Cerrar sesión:** menú de cuenta → `/salir` → **fin:** sesión cerrada, inicio público y aviso "Cerraste sesión".
 - **Sesión vencida:** a los 7 días la sesión deja de valer → la pantalla protegida lleva a Ingresar y vuelve a la misma página.
 
-## F2 Registro de empresa y verificación (en curso)
+## F2 Registro de empresa y verificación (hecho)
 
 - **Registrar empresa:** cuenta de empresa activa → formulario por pasos A.3.1–A.3.5 con guardado parcial (empresa) → `pendiente` con fecha de envío → **fin:** la empresa ve "En revisión, máximo 48 h laborables".
 - **Revisar empresa:** lista "Empresas por verificar" con el plazo restante (administración) → `en_revision` → aprobar, observar o rechazar con motivo (A.17) → **fin:** `aprobada` (se habilita publicar), `observada` (la empresa corrige y reenvía), `rechazada` (motivo visible) → la empresa ve el estado y el motivo en su inicio.
+- **Guardar y seguir después:** el borrador se guarda en el navegador por usuario; la autorización de datos nunca se recupera, se da al enviar.
 - **Plazo vencido:** más de 48 h sin decisión → la fila se marca "Plazo vencido" en rojo para la administración.
 
 ## F3 Perfil del candidato y hoja de vida (en curso)
