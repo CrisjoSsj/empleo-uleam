@@ -1,0 +1,35 @@
+# Mapa de flujos
+
+Cada flujo va del disparador hasta que quien lo inició conoce el resultado. Formato: `disparador → pasos (responsable) → estados finales → a quién se avisa`.
+
+## F1 Registro y acceso (hecho)
+
+- **Crear cuenta:** "Crear cuenta" → datos y consentimiento (usuario) → validación A.1/A.2 (sistema) → cuenta `pendiente_verificacion` + enlace de 24 h (sistema) → **fin:** cuenta creada; o error junto al campo (correo ya registrado, datos inválidos) → el usuario ve "Verifica tu correo".
+- **Verificar correo:** "Verificar mi correo" en la bandeja simulada → validar enlace (sistema) → **fin:** `activa`, o enlace vencido / usado / inválido con acción para pedir otro → mensaje en pantalla.
+- **Ingresar:** correo y contraseña → `prepareLogin` (sistema) → **fin:** sesión abierta y vuelta a la página pedida; o credenciales incorrectas (mensaje genérico), correo sin verificar (botón para reenviar), bloqueo de 15 min tras 5 intentos (hora de desbloqueo) → mensaje en pantalla.
+- **Segundo factor (admin):** contraseña válida → código de 6 dígitos con 10 min de vigencia → **fin:** sesión abierta, código incorrecto o vencido (volver a ingresar).
+- **Cerrar sesión:** menú de cuenta → `/salir` → **fin:** sesión cerrada, inicio público y aviso "Cerraste sesión".
+- **Sesión vencida:** a los 7 días la sesión deja de valer → la pantalla protegida lleva a Ingresar y vuelve a la misma página.
+
+## F2 Registro de empresa y verificación (en curso)
+
+- **Registrar empresa:** cuenta de empresa activa → formulario por pasos A.3.1–A.3.5 con guardado parcial (empresa) → `pendiente` con fecha de envío → **fin:** la empresa ve "En revisión, máximo 48 h laborables".
+- **Revisar empresa:** lista "Empresas por verificar" con el plazo restante (administración) → `en_revision` → aprobar, observar o rechazar con motivo (A.17) → **fin:** `aprobada` (se habilita publicar), `observada` (la empresa corrige y reenvía), `rechazada` (motivo visible) → la empresa ve el estado y el motivo en su inicio.
+- **Plazo vencido:** más de 48 h sin decisión → la fila se marca "Plazo vencido" en rojo para la administración.
+
+## F3 Perfil del candidato y hoja de vida (en curso)
+
+- **Completar perfil:** inicio del candidato → pasos A.4.1–A.4.5 con porcentaje de avance (candidato) → **fin:** perfil completo; o guardado parcial para seguir después.
+- **Hoja de vida PDF:** "Descargar hoja de vida" → PDF generado desde el perfil → **fin:** archivo descargado.
+
+## F4 Vacantes, postulación y seguimiento (en curso)
+
+- **Publicar vacante:** empresa `aprobada` → formulario A.5 → `en_revision` → curaduría (administración) → **fin:** `publicada`, `observada` con motivo, o rechazada.
+- **Buscar y postular:** búsqueda y filtros (candidato) → detalle → postular con consentimiento (A.6) → **fin:** postulación `enviada`; duplicada bloqueada → el candidato la ve en "Tus postulaciones".
+- **Gestionar proceso (ATS):** la empresa mueve la postulación por A.7 → **fin:** `contratada` (registro A.8 y cierre de la vacante), `descartada` con motivo (se informa al candidato) o `retirada` por el candidato.
+- **Vencimiento:** la fecha de cierre pasa → la vacante deja de listarse como abierta (`isJobOpen`).
+
+## Datos de demostración
+
+- **Restablecer:** botón en el inicio con confirmación → **fin:** semilla restaurada y sesión cerrada.
+- **Semilla nueva:** al subir `SEED_VERSION` en `src/shared/storage/store.ts`, cada navegador carga la semilla nueva en su próxima visita.
