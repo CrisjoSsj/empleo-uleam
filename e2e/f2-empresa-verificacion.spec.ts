@@ -96,6 +96,8 @@ test("a company registers by steps, shows field errors and ends as Pendiente wit
   await expect(authorization).not.toBeChecked();
   await page.getByRole("button", { name: "Enviar para verificación" }).click();
   await expect(page.getByText("Para continuar debes aceptar esta autorización.")).toBeVisible();
+  // Solo falta la autorización: no debe aparecer el aviso sobre pasos anteriores.
+  await expect(page.getByText("Hay campos por corregir en pasos anteriores")).toHaveCount(0);
   await authorization.click();
   await page.getByRole("button", { name: "Enviar para verificación" }).click();
 

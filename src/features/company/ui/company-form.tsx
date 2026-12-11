@@ -258,9 +258,14 @@ export function CompanyForm({ user }: { readonly user: User }) {
     event.preventDefault();
     if (step < LAST_STEP) return goNext();
     touch("hasAcceptedAuthorization");
-    const allErrors = STEPS.flatMap((_, index) => stepErrors(index));
-    if (allErrors.length > 0) {
+    // El aviso de "pasos anteriores" solo aplica a los pasos 1 a 4; la autorización se explica junto a su casilla.
+    const earlierErrors = STEPS.slice(0, LAST_STEP).flatMap((_, index) => stepErrors(index));
+    if (earlierErrors.length > 0) {
       setServerError("Hay campos por corregir en pasos anteriores. Vuelve atrás y revisa los marcados.");
+      return;
+    }
+    if (errors.hasAcceptedAuthorization) {
+      requestAnimationFrame(() => document.getElementById("empresa-autorizacion")?.focus());
       return;
     }
     const now = new Date().toISOString();
