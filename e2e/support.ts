@@ -9,6 +9,13 @@ export async function expectNoHorizontalScroll(page: Page) {
 }
 
 export async function expectNoAxeViolations(page: Page) {
+  // La entrada escalonada (.rise) anima la opacidad; axe mediría el contraste a medio camino.
+  // Se ignoran las animaciones infinitas (el punto "en vivo"), que nunca terminan.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((animation) => animation.playState !== "running" || animation.effect?.getTiming().iterations === Infinity),
+  );
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();

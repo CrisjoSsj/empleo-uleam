@@ -221,3 +221,12 @@
     opacity: 0;
   }
 }
+
+/* Los colores de los avisos de sonner no llegan a 4,5:1 (el verde de éxito da 4,25:1): se oscurece el texto
+   en tema claro. Las variables se fijan en el aviso, que gana a las heredadas del contenedor. */
+[data-sonner-toaster][data-sonner-theme="light"] [data-sonner-toast] {
+  --success-text: hsl(140 100% 22%);
+  --info-text: hsl(210 92% 35%);
+  --warning-text: hsl(31 92% 28%);
+  --error-text: hsl(360 100% 38%);
+}
