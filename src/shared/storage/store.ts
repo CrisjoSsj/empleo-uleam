@@ -1,0 +1,111 @@
+"use client";
+
+// Persistencia simulada en localStorage (alternativa recomendada por la rúbrica).
+// Los componentes leen con useDatabase() y escriben con updateDatabase(); toda escritura es inmutable.
+
+import { useSyncExternalStore } from "react";
+import { createSeedDatabase } from "./seed";
+import { isDatabase, type Database, type MutationContext } from "./database";
+
+// Sube SEED_VERSION cada vez que cambie seed.ts: los navegadores con datos viejos se reinician con la semilla nueva.
+const SEED_VERSION = "2026-12-11.2";
+const STORAGE_KEY = `empleo-uleam:db:${SEED_VERSION}`;
+const SIMULATED_IP = "IP simulada (prototipo)";
+const SERVER_SNAPSHOT = createSeedDatabase();
+
+let cache: Database | null = null;
+const listeners = new Set<() => void>();
+
+export class StorageWriteError extends Error {
+  constructor() {
+    super(
+      "No se pudo guardar en este navegador. Libera espacio o desactiva el modo privado y vuelve a intentar.",
+    );
+    this.name = "StorageWriteError";
+  }
+}
+
+function readFromStorage(): Database {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (isDatabase(parsed)) return parsed;
+  } catch (error) {
+    console.error(
+      "[store] Datos locales ilegibles; se restauran los datos de demostración.",
+      error,
+    );
+  }
+  return createSeedDatabase();
+}
+
+export function getDatabase(): Database {
+  if (typeof window === "undefined") return SERVER_SNAPSHOT;
+  cache ??= readFromStorage();
+  return cache;
+}
+
+function notify(): void {
+  listeners.forEach((listener) => listener());
+}
+
+function persist(next: Database): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch (error) {
+    console.error("[store] Falló la escritura en localStorage.", error);
+    throw new StorageWriteError();
+  }
+  cache = next;
+  notify();
+}
+
+export function updateDatabase(mutate: (db: Database) => Database): Database {
+  const next = mutate(getDatabase());
+  persist(next);
+  return next;
+}
+
+export function resetDatabase(): void {
+  persist(createSeedDatabase());
+}
+
+export function createMutationContext(): MutationContext & {
+  readonly ip: string;
+} {
+  return {
+    now: new Date(),
+    newId: () => crypto.randomUUID(),
+    ip: SIMULATED_IP,
+  };
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  // Sincroniza pestañas: otra pestaña que escribe dispara el evento "storage".
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== STORAGE_KEY) return;
+    cache = readFromStorage();
+    listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+export function useDatabase(): Database {
+  return useSyncExternalStore(subscribe, getDatabase, () => SERVER_SNAPSHOT);
+}
+
+const noopSubscribe = () => () => {};
+
+// false en el servidor y durante la hidratación; evita mostrar datos de la semilla como si fueran del usuario.
+export function useIsHydrated(): boolean {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+}
