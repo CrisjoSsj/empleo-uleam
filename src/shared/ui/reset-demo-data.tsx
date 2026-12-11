@@ -5,17 +5,8 @@ import { useRouter } from "next/navigation";
 import { RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { resetDatabase } from "@/shared/storage/store";
+import { ConfirmDialog } from "./confirm-dialog";
 
 // Devuelve el prototipo al estado inicial; útil antes de cada prueba con usuarios o de la sustentación.
 export function ResetDemoData() {
@@ -35,23 +26,15 @@ export function ResetDemoData() {
         <RotateCcw aria-hidden="true" />
         Restablecer datos de demostración
       </Button>
-      <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>¿Restablecer los datos de demostración?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Se borran las cuentas, empresas y postulaciones creadas en este navegador y se cierra la sesión. Vuelven
-              las cuentas de prueba del README.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={handleReset}>
-              Sí, restablecer
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        title="¿Restablecer los datos de demostración?"
+        description="Se borran las cuentas, empresas y postulaciones creadas en este navegador y se cierra la sesión. Vuelven las cuentas de prueba del README."
+        confirmLabel="Sí, restablecer"
+        onConfirm={handleReset}
+        isDestructive
+      />
     </>
   );
 }
