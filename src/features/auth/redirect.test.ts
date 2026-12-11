@@ -8,7 +8,7 @@ describe("safeNextPath (evita redirecciones abiertas)", () => {
     expect(safeNextPath("/candidato?tab=1#x", ORIGIN)).toBe("/candidato?tab=1#x");
   });
 
-  it.each(["//evil.com", "/\\evil.com", "/\\/evil.com", "https://evil.com/candidato", "javascript:alert(1)", "candidato"])(
+  it.each(["/.//evil.com", "/a/..//evil.com", "//evil.com", "/\\evil.com", "/\\/evil.com", "https://evil.com/candidato", "javascript:alert(1)", "candidato"])(
     "rejects %s",
     (next) => {
       expect(safeNextPath(next, ORIGIN)).toBeNull();
