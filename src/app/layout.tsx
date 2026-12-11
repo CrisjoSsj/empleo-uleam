@@ -60,7 +60,8 @@ export default function RootLayout({
             </Link>
           </div>
         </footer>
-        <Toaster position="top-center" richColors closeButton />
+        {/* Los avisos aparecen bajo el encabezado (64 px) para no tapar la navegación ni la cuenta. */}
+        <Toaster position="top-center" offset={{ top: 76 }} mobileOffset={{ top: 76 }} richColors closeButton />
       </body>
     </html>
   );
