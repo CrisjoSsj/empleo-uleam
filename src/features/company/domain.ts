@@ -1,7 +1,7 @@
 // Reglas de F2 (registro de empresa y verificación) como funciones puras sobre la base simulada.
 // Fase 4 del SOP: la Unidad de Empleabilidad decide en máximo 48 horas laborables (A.17, A.18).
 
-import type { Result } from "@/features/auth/domain";
+import type { Result } from "@/shared/domain/result";
 import type {
   Company,
   CompanyReview,

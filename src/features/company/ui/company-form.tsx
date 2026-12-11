@@ -20,6 +20,7 @@ import type {
   User,
 } from "@/shared/domain/types";
 import { useDatabase } from "@/shared/storage/store";
+import { NativeSelect } from "@/shared/ui/native-select";
 import { FormField, focusFirstInvalid } from "@/shared/ui/form-field";
 import {
   normalizeEmail,
@@ -131,8 +132,6 @@ const DOC_LABELS: Readonly<Record<DocKey, string>> = {
   docAppointment: "Nombramiento del representante (PDF)",
   docRepresentative: "Cédula del representante (PDF)",
 };
-const SELECT_CLASS =
-  "h-12 w-full rounded-control border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20";
 
 function requiredChoice(value: string, label: string): FieldError {
   return value ? null : `Elige ${label}.`;
@@ -333,9 +332,8 @@ export function CompanyForm({ user }: { readonly user: User }) {
   ) => (
     <FormField id={`empresa-${field}`} label={label} error={shown(field)} isRequired>
       {(control) => (
-        <select
+        <NativeSelect
           {...control}
-          className={SELECT_CLASS}
           value={form[field]}
           onChange={(event) => update(field, event.target.value as never)}
           onBlur={() => touch(field)}
@@ -344,7 +342,7 @@ export function CompanyForm({ user }: { readonly user: User }) {
           {options.map(([value, title]) => (
             <option key={value} value={value}>{title}</option>
           ))}
-        </select>
+        </NativeSelect>
       )}
     </FormField>
   );
@@ -410,10 +408,10 @@ export function CompanyForm({ user }: { readonly user: User }) {
             {form.province === "Manabí" ? (
               <FormField id="empresa-canton" label="Cantón" error={shown("canton")} isRequired>
                 {(control) => (
-                  <select {...control} className={SELECT_CLASS} value={form.canton} onChange={(event) => update("canton", event.target.value)} onBlur={() => touch("canton")}>
+                  <NativeSelect {...control} value={form.canton} onChange={(event) => update("canton", event.target.value)} onBlur={() => touch("canton")}>
                     <option value="">Elige una opción</option>
                     {MANABI_CANTONS.map((name) => <option key={name} value={name}>{name}</option>)}
-                  </select>
+                  </NativeSelect>
                 )}
               </FormField>
             ) : (
