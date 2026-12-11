@@ -70,6 +70,11 @@ export function CandidateHome({ user }: { readonly user: User }) {
                           {application.discardReason && (
                             <span className="block text-sm text-muted-foreground">Motivo: {application.discardReason}</span>
                           )}
+                          {application.hire && !application.hire.confirmedAt && (
+                            <span className="block text-sm font-medium text-primary">
+                              La empresa registró tu contratación. Ábrela para confirmarla.
+                            </span>
+                          )}
                         </span>
                       </Link>
                     </li>

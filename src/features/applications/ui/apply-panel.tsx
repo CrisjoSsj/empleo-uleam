@@ -16,7 +16,7 @@ import { FormField, focusFirstInvalid } from "@/shared/ui/form-field";
 import { APPLICATION_STATUS, StatusBadge } from "@/shared/ui/status";
 import { ROLE_LABEL, useSession } from "@/features/auth/session";
 import { isJobOpen } from "@/features/jobs/labels";
-import { cancelApplication, submitApplication } from "../actions";
+import { acceptHire, cancelApplication, submitApplication } from "../actions";
 import {
   COVER_LETTER_MAX,
   findCurrentApplication,
@@ -25,6 +25,34 @@ import {
 import { applicationMessage } from "../messages";
 
 const PANEL = "space-y-4 rounded-card border bg-card p-5";
+
+// A.8: la empresa registra la contratación y el candidato la confirma desde su postulación.
+function HireConfirmation({ application, user }: { readonly application: Application; readonly user: User }) {
+  const { hire } = application;
+  if (!hire) return null;
+
+  function handleConfirm() {
+    const result = acceptHire(application.id, user.id);
+    if (result.ok) toast.success("Confirmaste tu contratación. ¡Éxitos en tu nuevo trabajo!");
+    else toast.error(applicationMessage(result.error));
+  }
+
+  return (
+    <div className="space-y-3">
+      <p>
+        La empresa registró tu contratación como <span className="font-medium">{hire.position}</span> ({hire.contractType},{" "}
+        {hire.salaryRange}) desde el {formatDate(`${hire.startDate}T12:00:00`)}.
+      </p>
+      {hire.confirmedAt ? (
+        <p className="text-muted-foreground">Confirmaste la contratación el {formatDate(hire.confirmedAt)}.</p>
+      ) : (
+        <Button size="lg" onClick={handleConfirm}>
+          Confirmar contratación
+        </Button>
+      )}
+    </div>
+  );
+}
 
 function ApplicationStatusCard({
   application,
@@ -76,11 +104,15 @@ function ApplicationStatusCard({
           </span>
         </p>
       )}
-      <p className="text-muted-foreground">
-        {isClosed
-          ? "Este proceso terminó."
-          : "La empresa revisa tu perfil. Verás aquí cada cambio de estado."}
-      </p>
+      {application.hire ? (
+        <HireConfirmation application={application} user={user} />
+      ) : (
+        <p className="text-muted-foreground">
+          {isClosed
+            ? "Este proceso terminó."
+            : "La empresa revisa tu perfil. Verás aquí cada cambio de estado."}
+        </p>
+      )}
       {!isClosed && (
         <>
           <Button variant="outline" onClick={() => setIsConfirming(true)}>
