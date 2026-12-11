@@ -1,6 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { CompanyReviewPanel } from "@/features/company/ui/company-review-panel";
+import type { User } from "@/shared/domain/types";
 import { cn } from "@/lib/utils";
 import { CompanyLogo } from "@/features/company/ui/company-logo";
 import { hoursBetween } from "@/shared/format";
@@ -30,8 +34,9 @@ function Deadline({ submittedAt, limitHours, now }: { readonly submittedAt: stri
   );
 }
 
-export function AdminHome() {
+export function AdminHome({ user }: { readonly user: User }) {
   const db = useDatabase();
+  const [openId, setOpenId] = useState<string | null>(null);
   const now = new Date();
   const companiesToReview = db.companies.filter((company) => REVIEW_STATES.has(company.status));
   const jobsToReview = db.jobs.filter((job) => job.status === "en_revision");
@@ -49,14 +54,30 @@ export function AdminHome() {
           ) : (
             <ul className="divide-y overflow-hidden rounded-card border bg-card">
               {companiesToReview.map((company) => (
-                <li key={company.id} className="flex items-center gap-4 p-4 md:px-5">
-                  <CompanyLogo name={company.tradeName || company.legalName} logoUrl={company.logoUrl} />
-                  <span className="min-w-0 flex-1 space-y-1">
-                    <span className="block truncate font-semibold">{company.legalName}</span>
-                    <span className="block text-sm text-muted-foreground tabular-nums">RUC {company.ruc}</span>
-                    <Deadline submittedAt={company.submittedAt} limitHours={db.settings.companyReviewHours} now={now} />
-                  </span>
-                  <StatusBadge meta={COMPANY_STATUS[company.status]} />
+                <li key={company.id}>
+                  <div className="flex flex-wrap items-center gap-4 p-4 md:px-5">
+                    <CompanyLogo name={company.tradeName || company.legalName} logoUrl={company.logoUrl} />
+                    <span className="min-w-0 flex-1 space-y-1">
+                      <span className="block truncate font-semibold">{company.legalName}</span>
+                      <span className="block text-sm text-muted-foreground tabular-nums">RUC {company.ruc}</span>
+                      <Deadline submittedAt={company.submittedAt} limitHours={db.settings.companyReviewHours} now={now} />
+                    </span>
+                    <StatusBadge meta={COMPANY_STATUS[company.status]} />
+                    <Button
+                      variant="outline"
+                      aria-label={`${openId === company.id ? "Cerrar" : "Revisar"} ${company.legalName}`}
+                      aria-expanded={openId === company.id}
+                      aria-controls={`revision-${company.id}`}
+                      onClick={() => setOpenId(openId === company.id ? null : company.id)}
+                    >
+                      {openId === company.id ? "Cerrar" : "Revisar"}
+                    </Button>
+                  </div>
+                  {openId === company.id && (
+                    <div id={`revision-${company.id}`}>
+                      <CompanyReviewPanel company={company} admin={user} />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
