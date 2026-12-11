@@ -230,6 +230,16 @@ export interface ApplicationEvent {
   readonly note: string;
 }
 
+// A.8: la empresa registra la contratación y el candidato la confirma (queda "pendiente de confirmar" hasta entonces).
+export interface Hire {
+  readonly startDate: string;
+  readonly contractType: string;
+  readonly salaryRange: string;
+  readonly position: string;
+  readonly recordedAt: IsoDateTime;
+  readonly confirmedAt: IsoDateTime | null;
+}
+
 export interface Application {
   readonly id: Id;
   readonly jobId: Id;
@@ -246,6 +256,7 @@ export interface Application {
   } | null;
   readonly recruiterNotes: string;
   readonly rating: number | null;
+  readonly hire: Hire | null;
   readonly history: readonly ApplicationEvent[];
   readonly createdAt: IsoDateTime;
 }

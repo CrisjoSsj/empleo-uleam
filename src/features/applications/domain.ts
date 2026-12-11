@@ -47,7 +47,7 @@ export function findCurrentApplication(
     .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
 }
 
-function event(
+export function event(
   from: ApplicationStatus | null,
   to: ApplicationStatus,
   byUserId: Id,
@@ -98,6 +98,7 @@ export function applyToJob(
     interview: null,
     recruiterNotes: "",
     rating: null,
+    hire: null,
     history: [event(null, "enviada", input.candidateUserId, ctx)],
     createdAt: at,
   };

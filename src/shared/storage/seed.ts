@@ -555,6 +555,7 @@ function application(
     interview: null,
     recruiterNotes: "",
     rating: null,
+    hire: null,
     history: [
       {
         from: null,
