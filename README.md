@@ -2,8 +2,8 @@
 
 Prototipo funcional web del proyecto final de **IS-701 Diseño Centrado en el Usuario** (ULEAM, 7.º nivel, paralelo A, período 2026-2). Implementa la **Etapa 1 – Núcleo de empleo** del _Modelo de Gestión de la Plataforma Integral de Empleo y Centro de Negocios ULEAM_ (noviembre de 2026) para tres roles: candidato (estudiante o graduado), empresa y administración.
 
-- **Prototipo desplegado:** _pendiente (URL HTTPS de Vercel)_
-- **Repositorio:** _pendiente (URL pública)_
+- **Prototipo desplegado:** https://empleo-uleam-crisjos-projects.vercel.app
+- **Repositorio:** https://github.com/CrisjoSsj/empleo-uleam
 - **Datos:** 100 % ficticios. No se cargan datos personales reales.
 
 ## Integrantes
@@ -88,6 +88,7 @@ npm run dev        # http://localhost:3000
 npm test           # reglas de negocio (Vitest)
 npm run typecheck
 npm run e2e        # flujos E2E y accesibilidad (Playwright, usa Chrome instalado)
+E2E_BASE_URL=https://empleo-uleam-crisjos-projects.vercel.app npm run e2e   # mismas pruebas contra producción
 ```
 
 ## Estructura
