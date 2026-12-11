@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { ViewTransition, type ReactNode } from "react";
+import { Suspense, ViewTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { Toaster } from "@/components/ui/sonner";
-import { AppHeader } from "@/shared/ui/app-header";
+import { AppHeader, AppHeaderFallback } from "@/shared/ui/app-header";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -35,7 +35,9 @@ export default function RootLayout({
         >
           Saltar al contenido
         </a>
-        <AppHeader />
+        <Suspense fallback={<AppHeaderFallback />}>
+          <AppHeader />
+        </Suspense>
         <main id="contenido" className="flex flex-1 flex-col">
           <ViewTransition default="page">
             <div className="flex flex-1 flex-col">{children}</div>
