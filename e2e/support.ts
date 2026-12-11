@@ -9,13 +9,13 @@ export async function expectNoHorizontalScroll(page: Page) {
 }
 
 export async function expectNoAxeViolations(page: Page) {
-  // La entrada escalonada (.rise) anima la opacidad; axe mediría el contraste a medio camino.
-  // Se ignoran las animaciones infinitas (el punto "en vivo"), que nunca terminan.
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every((animation) => animation.playState !== "running" || animation.effect?.getTiming().iterations === Infinity),
-  );
+  // axe mide el estado final que la persona ve al terminar la entrada escalonada (.rise) y los avisos;
+  // a medio camino la opacidad baja el contraste. Es lo mismo que hace Playwright con animations: "disabled".
+  await page.addStyleTag({
+    content:
+      "*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important}",
+  });
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
