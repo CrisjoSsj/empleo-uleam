@@ -25,7 +25,8 @@ Cada flujo va del disparador hasta que quien lo inició conoce el resultado. For
 ## F4 Vacantes, postulación y seguimiento (en curso)
 
 - **Publicar vacante:** empresa `aprobada` → formulario A.5 → `en_revision` → curaduría (administración) → **fin:** `publicada`, `observada` con motivo, o rechazada.
-- **Buscar y postular:** búsqueda y filtros (candidato) → detalle → postular con consentimiento (A.6) → **fin:** postulación `enviada`; duplicada bloqueada → el candidato la ve en "Tus postulaciones".
+- **Buscar y postular (hecho):** búsqueda y filtros por modalidad, tipo, cantón y salario (candidato o visitante) → detalle `/vacantes/[id]` → el visitante ingresa y vuelve a la misma vacante → postular con carta opcional y consentimiento (A.6) → **fin:** postulación `enviada`; duplicada bloqueada (se muestra el estado en vez del formulario); vacante cerrada sin formulario → el candidato ve el estado en el detalle y en "Tus postulaciones".
+- **Retirar postulación (hecho):** "Retirar postulación" con confirmación (candidato) → **fin:** `retirada`; puede volver a postular mientras la vacante siga abierta.
 - **Gestionar proceso (ATS):** la empresa mueve la postulación por A.7 → **fin:** `contratada` (registro A.8 y cierre de la vacante), `descartada` con motivo (se informa al candidato) o `retirada` por el candidato.
 - **Vencimiento:** la fecha de cierre pasa → la vacante deja de listarse como abierta (`isJobOpen`).
 

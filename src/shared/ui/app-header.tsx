@@ -86,6 +86,17 @@ function MobileTabBar({
   );
 }
 
+// Encabezado estático mientras llega la ruta: en rutas dinámicas usePathname() solo existe al abrir la página.
+export function AppHeaderFallback() {
+  return (
+    <header className="bg-brand text-brand-foreground">
+      <div className="mx-auto flex h-16 max-w-5xl items-center px-4 md:px-6">
+        <span className="text-lg font-bold">Empleo ULEAM</span>
+      </div>
+    </header>
+  );
+}
+
 export function AppHeader() {
   const session = useSession();
   const pathname = usePathname();

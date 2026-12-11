@@ -1,6 +1,7 @@
 // Reglas de F1 (registro y acceso) como funciones puras sobre la base simulada.
 // La UI calcula el hash de la contraseña (asíncrono) y luego aplica estas funciones.
 
+import type { Result } from "@/shared/domain/result";
 import type { Id, Role, Session, User } from "@/shared/domain/types";
 import {
   appendAudit,
@@ -23,10 +24,6 @@ const DAY_MS = 24 * HOUR_MS;
 export interface AuthContext extends MutationContext {
   readonly ip: string;
 }
-
-export type Result<T, E extends string> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly error: E; readonly until?: string };
 
 export interface RegistrationInput {
   readonly role: Role;

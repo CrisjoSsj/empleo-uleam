@@ -83,7 +83,7 @@ export function HomeView() {
       </PageHero>
       <PageBody>
         <Section title={query.trim() ? "Resultados" : "Vacantes abiertas"} action={<OpenCount />} index={0}>
-          <OpenJobsList detailHref="/ingresar?siguiente=/candidato" query={query} />
+          <OpenJobsList query={query} />
         </Section>
         <Section title="Empresas verificadas" index={1}>
           <VerifiedCompanies />

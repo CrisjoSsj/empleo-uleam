@@ -111,8 +111,24 @@ const DOC = (name: string) => ({
   uploadedAt: CREATED,
 });
 
-
-function approvedCompany(partial: Pick<Company, "id" | "ownerUserId" | "ruc" | "legalName" | "tradeName" | "sectors" | "size" | "employees" | "foundedYear" | "description" | "canton" | "address" | "institutionalEmail">): Company {
+function approvedCompany(
+  partial: Pick<
+    Company,
+    | "id"
+    | "ownerUserId"
+    | "ruc"
+    | "legalName"
+    | "tradeName"
+    | "sectors"
+    | "size"
+    | "employees"
+    | "foundedYear"
+    | "description"
+    | "canton"
+    | "address"
+    | "institutionalEmail"
+  >,
+): Company {
   return {
     status: "aprobada",
     organizationType: "empresa_privada",
@@ -127,10 +143,19 @@ function approvedCompany(partial: Pick<Company, "id" | "ownerUserId" | "ruc" | "
       email: partial.institutionalEmail,
       mobile: "0990000000",
     },
-    documents: { ruc: DOC("RUC.pdf"), appointment: DOC("nombramiento.pdf"), representativeId: DOC("cedula.pdf") },
+    documents: {
+      ruc: DOC("RUC.pdf"),
+      appointment: DOC("nombramiento.pdf"),
+      representativeId: DOC("cedula.pdf"),
+    },
     submittedAt: "2026-11-24T15:00:00.000Z",
     reviews: [
-      { decision: "aprobada", reason: "Documentos verificados.", reviewerId: "u-admin-1", decidedAt: "2026-11-25T15:00:00.000Z" },
+      {
+        decision: "aprobada",
+        reason: "Documentos verificados.",
+        reviewerId: "u-admin-1",
+        decidedAt: "2026-11-25T15:00:00.000Z",
+      },
     ],
     ...partial,
   };
@@ -481,7 +506,11 @@ const JOBS: readonly Job[] = [
     kind: "empleo",
     mode: "hibrido",
     canton: "Portoviejo",
-    careers: ["Ingeniería de Software", "Economía", "Tecnologías de la Información"],
+    careers: [
+      "Ingeniería de Software",
+      "Economía",
+      "Tecnologías de la Información",
+    ],
     description:
       "Prepararás tableros de cartera y morosidad para clientes del sector financiero popular, limpiando datos con SQL y presentando hallazgos a gerencia.",
     skills: [
@@ -521,6 +550,7 @@ function application(
 ): Application {
   return {
     coverLetter: "",
+    consentGrantedAt: partial.createdAt,
     discardReason: null,
     interview: null,
     recruiterNotes: "",

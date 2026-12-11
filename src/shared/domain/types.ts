@@ -236,6 +236,8 @@ export interface Application {
   readonly candidateUserId: Id;
   readonly status: ApplicationStatus;
   readonly coverLetter: string;
+  // A.6: confirmación de datos y consentimiento para compartir el perfil con la empresa.
+  readonly consentGrantedAt: IsoDateTime;
   readonly discardReason: string | null;
   readonly interview: {
     readonly at: IsoDateTime;
