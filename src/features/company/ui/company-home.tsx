@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { canEditCompany } from "@/features/company/domain";
 import type { CompanyStatus, User } from "@/shared/domain/types";
 import { canCompanyPublishJobs } from "@/shared/domain/workflows";
 import { formatDate } from "@/shared/format";
@@ -88,15 +90,25 @@ export function CompanyHome({ user }: { readonly user: User }) {
                   Motivo ({formatDate(lastReview.decidedAt)}): {lastReview.reason}
                 </p>
               )}
+              {canEditCompany(company) && (
+                <Link href="/empresa/registro" className={buttonVariants({ size: "lg" })}>
+                  Corregir y reenviar
+                </Link>
+              )}
               {!canCompanyPublishJobs(company.status) && (
                 <p className="text-muted-foreground">Publicar vacantes se habilita cuando la empresa esté aprobada.</p>
               )}
             </div>
           ) : (
-            <p className="rounded-card bg-muted p-6 text-muted-foreground">
-              Aún no registras los datos de tu empresa. Necesitamos el RUC, el representante legal y los documentos de
-              verificación.
-            </p>
+            <div className="space-y-4 rounded-card bg-muted p-6">
+              <p className="text-muted-foreground">
+                Aún no registras los datos de tu empresa. Necesitamos el RUC, el representante legal y los documentos de
+                verificación.
+              </p>
+              <Link href="/empresa/registro" className={buttonVariants({ size: "lg" })}>
+                Registrar mi empresa
+              </Link>
+            </div>
           )}
         </Section>
 
