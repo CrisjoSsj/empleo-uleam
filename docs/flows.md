@@ -32,6 +32,7 @@ Cada flujo va del disparador hasta que quien lo inició conoce el resultado. For
 - **Cierre por plazas cubiertas (hecho):** al contratar tantas personas como plazas → la vacante pasa a `cerrada` y las postulaciones abiertas terminan como `descartada` con «Se eligió a otra persona para la plaza» → nadie queda esperando.
 - **Confirmar contratación (hecho):** el candidato ve «Confirmar contratación» en su postulación → **fin:** confirmada con fecha; mientras no confirme, la empresa ve «Pendiente de confirmar».
 - **Vencimiento:** la fecha de cierre pasa → la vacante deja de listarse como abierta (`isJobOpen`).
+- **Consultar indicadores:** menú «Indicadores» (administración) → `/admin/indicadores` → conteo de empresas, vacantes y postulaciones por estado y tiempo de verificación (promedio de horas entre el envío y la decisión, porcentaje dentro de 48 h, empresas esperando y con plazo vencido) → **fin:** la gestora ve los números en texto y barras; sin datos, cada bloque explica cuándo aparecerán.
 
 ## Datos de demostración
 

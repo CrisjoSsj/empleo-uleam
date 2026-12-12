@@ -60,7 +60,11 @@ const TONE_STYLE: Readonly<
   neutral: { className: "bg-muted text-foreground", icon: CircleDashed },
   progress: { className: "bg-info/12 text-info", icon: Clock },
   success: { className: "bg-success/12 text-success", icon: CircleCheck },
-  warning: { className: "bg-warning/15 text-warning", icon: Eye },
+  // El ámbar puro no llega a 4,5:1 sobre su fondo tintado: se mezcla con el color de texto para oscurecerlo.
+  warning: {
+    className: "bg-warning/15 text-[color-mix(in_oklab,var(--warning)_55%,var(--foreground))]",
+    icon: Eye,
+  },
   danger: { className: "bg-destructive/10 text-destructive", icon: CircleX },
 };
 
