@@ -25,6 +25,14 @@ function isActive(pathname: string, href: string): boolean {
     : pathname === href || pathname.startsWith(`${href}/`);
 }
 
+// Con rutas anidadas (/admin y /admin/indicadores) solo la entrada más específica queda activa.
+function isCurrent(pathname: string, href: string, items: readonly NavItem[]): boolean {
+  if (!isActive(pathname, href)) return false;
+  return !items.some(
+    (other) => other.href.length > href.length && isActive(pathname, other.href),
+  );
+}
+
 function DesktopNav({
   items,
   pathname,
@@ -39,7 +47,7 @@ function DesktopNav({
           <li key={item.href}>
             <Link
               href={item.href}
-              aria-current={isActive(pathname, item.href) ? "page" : undefined}
+              aria-current={isCurrent(pathname, item.href, items) ? "page" : undefined}
               className="flex h-11 items-center rounded-full px-4 text-base text-brand-foreground/85 hover:bg-white/10 hover:text-brand-foreground aria-[current=page]:bg-white/15 aria-[current=page]:font-semibold aria-[current=page]:text-brand-foreground"
             >
               {item.label}
@@ -73,7 +81,7 @@ function MobileTabBar({
           <li key={href}>
             <Link
               href={href}
-              aria-current={isActive(pathname, href) ? "page" : undefined}
+              aria-current={isCurrent(pathname, href, items) ? "page" : undefined}
               className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-primary"
             >
               <Icon aria-hidden="true" className="size-6" />

@@ -1,5 +1,6 @@
 import {
   Building2,
+  ChartColumn,
   House,
   ShieldCheck,
   type LucideIcon,
@@ -16,5 +17,8 @@ export interface NavItem {
 export const ROLE_NAVIGATION: Readonly<Record<Role, readonly NavItem[]>> = {
   candidato: [{ href: "/candidato", label: "Inicio", icon: House }],
   empresa: [{ href: "/empresa", label: "Inicio", icon: Building2 }],
-  admin: [{ href: "/admin", label: "Inicio", icon: ShieldCheck }],
+  admin: [
+    { href: "/admin", label: "Inicio", icon: ShieldCheck },
+    { href: "/admin/indicadores", label: "Indicadores", icon: ChartColumn },
+  ],
 };
