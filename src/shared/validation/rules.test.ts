@@ -3,7 +3,10 @@ import {
   normalizeEmail,
   parseDate,
   validateAmount,
+  validateBirthDate,
   validateCedula,
+  validateChoice,
+  validateChoices,
   validateConsent,
   validateDate,
   validateDateRange,
@@ -11,6 +14,7 @@ import {
   validateHttpsUrl,
   validateImageFile,
   validateMobile,
+  validatePastDate,
   validatePassword,
   validatePasswordConfirmation,
   validatePdfFile,
@@ -171,6 +175,45 @@ describe("dates (A.1: dd/mm/aaaa y coherencia inicio-fin)", () => {
   });
 });
 
+describe("validatePastDate (a date that already happened: no future dates)", () => {
+  const NOW = new Date(2026, 11, 13, 15, 0);
+
+  it("accepts today and past dates", () => {
+    expect(validatePastDate("13/12/2026", NOW)).toBeNull();
+    expect(validatePastDate("01/01/2000", NOW)).toBeNull();
+  });
+
+  it("rejects tomorrow and later dates", () => {
+    expect(validatePastDate("14/12/2026", NOW)).toBe("La fecha no puede ser posterior a hoy.");
+    expect(validatePastDate("01/01/2030", NOW)).toMatch(/posterior a hoy/);
+  });
+
+  it("reports the format before the future check", () => {
+    expect(validatePastDate("2030-01-01", NOW)).toMatch(/dd\/mm\/aaaa/);
+    expect(validatePastDate("31/02/2020", NOW)).toMatch(/no existe/);
+  });
+});
+
+describe("validateBirthDate (no future date and at least 15 years, Ecuador's minimum working age)", () => {
+  const NOW = new Date(2026, 11, 13, 15, 0);
+
+  it("accepts someone who turns 15 today or is older", () => {
+    expect(validateBirthDate("13/12/2011", NOW)).toBeNull();
+    expect(validateBirthDate("14/03/2001", NOW)).toBeNull();
+  });
+
+  it("rejects someone who turns 15 tomorrow", () => {
+    expect(validateBirthDate("14/12/2011", NOW)).toBe(
+      "Debes tener al menos 15 años, la edad mínima para trabajar en Ecuador.",
+    );
+  });
+
+  it("rejects a birth date in the future and a malformed one", () => {
+    expect(validateBirthDate("14/12/2026", NOW)).toMatch(/posterior a hoy/);
+    expect(validateBirthDate("14-03-2001", NOW)).toMatch(/dd\/mm\/aaaa/);
+  });
+});
+
 describe("validateAmount (A.1: positivo con hasta 2 decimales)", () => {
   it.each(["482", "482.5", "482.50"])("accepts %s", (amount) => {
     expect(validateAmount(amount)).toBeNull();
@@ -265,5 +308,42 @@ describe("validateText (A.1: longitud y bloqueo de código)", () => {
 
   it("rejects text over the maximum and shows the current count", () => {
     expect(validateText("a".repeat(101), { min: 5, max: 100 })).toMatch(/101/);
+  });
+});
+
+describe("validateChoice (Anexo A: listas controladas, no texto libre)", () => {
+  const OPTIONS = ["Manta", "Portoviejo"] as const;
+
+  it("accepts a value from the list", () => {
+    expect(validateChoice("Manta", OPTIONS, "el cantón")).toBeNull();
+  });
+
+  it("rejects an empty value and says what to choose", () => {
+    expect(validateChoice("", OPTIONS, "el cantón")).toBe("Elige el cantón de la lista.");
+  });
+
+  it("rejects free text outside the list", () => {
+    expect(validateChoice("Quito", OPTIONS, "el cantón")).toMatch(/de la lista/);
+  });
+});
+
+describe("validateChoices (Anexo A: selección múltiple de un catálogo)", () => {
+  const OPTIONS = ["Trabajo en equipo", "Liderazgo"] as const;
+
+  it("accepts values from the list", () => {
+    expect(validateChoices(["Liderazgo"], OPTIONS, "una habilidad blanda")).toBeNull();
+  });
+
+  it("requires at least one choice when a label is given", () => {
+    expect(validateChoices([], OPTIONS, "una habilidad blanda")).toBe("Elige al menos una habilidad blanda.");
+  });
+
+  it("allows an empty optional selection", () => {
+    expect(validateChoices([], OPTIONS, null)).toBeNull();
+  });
+
+  it("rejects values outside the list and repeated values", () => {
+    expect(validateChoices(["Liderazgo", "Simpatía"], OPTIONS, null)).toMatch(/de la lista/);
+    expect(validateChoices(["Liderazgo", "Liderazgo"], OPTIONS, null)).toMatch(/una sola vez/);
   });
 });

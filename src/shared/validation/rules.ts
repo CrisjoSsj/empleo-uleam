@@ -16,6 +16,7 @@ const MAX_EMAIL_LENGTH = 120;
 const MIN_PASSWORD_LENGTH = 10;
 const MIN_NAME_LENGTH = 2;
 const MAX_NAME_LENGTH = 60;
+const MIN_WORKING_AGE = 15; // Edad mínima para trabajar en Ecuador.
 const MAX_PROVINCE_CODE = 24;
 const ABROAD_PROVINCE_CODE = 30;
 const CEDULA_COEFFICIENTS = [2, 1, 2, 1, 2, 1, 2, 1, 2] as const;
@@ -168,6 +169,36 @@ export function validateDate(value: string): FieldError {
     : "Esa fecha no existe. Revisa el día y el mes.";
 }
 
+function startOfDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+// Fechas que ya ocurrieron (nacimiento, graduación, experiencia): hoy vale, mañana no.
+// `now` llega como parámetro para que la regla sea pura y se pueda probar.
+export function validatePastDate(value: string, now: Date): FieldError {
+  const formatError = validateDate(value);
+  if (formatError) return formatError;
+  const date = parseDate(value);
+  return date && date > startOfDay(now)
+    ? "La fecha no puede ser posterior a hoy."
+    : null;
+}
+
+export function validateBirthDate(value: string, now: Date): FieldError {
+  const pastError = validatePastDate(value, now);
+  if (pastError) return pastError;
+  const birth = parseDate(value);
+  if (!birth) return null;
+  const minimumAgeDay = new Date(
+    birth.getFullYear() + MIN_WORKING_AGE,
+    birth.getMonth(),
+    birth.getDate(),
+  );
+  return minimumAgeDay > startOfDay(now)
+    ? `Debes tener al menos ${MIN_WORKING_AGE} años, la edad mínima para trabajar en Ecuador.`
+    : null;
+}
+
 export function validateDateRange(start: string, end: string): FieldError {
   const endFormatError = validateDate(end);
   if (endFormatError) return endFormatError;
@@ -264,4 +295,28 @@ export function validateText(
 
 export function validateRequired(value: string, label: string): FieldError {
   return value.trim().length > 0 ? null : `Completa ${label}.`;
+}
+
+// Anexo A: los catálogos son listas controladas; no se acepta texto libre.
+export function validateChoice(
+  value: string,
+  options: readonly string[],
+  label: string,
+): FieldError {
+  return options.includes(value) ? null : `Elige ${label} de la lista.`;
+}
+
+// Selección múltiple de un catálogo. Con requiredLabel exige al menos una opción.
+export function validateChoices(
+  values: readonly string[],
+  options: readonly string[],
+  requiredLabel: string | null,
+): FieldError {
+  if (requiredLabel && values.length === 0)
+    return `Elige al menos ${requiredLabel}.`;
+  if (values.some((value) => !options.includes(value)))
+    return "Elige solo opciones de la lista.";
+  return new Set(values).size === values.length
+    ? null
+    : "Cada opción se elige una sola vez.";
 }
