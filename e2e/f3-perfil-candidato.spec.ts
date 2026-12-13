@@ -11,6 +11,7 @@ import {
 const PASSWORD = "Prueba*2026x";
 // Segunda cuenta de candidato de la semilla (misma contraseña que la cuenta de prueba de candidata).
 const JORGE = { email: "jorge.cedeno@demo.ec", password: "Candidato*2026", cedula: "1310456783" };
+const STORAGE_ERROR = "No se pudo guardar en este navegador.";
 
 // Con cacheComponents, Next.js deja las rutas anteriores montadas y ocultas (Activity):
 // los textos se buscan solo entre los visibles y los campos por rol (que ignora lo oculto).
@@ -34,6 +35,20 @@ async function openProfileAsDemoCandidate(page: Page) {
   await page.goto("/ingresar?siguiente=%2Fcandidato%2Fperfil");
   await signInWithDemoAccount(page, "Candidata graduada");
   await expect(page).toHaveURL(/\/candidato\/perfil$/);
+}
+
+// Hace fallar la próxima escritura de la base, como un navegador sin espacio, y después deja escribir normal.
+async function failNextDatabaseWrite(page: Page) {
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (this: Storage, key: string, value: string) {
+      if (this === window.localStorage && key.startsWith("empleo-uleam:db:")) {
+        Storage.prototype.setItem = original;
+        throw new DOMException("Almacenamiento lleno (simulado)", "QuotaExceededError");
+      }
+      original.call(this, key, value);
+    };
+  });
 }
 
 async function backToFirstStep(page: Page) {
@@ -191,6 +206,45 @@ test("signing in as another candidate in another tab replaces the open profile w
   // su perfil está completo, así que el asistente empieza en el primer paso y con sus datos.
   await expect(page.getByRole("heading", { name: /^Paso \d de 5:/ })).toHaveText("Paso 1 de 5: Datos personales");
   await expect(textbox(page, "Cédula")).toHaveValue(JORGE.cedula);
+});
+
+test("a storage error disappears once a later save works or the person goes back", async ({ page }) => {
+  await openProfileAsDemoCandidate(page);
+  await backToFirstStep(page);
+  const storageAlert = visible(page.getByRole("alert").filter({ hasText: STORAGE_ERROR }));
+
+  await failNextDatabaseWrite(page);
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(storageAlert).toBeVisible();
+  await expect(stepHeading(page, "Datos personales")).toBeVisible();
+  // Reintentar sin cambiar nada guarda y avanza sin el aviso anterior.
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(stepHeading(page, "Formación")).toBeFocused();
+  await expect(storageAlert).toHaveCount(0);
+
+  await failNextDatabaseWrite(page);
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(storageAlert).toBeVisible();
+  await page.getByRole("button", { name: "Atrás" }).click();
+  await expect(stepHeading(page, "Datos personales")).toBeFocused();
+  await expect(storageAlert).toHaveCount(0);
+});
+
+test("when withdrawing the consent fails, focus returns to the withdraw button", async ({ page }) => {
+  await openProfileAsDemoCandidate(page);
+  await expect(stepHeading(page, "Disponibilidad y visibilidad")).toBeVisible();
+  await combobox(page, "Disponibilidad").selectOption("inmediata");
+  await page.getByRole("checkbox", { name: /Autorizo que las empresas verificadas/ }).click();
+  await page.getByRole("button", { name: "Guardar y seguir después" }).click();
+  const withdraw = page.getByRole("button", { name: "Retirar autorización" });
+  await expect(withdraw).toBeVisible();
+
+  await failNextDatabaseWrite(page);
+  await withdraw.click();
+  await page.getByRole("button", { name: "Sí, retirar" }).click();
+  await expect(page.getByText(STORAGE_ERROR)).toBeVisible();
+  // La autorización sigue vigente y el botón sigue ahí: el foco vuelve a él, no al título del paso.
+  await expect(withdraw).toBeFocused();
 });
 
 test("the experience step: add, mark as current, remove, and the no-experience option", async ({ page }) => {

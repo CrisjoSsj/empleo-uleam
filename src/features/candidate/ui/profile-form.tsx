@@ -199,6 +199,7 @@ export function ProfileForm({ user }: { readonly user: User }) {
 
   function goToStep(index: number) {
     setStep(index);
+    setServerError(null);
     focusById("paso-titulo");
   }
 
@@ -220,6 +221,7 @@ export function ProfileForm({ user }: { readonly user: User }) {
       return false;
     }
     if (grantVisibility) update("wantsVisibility", false);
+    setServerError(null);
     setSavedAt(savedTime());
     return true;
   }
@@ -620,7 +622,8 @@ export function ProfileForm({ user }: { readonly user: User }) {
               description="Las empresas dejarán de ver tu perfil en sus búsquedas. Las postulaciones que ya enviaste no cambian y puedes volver a autorizar cuando quieras."
               confirmLabel="Sí, retirar"
               onConfirm={handleRevoke}
-              focusAfterConfirm={() => consentCheckboxRef.current ?? document.getElementById("paso-titulo")}
+              // Sin casilla (no se pudo retirar), null devuelve el foco al botón «Retirar autorización», que sigue ahí.
+              focusAfterConfirm={() => consentCheckboxRef.current}
               isDestructive
             />
           </div>
