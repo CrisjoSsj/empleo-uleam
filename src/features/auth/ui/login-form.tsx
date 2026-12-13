@@ -98,7 +98,12 @@ export function LoginForm() {
 
   function finish(user: User) {
     toast.success(`Ingresaste como ${ROLE_LABEL[user.role].toLowerCase()}.`);
-    router.push(safeNextPath(nextParam, window.location.origin) ?? ROLE_HOME[user.role]);
+    const destination =
+      safeNextPath(nextParam, window.location.origin) ?? ROLE_HOME[user.role];
+    if (destination === ROLE_HOME.candidato) {
+      document.title = "Mi búsqueda de empleo · Empleo ULEAM";
+    }
+    router.push(destination);
   }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
