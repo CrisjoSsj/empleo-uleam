@@ -1,0 +1,209 @@
+{
+  "inicio": {
+    "url": "/",
+    "viewport": 360,
+    "document": 360
+  },
+  "inicioTitulo": "Empleo ULEAM: bolsa de empleo y centro de negocios",
+  "ingresar": {
+    "url": "/ingresar",
+    "viewport": 360,
+    "document": 360
+  },
+  "etiquetas": [
+    {
+      "type": "email",
+      "id": "ingreso-correo",
+      "labels": [
+        "Correo electrónico"
+      ]
+    },
+    {
+      "type": "password",
+      "id": "ingreso-clave",
+      "labels": [
+        "Contraseña"
+      ]
+    }
+  ],
+  "contraste": [
+    {
+      "text": "Correo electrónico",
+      "fg": [
+        31,
+        25,
+        24,
+        255
+      ],
+      "bg": [
+        250,
+        250,
+        249,
+        255
+      ],
+      "ratio": 16.610409074088643
+    },
+    {
+      "text": "Contraseña",
+      "fg": [
+        31,
+        25,
+        24,
+        255
+      ],
+      "bg": [
+        250,
+        250,
+        249,
+        255
+      ],
+      "ratio": 16.610409074088643
+    }
+  ],
+  "foco": [
+    {
+      "tag": "A",
+      "text": "Saltar al contenido",
+      "focus": true,
+      "outline": "solid 3px lab(43.7335 -42.6217 28.5221)",
+      "shadow": "none"
+    },
+    {
+      "tag": "A",
+      "text": "Empleo ULEAM",
+      "focus": true,
+      "outline": "solid 3px lab(43.7335 -42.6217 28.5221)",
+      "shadow": "none"
+    },
+    {
+      "tag": "A",
+      "text": "Ingresar",
+      "focus": true,
+      "outline": "none 3px lab(43.7335 -42.6217 28.5221)",
+      "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.499998 -0.121238 0.0700054 / 0.5) 0px 0px 0px 3px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+    },
+    {
+      "tag": "INPUT",
+      "text": "ingreso-correo",
+      "focus": true,
+      "outline": "none 3px oklab(0.499998 -0.121238 0.0700054 / 0.5)",
+      "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.499998 -0.121238 0.0700054 / 0.5) 0px 0px 0px 3px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+    },
+    {
+      "tag": "INPUT",
+      "text": "ingreso-clave",
+      "focus": true,
+      "outline": "none 3px oklab(0.499998 -0.121238 0.0700054 / 0.5)",
+      "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.499998 -0.121238 0.0700054 / 0.5) 0px 0px 0px 3px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Mostrar contraseña",
+      "focus": true,
+      "outline": "solid 3px lab(43.7335 -42.6217 28.5221)",
+      "shadow": "none"
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Ingresar",
+      "focus": true,
+      "outline": "none 3px lab(43.7335 -42.6217 28.5221)",
+      "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.499998 -0.121238 0.0700054 / 0.5) 0px 0px 0px 3px, oklch(0.499998 0.139997 149.997 / 0.6) 0px 6px 16px -6px"
+    },
+    {
+      "tag": "A",
+      "text": "Créala aquí",
+      "focus": true,
+      "outline": "solid 3px lab(43.7335 -42.6217 28.5221)",
+      "shadow": "none"
+    }
+  ],
+  "focoInverso": "Ingresar",
+  "tecladoActivacion": {
+    "inputs": [
+      0,
+      0
+    ],
+    "errores": []
+  },
+  "candidato": {
+    "url": "/candidato",
+    "viewport": 360,
+    "document": 360
+  },
+  "titulosCandidato": [
+    "",
+    "Mi búsqueda de empleo · Empleo ULEAM",
+    "Mi búsqueda de empleo · Empleo ULEAM"
+  ],
+  "alternativas": {
+    "name": "CP\nConservera del Pacífico\nManta · Híbrido\nDesarrollador/a web junior para sistemas de trazabilidad\n$750,00 – $950,00\nEmpleo",
+    "hidden": [
+      "CP"
+    ],
+    "images": []
+  },
+  "focoCubierto": [
+    {
+      "text": "Términos de uso",
+      "top": 736.25,
+      "bottom": 756.25,
+      "barTop": 723
+    },
+    {
+      "text": "Política de privacidad",
+      "top": 736.25,
+      "bottom": 756.25,
+      "barTop": 723
+    }
+  ],
+  "postulacion": {
+    "url": "/vacantes/j-6",
+    "viewport": 360,
+    "document": 360
+  },
+  "objetivos": {
+    "consentimiento": {
+      "w": 20,
+      "h": 20
+    },
+    "enviar": {
+      "w": 286,
+      "h": 52
+    },
+    "cuenta": {
+      "w": 44,
+      "h": 44
+    }
+  },
+  "consentimiento": {
+    "id": "base-ui-_r_5_",
+    "adjacent": "Confirmo que mis datos están actualizados y autorizo que esta empresa vea mi perfil y hoja de vida",
+    "label": "postulacion-consentimiento-label",
+    "checked": "false"
+  },
+  "consentimientoHitbox": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "consentimientoEtiquetaActiva": "true",
+  "error": {
+    "focused": true,
+    "invalid": "true",
+    "description": [
+      "Para postular debes autorizar que la empresa vea tu perfil y hoja de vida."
+    ]
+  },
+  "embudo": {
+    "url": "/empresa/vacantes/j-1",
+    "viewport": 360,
+    "document": 360
+  },
+  "ats": {
+    "url": "/empresa/postulaciones/a-1",
+    "viewport": 360,
+    "document": 360
+  }
+}
