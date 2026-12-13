@@ -49,7 +49,7 @@ La cuenta de administración pide un código de 6 dígitos (doble factor del Ane
 | F2 Registro de empresa y verificación      | Empresas e instituciones                                             | Fase 4 (verificación en 48 h laborables) | A.3, A.17, A.18    | `/empresa`, `/empresa/registro`, `/admin`                                           | Hecho: formulario por pasos, estados, plazo y decisión del admin |
 | F3 Perfil del candidato y hoja de vida     | Perfiles de candidatos                                               | Fase 7                                   | A.4                | `/candidato`                                                                        | En curso                                                         |
 | F4 Vacantes, postulación y seguimiento     | Vacantes y pasantías; Postulaciones y ATS; Administración y reportes | Fases 5, 6, 8, 9 y 10                    | A.5, A.6, A.7, A.8 | `/`, `/vacantes/[id]`, `/candidato`, `/empresa`, `/empresa/vacantes/[id]`, `/empresa/postulaciones/[id]`, `/admin` | Búsqueda, postulación y ATS hechos; publicación y curaduría en curso |
-| Adicional: emparejamiento por competencias | Analítica avanzada e IA (Etapa 4)                                    | Fase 9                                   | 10.2, 10.5         | _por definir_                                                                       | En curso                                                         |
+| Adicional: emparejamiento por competencias | Analítica avanzada e IA (Etapa 4)                                    | Fase 9                                   | 10.2, 10.5         | `/candidato/emparejamiento`, `/vacantes/[id]`, `/empresa/postulaciones/[id]` | Hecho: comparación explicada con reglas fijas, consentimiento `uso_ia` y decisión humana |
 
 Reglas del Modelo implementadas en la base:
 
@@ -95,7 +95,7 @@ E2E_BASE_URL=https://empleo-uleam-crisjos-projects.vercel.app npm run e2e   # mi
 
 ```
 src/app/              rutas (páginas delgadas)
-src/features/<flujo>/ lógica y pantallas de cada flujo (auth, company, candidate, jobs, admin, home)
+src/features/<flujo>/ lógica y pantallas de cada flujo (auth, company, candidate, jobs, matching, admin, home)
 src/shared/           dominio, validaciones, almacenamiento simulado y componentes comunes
 e2e/                  pruebas de extremo a extremo
 docs/                 informes en PDF, mapa de flujos y evidencias (docs/evidencias)
@@ -105,4 +105,4 @@ Guía para el equipo: [CONTRIBUTING.md](CONTRIBUTING.md). Mapa de flujos: [docs/
 
 ## Declaración de uso de herramientas de IA
 
-Durante el desarrollo usamos Claude (Anthropic) mediante Claude Code como asistente de programación. Lo usamos para generar la estructura inicial del proyecto, las reglas de validación con sus pruebas, los componentes de interfaz y esta documentación. El equipo revisó, probó y ajustó todo el código generado, y puede explicar cada parte en la sustentación. Las decisiones de diseño se basan en la investigación con usuarios del equipo y en el Modelo de Gestión. El prototipo no usa IA en tiempo de ejecución; si la funcionalidad adicional incorpora emparejamiento asistido, seguirá los controles de la sección 10.5 del Modelo.
+Durante el desarrollo usamos Claude (Anthropic) mediante Claude Code como asistente de programación. Lo usamos para generar la estructura inicial del proyecto, las reglas de validación con sus pruebas, los componentes de interfaz y esta documentación. El equipo revisó, probó y ajustó todo el código generado, y puede explicar cada parte en la sustentación. Las decisiones de diseño se basan en la investigación con usuarios del equipo y en el Modelo de Gestión. El prototipo no usa modelos de IA en tiempo de ejecución: el emparejamiento por competencias aplica reglas fijas (`src/features/matching/domain.ts`) que comparan solo competencias técnicas y su nivel. Es una ayuda que explica qué coincide y qué falta, exige el consentimiento `uso_ia` (no premarcado, con versión y revocable), no usa atributos protegidos (lo comprueba `src/features/matching/domain.test.ts`) y deja la decisión a las personas, como pide la sección 10.5 del Modelo.
