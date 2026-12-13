@@ -1,0 +1,11 @@
+# Evidencias del plan de mejoras
+
+Las capturas comparativas usan una vista móvil de 360 × 780 px para los enlaces del pie y el formulario de ingreso; el estado de validación usa 390 × 844 px. Se emplearon exclusivamente las cuentas ficticias del prototipo.
+
+- `foco-pie-antes.png` y `foco-pie-despues.png`: A12-02 de la auditoría WCAG 2.2.
+- `ingreso-antes.png` y `ingreso-despues.png`: envío del ingreso con los campos vacíos.
+- `validacion-cargando-antes.png` y `validacion-cargando-despues.png`: respuesta retrasada para comparar el estado de envío.
+- `traspaso-auditoria.md` e `inspeccion-auditoria.json`: registro original de A12-01 y A12-02.
+- `revision-heuristica.md`: inspección de las decisiones de retroalimentación y recuperación del prototipo.
+
+Las capturas son evidencia visual de interfaz; no sustituyen registros de participantes. El protocolo del Entregable 2 encontrado en las ramas disponibles sigue pendiente de aplicación.

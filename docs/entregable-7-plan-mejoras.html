@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Entregable 7 · Plan de mejoras</title>
+  <style>
+    @page { size: letter; margin: 14mm 15mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #202124; font: 10pt/1.4 Arial, sans-serif; }
+    h1 { color: #7f1d1d; font-size: 23pt; line-height: 1.1; margin: 0 0 5mm; }
+    h2 { color: #7f1d1d; font-size: 16pt; margin: 0 0 4mm; }
+    h3 { font-size: 12pt; margin: 0 0 3mm; }
+    p { margin: 0 0 3mm; }
+    .meta { color: #555; margin-bottom: 7mm; }
+    .lead { font-size: 11pt; }
+    .note { border-left: 3px solid #b45309; background: #fff7ed; padding: 3mm 4mm; margin: 4mm 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 2.3mm; text-align: left; vertical-align: top; }
+    th { background: #7f1d1d; color: white; }
+    tr { break-inside: avoid; }
+    a { color: #075985; }
+    .evidence-page { break-before: page; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; }
+    figure { margin: 0; text-align: center; }
+    figure img { display: block; width: 100%; height: 208mm; object-fit: contain; border: 1px solid #d1d5db; }
+    figcaption { margin-top: 2mm; font-size: 9pt; font-weight: bold; }
+    .caption { margin: 3mm 0 4mm; color: #444; }
+    .small { color: #555; font-size: 8.5pt; }
+    .foot { margin-top: 5mm; border-top: 1px solid #cbd5e1; padding-top: 2mm; font-size: 8pt; color: #555; }
+    ul { margin: 2mm 0 3mm; padding-left: 5mm; }
+  </style>
+</head>
+<body>
+  <section>
+    <h1>Plan de mejoras de usabilidad</h1>
+    <p class="meta">Entregable 7 · Plataforma Integral de Empleo ULEAM · 13 de diciembre de 2026</p>
+    <p class="lead">Este plan prioriza cinco mejoras del prototipo. Tres ya están implementadas y vinculadas a commits propios; dos quedan como trabajo pendiente por confirmar o completar.</p>
+    <p>La prioridad combina impacto en completar tareas, frecuencia del flujo y barreras de accesibilidad. La evidencia implementada procede de la auditoría de accesibilidad del 13 de diciembre y de una inspección heurística del formulario de ingreso siguiendo visibilidad del estado y prevención/recuperación de errores.</p>
+    <div class="note"><strong>Límite de la evidencia con participantes.</strong> El protocolo de investigación encontrado está en blanco y marcado como pendiente de aplicación; no se localizaron consentimientos ni hojas de registro completadas. Por ello, este informe no atribuye hallazgos a participantes ni inventa métricas. Las cinco prioridades deberán contrastarse con las sesiones válidas antes de cerrar la sustentación.</div>
+    <table>
+      <thead><tr><th>Prioridad</th><th>Hallazgo y fuente</th><th>Mejora / estado</th><th>Commit</th></tr></thead>
+      <tbody>
+        <tr><td>P1 · Alta</td><td>A12-02, auditoría WCAG 2.2, criterio 2.4.11. A 360 × 780 px, el pie fijo cubría el foco de «Términos de uso» y «Política de privacidad».</td><td>Añadir espacio inferior al pie en móvil para que los enlaces queden por encima de la barra. <strong>Implementada</strong>; captura antes/después.</td><td><a href="https://github.com/CrisjoSsj/empleo-uleam/commit/7dd7dd1">7dd7dd1</a></td></tr>
+        <tr><td>P1 · Alta</td><td>Inspección heurística del ingreso: al enviar campos vacíos, un aviso general no identifica cada campo que debe corregirse.</td><td>Mostrar el error junto al correo o contraseña faltante y mover el foco al primer campo inválido. <strong>Implementada</strong>; captura antes/después.</td><td><a href="https://github.com/CrisjoSsj/empleo-uleam/commit/c42ba70">c42ba70</a></td></tr>
+        <tr><td>P2 · Media</td><td>Inspección heurística, visibilidad del estado: el botón cambiaba a «Ingresando…», pero no había un anuncio de estado para tecnologías de asistencia.</td><td>Publicar «Validando tus datos…» con <code>role="status"</code> durante el envío. <strong>Implementada</strong>; captura antes/después.</td><td><a href="https://github.com/CrisjoSsj/empleo-uleam/commit/8be648f">8be648f</a></td></tr>
+        <tr><td>P2 · Media</td><td>A12-01, auditoría: axe encontró `document-title` en una transición y se observó el título vacío de forma intermitente.</td><td>Repetir la transición con navegación real y verificar el título en cada estado. El layout ya declara título estático; no se cambia sin reproducir la causa. <strong>Pendiente de confirmación</strong>.</td><td>Sin commit</td></tr>
+        <tr><td>P2 · Media</td><td>Inspección heurística de búsqueda: al buscar sin coincidencias se explica que se pruebe otra palabra, pero el campo de búsqueda no ofrece una acción explícita para limpiar la consulta.</td><td>Agregar una acción «Limpiar búsqueda» en el estado sin resultados, conservando los filtros que la persona eligió. <strong>Pendiente</strong>; validar con pruebas antes de implementarla.</td><td>Sin commit</td></tr>
+      </tbody>
+    </table>
+    <h3 style="margin-top:5mm">Seguimiento de las pruebas con usuarios</h3>
+    <p>Cuando estén disponibles las hojas con consentimiento, códigos anónimos, tarea, resultado y ayuda recibida, se deben mapear los obstáculos observados a estas prioridades. Hasta entonces no es posible afirmar que el plan deriva también de resultados con participantes ni calcular éxito, tiempo o SUS.</p>
+    <p class="small">Fuentes: issue #13; traspaso de hallazgos A12-01 y A12-02 de la auditoría; borrador del protocolo del Entregable 2; revisión heurística documentada en esta matriz. Todos los datos de las capturas son ficticios.</p>
+    <p class="foot">Empleo ULEAM · Datos de demostración ficticios · Rama de mejoras: candidato/mejoras-issue-13</p>
+  </section>
+
+  <section class="evidence-page">
+    <h2>1. Enlaces del pie y foco móvil · P1</h2>
+    <p class="caption">A 360 × 780 px, el estado inicial ocultaba el foco bajo la navegación fija. Tras el ajuste, el enlace enfocado queda visible y puede recorrerse con Tab.</p>
+    <div class="pair">
+      <figure><img src="evidencias/plan-mejoras/foco-pie-antes.png" alt="Antes: el foco en el pie queda cubierto por la barra móvil"><figcaption>Antes · foco cubierto</figcaption></figure>
+      <figure><img src="evidencias/plan-mejoras/foco-pie-despues.png" alt="Después: el foco del enlace de privacidad se ve por encima de la barra móvil"><figcaption>Después · foco visible</figcaption></figure>
+    </div>
+    <p class="foot">WCAG 2.2, 2.4.11 · Commit 7dd7dd1</p>
+  </section>
+
+  <section class="evidence-page">
+    <h2>2. Errores de ingreso junto a los campos · P1</h2>
+    <p class="caption">Se envía el formulario ficticio sin completar. El mensaje pasa de un aviso general a indicar el error junto a cada campo vacío.</p>
+    <div class="pair">
+      <figure><img src="evidencias/plan-mejoras/ingreso-antes.png" alt="Antes: aviso general sobre correo y contraseña vacíos"><figcaption>Antes · aviso general</figcaption></figure>
+      <figure><img src="evidencias/plan-mejoras/ingreso-despues.png" alt="Después: errores de correo y contraseña junto a los campos"><figcaption>Después · errores por campo</figcaption></figure>
+    </div>
+    <p class="foot">Datos de demostración ficticios · Commit c42ba70</p>
+  </section>
+
+  <section class="evidence-page">
+    <h2>3. Estado de validación anunciado · P2</h2>
+    <p class="caption">Se ralentizó la respuesta de la acción para documentar el estado transitorio. La versión nueva comunica el progreso también como región de estado accesible.</p>
+    <div class="pair">
+      <figure><img src="evidencias/plan-mejoras/validacion-cargando-antes.png" alt="Antes: el botón cambia a Ingresando sin mensaje de estado"><figcaption>Antes · solo cambia el botón</figcaption></figure>
+      <figure><img src="evidencias/plan-mejoras/validacion-cargando-despues.png" alt="Después: aparece Validando tus datos debajo del botón"><figcaption>Después · anuncio de progreso</figcaption></figure>
+    </div>
+    <p class="foot">Datos de demostración ficticios · Commit 8be648f</p>
+  </section>
+</body>
+</html>
