@@ -15,6 +15,8 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { FormField, focusFirstInvalid } from "@/shared/ui/form-field";
 import { APPLICATION_STATUS, StatusBadge } from "@/shared/ui/status";
 import { ROLE_LABEL, useSession } from "@/features/auth/session";
+import { missingApplicationSections } from "@/features/candidate/domain";
+import { formatSectionList } from "@/features/candidate/ui/profile-progress";
 import { isJobOpen } from "@/features/jobs/labels";
 import { acceptHire, cancelApplication, submitApplication } from "../actions";
 import {
@@ -297,6 +299,20 @@ export function ApplyPanel({
       <p className="rounded-card bg-muted p-5 text-muted-foreground">
         Esta vacante ya no recibe postulaciones.
       </p>
+    );
+  }
+  // Antes de escribir la carta: sin las cuatro secciones básicas del perfil no se puede postular.
+  const missing = missingApplicationSections(db, user.id, now);
+  if (missing.length > 0) {
+    return (
+      <div className={PANEL}>
+        <p>
+          Para postular completa tu perfil. Te falta: {formatSectionList(missing)}.
+        </p>
+        <Link href="/candidato/perfil" className={buttonVariants({ size: "lg" })}>
+          Completar mi perfil
+        </Link>
+      </div>
     );
   }
   return <ApplyForm job={job} user={user} />;

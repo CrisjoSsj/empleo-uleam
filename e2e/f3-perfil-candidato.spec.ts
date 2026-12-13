@@ -269,4 +269,18 @@ test("a new candidate starts from an empty profile and creates it with the first
 
   await expect(stepHeading(page, "Formación")).toBeFocused();
   await expect(visible(page.getByText("20 % completo"))).toBeVisible();
+
+  // Con solo los datos personales todavía no puede postular: la vacante le dice qué falta y lo lleva al perfil.
+  await page.getByRole("link", { name: "Inicio", exact: true }).click();
+  await expect(page).toHaveURL(/\/candidato$/);
+  await page
+    .getByRole("region", { name: "Todas las vacantes" })
+    .getByRole("link", { name: /Desarrollador\/a frontend React para software de cooperativas/ })
+    .click();
+  await expect(page).toHaveURL(/\/vacantes\//);
+  await expect(page.getByText("Para postular completa tu perfil. Te falta: Formación, Competencias y Experiencia.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Postularme" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Completar mi perfil" }).click();
+  await expect(page).toHaveURL(/\/candidato\/perfil$/);
+  await expect(stepHeading(page, "Formación")).toBeVisible();
 });
