@@ -181,6 +181,11 @@ export function LoginForm() {
           <Button type="submit" size="lg" disabled={isSubmitting}>
             {isSubmitting ? "Ingresando…" : "Ingresar"}
           </Button>
+          {isSubmitting && (
+            <p role="status" className="text-sm text-muted-foreground">
+              Validando tus datos…
+            </p>
+          )}
           <p className="text-muted-foreground">
             ¿No tienes cuenta?{" "}
             <Link href="/registro" className="font-medium text-primary underline underline-offset-4">
