@@ -8,6 +8,8 @@ Las capturas comparativas usan una vista móvil de 360 × 780 px para los enlace
 - `traspaso-auditoria.md` e `inspeccion-auditoria.json`: registro original de A12-01 y A12-02.
 - `a12-01-titulo-despues.json`: cinco transiciones posteriores, 146 muestras y cero títulos vacíos.
 - `a12-01-titulo-despues.png`: estado estable posterior a la navegación.
+- `busqueda-vacia-antes.png` y `busqueda-vacia-despues.png`: quinta mejora, recuperación en el mensaje de cero resultados.
+- `simulacion-prueba-usabilidad.md`: escenarios sintéticos, expresamente no equivalentes a participación real.
 - `revision-heuristica.md`: inspección de las decisiones de retroalimentación y recuperación del prototipo.
 
 Las capturas son evidencia visual de interfaz; no sustituyen registros de participantes. El protocolo del Entregable 2 encontrado en las ramas disponibles sigue pendiente de aplicación.

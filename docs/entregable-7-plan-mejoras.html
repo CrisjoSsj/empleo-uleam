@@ -23,6 +23,7 @@
     .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; }
     figure { margin: 0; text-align: center; }
     figure img { display: block; width: 100%; height: 208mm; object-fit: contain; border: 1px solid #d1d5db; }
+    .pair.compact figure img { height: auto; max-height: 75mm; }
     figcaption { margin-top: 2mm; font-size: 9pt; font-weight: bold; }
     .caption { margin: 3mm 0 4mm; color: #444; }
     .small { color: #555; font-size: 8.5pt; }
@@ -34,9 +35,9 @@
   <section>
     <h1>Plan de mejoras de usabilidad</h1>
     <p class="meta">Entregable 7 · Plataforma Integral de Empleo ULEAM · 13 de diciembre de 2026</p>
-    <p class="lead">Este plan prioriza cinco mejoras del prototipo. Cuatro ya están implementadas y vinculadas a commits propios; una queda pendiente de validación.</p>
-    <p>La prioridad combina impacto en completar tareas, frecuencia del flujo y barreras de accesibilidad. La evidencia combina la auditoría del 13 de diciembre, una inspección heurística y una comprobación automatizada repetida del título al ingresar como candidata.</p>
-    <div class="note"><strong>Límite de la evidencia con participantes.</strong> El protocolo de investigación encontrado está en blanco y marcado como pendiente de aplicación; no se localizaron consentimientos ni hojas de registro completadas. Por ello, este informe no atribuye hallazgos a participantes ni inventa métricas. Las cinco prioridades deberán contrastarse con las sesiones válidas antes de cerrar la sustentación.</div>
+    <p class="lead">Este plan prioriza cinco mejoras del prototipo. Las cinco están implementadas y vinculadas a commits propios; cada una tiene evidencia antes/después.</p>
+    <p>La prioridad combina impacto en completar tareas, frecuencia del flujo y barreras de accesibilidad. La evidencia combina la auditoría del 13 de diciembre, una inspección heurística, comprobaciones automatizadas y una simulación de tareas con escenarios sintéticos.</p>
+    <div class="note"><strong>Alcance de la simulación.</strong> Los escenarios sintéticos sirven para recorrer el prototipo y verificar cambios, pero no son sesiones con participantes reales. No hay consentimientos reales, think-aloud ni métricas SUS; no se presentan como datos humanos y deben repetirse con participantes antes de atribuir resultados a usuarios.</div>
     <table>
       <thead><tr><th>Prioridad</th><th>Hallazgo y fuente</th><th>Mejora / estado</th><th>Commit</th></tr></thead>
       <tbody>
@@ -44,11 +45,11 @@
         <tr><td>P1 · Alta</td><td>Inspección heurística del ingreso: al enviar campos vacíos, un aviso general no identifica cada campo que debe corregirse.</td><td>Mostrar el error junto al correo o contraseña faltante y mover el foco al primer campo inválido. <strong>Implementada</strong>; captura antes/después.</td><td><a href="https://github.com/CrisjoSsj/empleo-uleam/commit/c42ba70">c42ba70</a></td></tr>
         <tr><td>P2 · Media</td><td>Inspección heurística, visibilidad del estado: el botón cambiaba a «Ingresando…», pero no había un anuncio de estado para tecnologías de asistencia.</td><td>Publicar «Validando tus datos…» con <code>role="status"</code> durante el envío. <strong>Implementada</strong>; captura antes/después.</td><td><a href="https://github.com/CrisjoSsj/empleo-uleam/commit/8be648f">8be648f</a></td></tr>
         <tr><td>P2 · Media</td><td>A12-01, auditoría: axe encontró `document-title` y la inspección registró el título vacío al entrar al panel.</td><td>Fijar el título destino antes de navegar y reafirmarlo al montar la pantalla. <strong>Implementada</strong>; antes: la primera lectura fue vacía. Después: cinco transiciones y 146 muestras sin título vacío.</td><td><a href="https://github.com/CrisjoSsj/empleo-uleam/commit/d2624d3">d2624d3</a></td></tr>
-        <tr><td>P2 · Media</td><td>Inspección heurística de búsqueda: al buscar sin coincidencias se explica que se pruebe otra palabra, pero el campo de búsqueda no ofrece una acción explícita para limpiar la consulta.</td><td>Agregar una acción «Limpiar búsqueda» en el estado sin resultados, conservando los filtros que la persona eligió. <strong>Pendiente</strong>; validar con pruebas antes de implementarla.</td><td>Sin commit</td></tr>
+        <tr><td>P2 · Media</td><td>Inspección heurística de búsqueda: el texto propone probar otra palabra, pero no ofrecía recuperación en el propio estado vacío. El campo estaba fuera de vista en móvil.</td><td>Agregar «Limpiar búsqueda» en el estado sin resultados; conserva los filtros. <strong>Implementada</strong>; una tarea sintética restauró 7 vacantes.</td><td><a href="https://github.com/CrisjoSsj/empleo-uleam/commit/4b7e90c">4b7e90c</a></td></tr>
       </tbody>
     </table>
     <h3 style="margin-top:5mm">Seguimiento de las pruebas con usuarios</h3>
-    <p>La comprobación automatizada de A12-01 cubrió cinco transiciones del prototipo y no equivale a una prueba con participantes. Cuando estén disponibles las hojas con consentimiento, códigos anónimos, tarea, resultado y ayuda recibida, se deben mapear los obstáculos a estas prioridades. No se reportan tasa de éxito, tiempo ni SUS.</p>
+    <p>La comprobación automatizada de A12-01 cubrió cinco transiciones; la simulación de búsqueda recorrió una tarea con datos sintéticos. Ninguna equivale a una prueba con participantes. Cuando estén disponibles consentimientos y hojas reales, se deben mapear los obstáculos a estas prioridades y calcular las métricas solicitadas; no se inventan tasa de éxito, tiempo ni SUS.</p>
     <p class="small">Fuentes: issue #13; traspaso de hallazgos A12-01 y A12-02 de la auditoría; borrador del protocolo del Entregable 2; revisión heurística en `docs/evidencias/plan-mejoras`; medición posterior de título en `a12-01-titulo-despues.json`. Todos los datos de las capturas son ficticios.</p>
     <p class="foot">Empleo ULEAM · Datos de demostración ficticios · Rama de mejoras: candidato/mejoras-issue-13</p>
   </section>
@@ -81,6 +82,16 @@
       <figure><img src="evidencias/plan-mejoras/validacion-cargando-despues.png" alt="Después: aparece Validando tus datos debajo del botón"><figcaption>Después · anuncio de progreso</figcaption></figure>
     </div>
     <p class="foot">Datos de demostración ficticios · Commit 8be648f</p>
+  </section>
+
+  <section class="evidence-page">
+    <h2>4. Recuperación desde búsqueda sin resultados · P2</h2>
+    <p class="caption">La tarea sintética busca un término sin coincidencias. Antes solo se explicaba cómo cambiar la palabra; después, la acción aparece junto al mensaje y devuelve las vacantes al borrar la consulta.</p>
+    <div class="pair compact">
+      <figure><img src="evidencias/plan-mejoras/busqueda-vacia-antes.png" alt="Antes: estado sin resultados sin acción de recuperación local"><figcaption>Antes · sin acción en el estado</figcaption></figure>
+      <figure><img src="evidencias/plan-mejoras/busqueda-vacia-despues.png" alt="Después: el estado vacío incluye Limpiar búsqueda"><figcaption>Después · Limpiar búsqueda</figcaption></figure>
+    </div>
+    <p class="foot">Escenario sintético · Commit 4b7e90c</p>
   </section>
 </body>
 </html>
