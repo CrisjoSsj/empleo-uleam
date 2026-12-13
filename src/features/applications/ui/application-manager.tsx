@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { RequireRole } from "@/features/auth/session";
 import { ArrowLeft, CalendarClock } from "lucide-react";
+import { ACADEMIC_STATUS_LABEL, SKILL_LEVEL_LABEL } from "@/shared/domain/catalogs";
 import type { Application, User } from "@/shared/domain/types";
 import type { Database } from "@/shared/storage/database";
 import { isApplicationClosed } from "@/shared/domain/workflows";
@@ -12,17 +13,6 @@ import { PageBody, PageHero, Section } from "@/shared/ui/page-shell";
 import { APPLICATION_STATUS, StatusBadge } from "@/shared/ui/status";
 import { DiscardForm, HireForm, InterviewForm, StepButtons } from "./ats-forms";
 import { NotYourJob } from "./job-pipeline";
-
-const SKILL_LEVEL = {
-  basico: "básico",
-  intermedio: "intermedio",
-  avanzado: "avanzado",
-} as const;
-const ACADEMIC_STATUS = {
-  estudiante_ultimo_nivel: "Estudiante de último nivel",
-  egresado: "Egresado",
-  graduado: "Graduado",
-} as const;
 
 function formatDateTime(iso: string): string {
   return `${formatDate(iso)} a las ${new Date(iso).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" })}`;
@@ -167,8 +157,13 @@ export function ApplicationManager({
           {profile ? (
             <div className="space-y-4">
               <p className="text-lg">
-                {profile.career} · {ACADEMIC_STATUS[profile.academicStatus]} ·{" "}
-                {profile.canton}
+                {[
+                  profile.career,
+                  profile.academicStatus && ACADEMIC_STATUS_LABEL[profile.academicStatus],
+                  profile.canton,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
               {profile.summary && (
                 <p className="max-w-prose text-muted-foreground">
@@ -181,7 +176,7 @@ export function ApplicationManager({
                     key={skill.skill}
                     className="rounded-full bg-muted px-3 py-1.5 text-sm"
                   >
-                    {skill.skill} · {SKILL_LEVEL[skill.level]}
+                    {skill.skill} · {SKILL_LEVEL_LABEL[skill.level]}
                   </li>
                 ))}
               </ul>

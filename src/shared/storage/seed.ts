@@ -285,6 +285,7 @@ const CANDIDATES: readonly CandidateProfile[] = [
     canton: "Manta",
     summary:
       "Ingeniera de Software graduada de la ULEAM con prácticas en desarrollo web y soporte de sistemas en el sector pesquero. Me interesa construir productos digitales útiles para empresas de Manabí.",
+    portfolioUrl: "https://valentina-zambrano.example.ec",
     career: "Ingeniería de Software",
     academicStatus: "graduado",
     graduationDate: "28/08/2026",
@@ -295,7 +296,7 @@ const CANDIDATES: readonly CandidateProfile[] = [
         position: "Practicante de desarrollo web",
         startDate: "03/02/2025",
         endDate: "30/07/2025",
-        kind: "prácticas preprofesionales",
+        kind: "Prácticas preprofesionales",
         achievements:
           "Migré el formulario de solicitudes de crédito a React y reduje los errores de captura.",
       },
@@ -309,6 +310,8 @@ const CANDIDATES: readonly CandidateProfile[] = [
     ],
     softSkills: ["Trabajo en equipo", "Resolución de problemas"],
     languages: [{ language: "Inglés", level: "B1" }],
+    // Perfil parcial a propósito (80 %): falta la disponibilidad, para mostrar el avance en la demostración.
+    availability: null,
     desiredJobTypes: ["Tiempo completo", "Remoto"],
     certificates: [DOC("titulo-ingenieria-software.pdf")],
     updatedAt: "2026-12-01T13:00:00.000Z",
@@ -322,6 +325,7 @@ const CANDIDATES: readonly CandidateProfile[] = [
     canton: "Portoviejo",
     summary:
       "Estudiante de último nivel de Comercio Exterior. Busco prácticas en logística o exportaciones para aplicar lo aprendido en clasificación arancelaria y negociación internacional.",
+    portfolioUrl: null,
     career: "Comercio Exterior",
     academicStatus: "estudiante_ultimo_nivel",
     graduationDate: null,
@@ -335,6 +339,7 @@ const CANDIDATES: readonly CandidateProfile[] = [
     ],
     softSkills: ["Comunicación efectiva"],
     languages: [{ language: "Inglés", level: "A2" }],
+    availability: "inmediata",
     desiredJobTypes: ["Prácticas"],
     certificates: [],
     updatedAt: "2026-12-05T18:20:00.000Z",
