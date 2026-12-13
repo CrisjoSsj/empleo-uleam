@@ -15,7 +15,8 @@ export default function CandidateProfilePage() {
             subtitle="Tu perfil por competencias es gratis para estudiantes y graduados ULEAM. Puedes guardar y seguir después."
           />
           <PageBody width="narrow">
-            <ProfileForm user={user} />
+            {/* La sesión se comparte entre pestañas: si otra cambia de cuenta, el asistente empieza de cero con el nuevo usuario. */}
+            <ProfileForm key={user.id} user={user} />
           </PageBody>
         </>
       )}

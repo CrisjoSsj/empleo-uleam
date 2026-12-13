@@ -9,6 +9,8 @@ import {
 // validaciones A.1 junto al campo y consentimiento de visibilidad versionado y no premarcado.
 
 const PASSWORD = "Prueba*2026x";
+// Segunda cuenta de candidato de la semilla (misma contraseña que la cuenta de prueba de candidata).
+const JORGE = { email: "jorge.cedeno@demo.ec", password: "Candidato*2026", cedula: "1310456783" };
 
 // Con cacheComponents, Next.js deja las rutas anteriores montadas y ocultas (Activity):
 // los textos se buscan solo entre los visibles y los campos por rol (que ignora lo oculto).
@@ -170,6 +172,25 @@ test("returning to the profile through the app reloads saved data at the first i
   await expect(textbox(page, "Cédula")).toHaveValue("1301234561");
   await expect(textbox(page, "Celular")).toHaveValue("0991112233");
   await expect(visible(page.getByText("La cédula debe tener 10 dígitos; escribiste 3."))).toHaveCount(0);
+});
+
+test("signing in as another candidate in another tab replaces the open profile with that person's data", async ({ page, context }) => {
+  await openProfileAsDemoCandidate(page);
+  await backToFirstStep(page);
+  await expect(textbox(page, "Cédula")).toHaveValue("1301234561");
+
+  // La sesión es la misma en todas las pestañas: ingresar como Jorge en otra cambia de cuenta también aquí.
+  const otherTab = await context.newPage();
+  await otherTab.goto("/ingresar");
+  await otherTab.getByLabel("Correo electrónico").fill(JORGE.email);
+  await otherTab.getByLabel("Contraseña", { exact: true }).fill(JORGE.password);
+  await otherTab.getByRole("button", { name: "Ingresar", exact: true }).click();
+  await expect(otherTab).toHaveURL(/\/candidato$/);
+
+  // El borrador de la cuenta anterior no queda a la vista ni puede guardarse en el perfil de Jorge:
+  // su perfil está completo, así que el asistente empieza en el primer paso y con sus datos.
+  await expect(page.getByRole("heading", { name: /^Paso \d de 5:/ })).toHaveText("Paso 1 de 5: Datos personales");
+  await expect(textbox(page, "Cédula")).toHaveValue(JORGE.cedula);
 });
 
 test("the experience step: add, mark as current, remove, and the no-experience option", async ({ page }) => {
