@@ -10,6 +10,8 @@ import { formatDate } from "@/shared/format";
 import { useDatabase, useIsHydrated } from "@/shared/storage/store";
 import { PageBody, PageHero, Section } from "@/shared/ui/page-shell";
 import { APPLICATION_STATUS, StatusBadge } from "@/shared/ui/status";
+import { matchJob } from "@/features/matching/domain";
+import { MatchResult } from "@/features/matching/ui/match-result";
 import { DiscardForm, HireForm, InterviewForm, StepButtons } from "./ats-forms";
 import { NotYourJob } from "./job-pipeline";
 
@@ -127,6 +129,7 @@ export function ApplicationManager({
     (item) => item.userId === application.candidateUserId,
   );
   const isClosed = isApplicationClosed(application.status);
+  const match = matchJob(db, application.candidateUserId, job);
   const actorName = (userId: string) =>
     userId === application.candidateUserId ? "Candidato" : "Empresa";
 
@@ -197,6 +200,17 @@ export function ApplicationManager({
             </blockquote>
           )}
         </Section>
+
+        {/* Sin consentimiento vigente no se muestra ni se menciona la comparación. */}
+        {match.status !== "sin_consentimiento" && (
+          <Section title="Comparación de competencias" index={2}>
+            <MatchResult match={match} />
+            <p className="max-w-prose text-sm text-muted-foreground">
+              Es una ayuda calculada con reglas fijas a partir de las competencias técnicas. No ordena ni descarta
+              postulaciones: una persona debe revisar el perfil completo y tomar la decisión.
+            </p>
+          </Section>
+        )}
 
         {!isClosed && (
           <Section title="Descartar" index={2}>

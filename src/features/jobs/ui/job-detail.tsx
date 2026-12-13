@@ -10,6 +10,8 @@ import { useDatabase, useIsHydrated } from "@/shared/storage/store";
 import { PageBody, PageHero, Section } from "@/shared/ui/page-shell";
 import { CompanyLogo } from "@/features/company/ui/company-logo";
 import { ApplyPanel } from "@/features/applications/ui/apply-panel";
+import { useSession } from "@/features/auth/session";
+import { CandidateJobMatch } from "@/features/matching/ui/match-result";
 import { KIND_LABEL, MODE_LABEL, salaryLabel } from "../labels";
 import { companyName } from "./job-items";
 
@@ -62,6 +64,7 @@ function Fact({
 
 export function JobDetail({ jobId }: { readonly jobId: string }) {
   const db = useDatabase();
+  const session = useSession();
   const isHydrated = useIsHydrated();
   if (!isHydrated) return <JobDetailSkeleton />;
 
@@ -154,6 +157,11 @@ export function JobDetail({ jobId }: { readonly jobId: string }) {
                 ))}
               </ul>
             </Section>
+            {session.status === "authenticated" && session.user.role === "candidato" && (
+              <Section title="Tus competencias" index={2}>
+                <CandidateJobMatch job={job} user={session.user} />
+              </Section>
+            )}
             <Section title="Condiciones" index={2}>
               <dl className="grid gap-4 sm:grid-cols-2">
                 <Fact label="Contrato">{job.contractType}</Fact>
