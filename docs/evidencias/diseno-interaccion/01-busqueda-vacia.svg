@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="173" viewBox="0 0 360 173">
+<rect x="1" y="1" width="358" height="171" fill="#F8FAFC" stroke="#A5AEBA"/>
+<rect x="1" y="1" width="358" height="35" fill="#E4E8ED"/>
+<text x="14" y="23" font-family="Arial, sans-serif" font-size="15" fill="#263546" font-weight="700">Buscar vacantes</text>
+<rect x="14" y="45" width="332" height="24" fill="#FFFFFF" stroke="#B4BDC6"/>
+<text x="22" y="61" font-family="Arial, sans-serif" font-size="11" fill="#263546" font-weight="400">Buscar por cargo o empresa</text>
+<rect x="14" y="74" width="332" height="24" fill="#FFFFFF" stroke="#B4BDC6"/>
+<text x="22" y="90" font-family="Arial, sans-serif" font-size="11" fill="#263546" font-weight="400">Modalidad | Tipo | Cantón | Salario</text>
+<rect x="14" y="103" width="332" height="24" fill="#F8FAFC"/>
+<text x="22" y="119" font-family="Arial, sans-serif" font-size="11" fill="#425371" font-weight="400">0 ofertas para los filtros seleccionados</text>
+<rect x="14" y="132" width="332" height="24" fill="#DBE6ED"/>
+<text x="22" y="148" font-family="Arial, sans-serif" font-size="11" fill="#183349" font-weight="700">Quitar filtros</text>
+</svg>
