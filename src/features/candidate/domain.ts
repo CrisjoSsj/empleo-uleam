@@ -542,10 +542,14 @@ export function revokeProfileVisibility(
   const current = currentVisibilityConsent(db, userId);
   if (!current) return { ok: false, error: "sin_autorizacion_vigente" };
   const revokedAt = ctx.now.toISOString();
+  // Al retirar, cierra también las autorizaciones abiertas de versiones anteriores de la política, que ya no cuentan
+  // pero seguían sin fecha de retiro.
+  const isOpenVisibility = (item: ConsentRecord) =>
+    item.userId === userId && item.type === "perfil_visible" && item.revokedAt === null;
   const next = appendAudit(
     {
       ...db,
-      consents: db.consents.map((item) => (item.id === current.id ? { ...item, revokedAt } : item)),
+      consents: db.consents.map((item) => (isOpenVisibility(item) ? { ...item, revokedAt } : item)),
     },
     { actorUserId: userId, action: "perfil.visibilidad_retirada", detail: `Versión ${current.version}` },
     ctx,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SkillLevel, User } from "@/shared/domain/types";
+import type { ConsentRecord, SkillLevel, User } from "@/shared/domain/types";
 import {
   createEmptyDatabase,
   type Database,
@@ -39,6 +39,16 @@ function user(id: string, role: User["role"], status: User["status"] = "activa")
     failedLoginAttempts: 0,
     lockedUntil: null,
   };
+}
+
+function consent(
+  id: string,
+  userId: string,
+  version: string,
+  type: ConsentRecord["type"] = "perfil_visible",
+  revokedAt: string | null = null,
+): ConsentRecord {
+  return { id, userId, type, version, grantedAt: "2026-11-20T12:00:00.000Z", ip: "IP simulada (prototipo)", revokedAt };
 }
 
 function baseDb(): Database {
@@ -361,6 +371,31 @@ describe("visibilidad del perfil (consentimiento perfil_visible)", () => {
     expect(regranted.value.consents).toHaveLength(2);
     expect(currentVisibilityConsent(regranted.value, "cand")?.version).toBe("2.0 (enero de 2027)");
     expect(computeProfileCompletion(regranted.value, "cand", NOW).isVisible).toBe(true);
+  });
+
+  it("retirar cierra todas las autorizaciones de visibilidad abiertas de la persona, también las de versiones anteriores, y nada más", () => {
+    const db = saveAll(baseDb(), CHANGES);
+    const version = db.settings.privacyVersion;
+    const withConsents: Database = {
+      ...db,
+      consents: [
+        consent("c-old", "cand", "0.9 (noviembre de 2026)"),
+        consent("c-closed", "cand", "0.8 (octubre de 2026)", "perfil_visible", "2026-11-01T00:00:00.000Z"),
+        consent("c-privacy", "cand", version, "privacidad"),
+        consent("c-current", "cand", version),
+        consent("c-other-user", "cand2", version),
+      ],
+    };
+    const later = { now: new Date("2026-12-14T10:00:00Z"), newId: () => "id-revoke" };
+    const revoked = revokeProfileVisibility(withConsents, "cand", later);
+    if (!revoked.ok) throw new Error(revoked.error);
+    const revokedAt = (id: string) => revoked.value.consents.find((item) => item.id === id)?.revokedAt;
+    expect(revokedAt("c-old")).toBe("2026-12-14T10:00:00.000Z");
+    expect(revokedAt("c-current")).toBe("2026-12-14T10:00:00.000Z");
+    expect(revokedAt("c-closed")).toBe("2026-11-01T00:00:00.000Z");
+    expect(revokedAt("c-privacy")).toBeNull();
+    expect(revokedAt("c-other-user")).toBeNull();
+    expect(revoked.value.audit.at(-1)).toMatchObject({ action: "perfil.visibilidad_retirada", detail: `Versión ${version}` });
   });
 
   it("no se retira una autorización que no existe", () => {
