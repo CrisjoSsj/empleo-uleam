@@ -1,0 +1,272 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  expectNoAxeViolations,
+  expectNoHorizontalScroll,
+  signInWithDemoAccount,
+} from "./support";
+
+// F3 (issue #1): perfil por competencias A.4.1–A.4.5 con porcentaje de avance, guardado parcial,
+// validaciones A.1 junto al campo y consentimiento de visibilidad versionado y no premarcado.
+
+const PASSWORD = "Prueba*2026x";
+
+// Con cacheComponents, Next.js deja las rutas anteriores montadas y ocultas (Activity):
+// los textos se buscan solo entre los visibles y los campos por rol (que ignora lo oculto).
+function visible(locator: Locator) {
+  return locator.filter({ visible: true });
+}
+
+function textbox(page: Page, name: string | RegExp) {
+  return page.getByRole("textbox", { name, exact: typeof name === "string" });
+}
+
+function combobox(page: Page, name: string) {
+  return page.getByRole("combobox", { name, exact: true });
+}
+
+function stepHeading(page: Page, title: string) {
+  return page.getByRole("heading", { name: new RegExp(`^Paso \\d de 5: ${title}$`) });
+}
+
+async function openProfileAsDemoCandidate(page: Page) {
+  await page.goto("/ingresar?siguiente=%2Fcandidato%2Fperfil");
+  await signInWithDemoAccount(page, "Candidata graduada");
+  await expect(page).toHaveURL(/\/candidato\/perfil$/);
+}
+
+async function backToFirstStep(page: Page) {
+  for (let index = 0; index < 4; index += 1) {
+    await page.getByRole("button", { name: "Atrás" }).click();
+  }
+  await expect(stepHeading(page, "Datos personales")).toBeFocused();
+}
+
+test("the demo candidate completes the profile by steps, fixes field errors and ends visible at 100 %", async ({ page }) => {
+  await page.goto("/ingresar");
+  await signInWithDemoAccount(page, "Candidata graduada");
+  await expect(page).toHaveURL(/\/candidato$/);
+  const card = page.getByRole("region", { name: "Tu perfil" });
+  await expect(card.getByText("80 % completo")).toBeVisible();
+  await expect(card.getByText("No visible para empresas")).toBeVisible();
+  await expect(page.getByText("Gratis para estudiantes y graduados ULEAM.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Mi perfil" }).click();
+  await expect(page).toHaveURL(/\/candidato\/perfil$/);
+  await expect(page.getByRole("progressbar", { name: "Avance de tu perfil" })).toHaveAttribute("aria-valuenow", "80");
+  await expect(visible(page.getByText("Te falta: Disponibilidad y visibilidad."))).toBeVisible();
+  // Retoma en la primera sección incompleta.
+  await expect(stepHeading(page, "Disponibilidad y visibilidad")).toBeVisible();
+
+  // A.4.1: cédula con dígito verificador incorrecto, error junto al campo y foco en él.
+  await backToFirstStep(page);
+  await textbox(page, "Cédula").fill("1301234562");
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(page.getByText("El dígito verificador no coincide. Revisa que la cédula esté bien escrita.")).toBeVisible();
+  await expect(textbox(page, "Cédula")).toBeFocused();
+  await expectNoHorizontalScroll(page);
+  await expectNoAxeViolations(page);
+  await textbox(page, "Cédula").fill("1301234561");
+  await page.getByRole("button", { name: "Siguiente" }).click();
+
+  // A.4.2 y A.4.3 ya estaban guardadas.
+  await expect(stepHeading(page, "Formación")).toBeFocused();
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(stepHeading(page, "Competencias")).toBeFocused();
+  await expect(page.getByRole("checkbox", { name: "React" })).toBeChecked();
+  await expect(combobox(page, "Nivel de React")).toHaveValue("intermedio");
+  await page.getByRole("button", { name: "Siguiente" }).click();
+
+  // A.4.4: rango de fechas incoherente.
+  await expect(stepHeading(page, "Experiencia")).toBeFocused();
+  await textbox(page, "Fecha de fin").fill("01/01/2025");
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(page.getByText("La fecha de fin no puede ser anterior a la de inicio.")).toBeVisible();
+  await expect(textbox(page, "Fecha de fin")).toBeFocused();
+  await textbox(page, "Fecha de fin").fill("30/07/2025");
+  await page.getByRole("button", { name: "Siguiente" }).click();
+
+  // A.4.5: disponibilidad y consentimiento opcional, sin premarcar y con versión.
+  await expect(stepHeading(page, "Disponibilidad y visibilidad")).toBeFocused();
+  await page.getByRole("button", { name: "Guardar perfil" }).click();
+  await expect(page.getByText("Elige tu disponibilidad de la lista.")).toBeVisible();
+  await combobox(page, "Disponibilidad").selectOption("inmediata");
+  const visibility = page.getByRole("checkbox", { name: /Autorizo que las empresas verificadas vean mi perfil/ });
+  await expect(visibility).not.toBeChecked();
+  await expect(page.getByText(/versión 1\.0 \(diciembre de 2026\)/)).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await expectNoAxeViolations(page);
+  await visibility.click();
+  await page.getByRole("button", { name: "Guardar perfil" }).click();
+
+  await expect(page).toHaveURL(/\/candidato$/);
+  await expect(page.getByText("Tu perfil está completo y visible para las empresas.")).toBeVisible();
+  await expect(card.getByText("100 % completo")).toBeVisible();
+  await expect(card.getByText("Visible para empresas", { exact: true })).toBeVisible();
+  await expect(card.getByRole("link", { name: "Editar perfil" })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await expectNoAxeViolations(page);
+
+  // Retirar la autorización con confirmación: el perfil sigue completo pero deja de ser visible.
+  await card.getByRole("link", { name: "Editar perfil" }).click();
+  for (let index = 0; index < 4; index += 1) {
+    await page.getByRole("button", { name: "Siguiente" }).click();
+  }
+  const withdraw = page.getByRole("button", { name: "Retirar autorización" });
+  await withdraw.click();
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await expect(withdraw).toBeFocused();
+  await withdraw.click();
+  await page.getByRole("button", { name: "Sí, retirar" }).click();
+  await expect(page.getByText("Retiraste la autorización.")).toBeVisible();
+  await expect(visible(page.getByText("No visible para empresas"))).toBeVisible();
+  const consentAgain = page.getByRole("checkbox", { name: /Autorizo que las empresas verificadas/ });
+  await expect(consentAgain).not.toBeChecked();
+  // El botón que abrió la confirmación ya no existe: el foco queda en la casilla que lo reemplaza.
+  await expect(consentAgain).toBeFocused();
+});
+
+test("save and continue later keeps valid data after a reload and rejects invalid data", async ({ page }) => {
+  await openProfileAsDemoCandidate(page);
+  await backToFirstStep(page);
+
+  await textbox(page, "Celular").fill("0812345678");
+  await page.getByRole("button", { name: "Guardar y seguir después" }).click();
+  await expect(page.getByText("El celular debe empezar con 09.")).toBeVisible();
+  await expect(textbox(page, "Celular")).toBeFocused();
+  await expect(page.getByRole("status").filter({ hasText: "Guardado a las" })).toHaveCount(0);
+
+  await textbox(page, "Celular").fill("0991112233");
+  await page.getByRole("button", { name: "Guardar y seguir después" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /Guardado a las \d{2}:\d{2}/ })).toBeVisible();
+
+  await page.reload();
+  await expect(visible(page.getByText("80 % completo"))).toBeVisible();
+  await expect(stepHeading(page, "Disponibilidad y visibilidad")).toBeVisible();
+  await backToFirstStep(page);
+  await expect(textbox(page, "Celular")).toHaveValue("0991112233");
+});
+
+test("returning to the profile through the app reloads saved data at the first incomplete step", async ({ page }) => {
+  await openProfileAsDemoCandidate(page);
+  await backToFirstStep(page);
+
+  await textbox(page, "Celular").fill("0991112233");
+  await page.getByRole("button", { name: "Guardar y seguir después" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /Guardado a las/ })).toBeVisible();
+  // Un cambio sin guardar y con error, que no debe sobrevivir a la navegación.
+  await textbox(page, "Cédula").fill("123");
+  await textbox(page, "Celular").focus();
+  await expect(page.getByText("La cédula debe tener 10 dígitos; escribiste 3.")).toBeVisible();
+
+  // Sin recargar: Next.js conserva la página oculta (Activity), pero al volver debe retomar desde la base.
+  await page.getByRole("link", { name: "Inicio", exact: true }).click();
+  await expect(page).toHaveURL(/\/candidato$/);
+  await page.getByRole("region", { name: "Tu perfil" }).getByRole("link", { name: "Completar perfil" }).click();
+  await expect(page).toHaveURL(/\/candidato\/perfil$/);
+
+  await expect(stepHeading(page, "Disponibilidad y visibilidad")).toBeVisible();
+  await expect(visible(page.getByRole("status").filter({ hasText: /Guardado a las/ }))).toHaveCount(0);
+  await backToFirstStep(page);
+  await expect(textbox(page, "Cédula")).toHaveValue("1301234561");
+  await expect(textbox(page, "Celular")).toHaveValue("0991112233");
+  await expect(visible(page.getByText("La cédula debe tener 10 dígitos; escribiste 3."))).toHaveCount(0);
+});
+
+test("the experience step: add, mark as current, remove, and the no-experience option", async ({ page }) => {
+  await openProfileAsDemoCandidate(page);
+  await page.getByRole("button", { name: "Atrás" }).click();
+  await expect(stepHeading(page, "Experiencia")).toBeFocused();
+
+  // Agregar una experiencia actual: sin fecha de fin y con fecha de inicio que no puede ser futura.
+  await page.getByRole("button", { name: "Agregar experiencia" }).click();
+  const second = page.getByRole("group", { name: "Experiencia 2" });
+  await expect(second.getByRole("textbox", { name: "Organización" })).toBeFocused();
+  await second.getByRole("textbox", { name: "Organización" }).fill("Fundación Manta Verde (ficticia)");
+  await second.getByRole("textbox", { name: "Cargo" }).fill("Voluntaria de comunicación");
+  await second.getByRole("combobox", { name: "Tipo de experiencia" }).selectOption("Voluntariado");
+  await second.getByRole("textbox", { name: "Fecha de inicio" }).fill("01/01/2030");
+  await second.getByRole("checkbox", { name: "Trabajo aquí actualmente" }).click();
+  await expect(second.getByRole("textbox", { name: "Fecha de fin" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(second.getByText("La fecha no puede ser posterior a hoy.")).toBeVisible();
+  await expect(second.getByRole("textbox", { name: "Fecha de inicio" })).toBeFocused();
+  await second.getByRole("textbox", { name: "Fecha de inicio" }).fill("01/09/2025");
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(stepHeading(page, "Disponibilidad y visibilidad")).toBeFocused();
+
+  await page.getByRole("button", { name: "Atrás" }).click();
+  await expect(second.getByRole("checkbox", { name: "Trabajo aquí actualmente" })).toBeChecked();
+  await expect(second.getByRole("textbox", { name: "Fecha de fin" })).toHaveCount(0);
+
+  // Quitar las dos: la lista vacía pide una experiencia o la casilla, y el foco va a esa casilla.
+  await page.getByRole("button", { name: "Quitar experiencia 2" }).click();
+  await expect(second).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Agregar experiencia" })).toBeFocused();
+  await page.getByRole("button", { name: "Quitar experiencia 1" }).click();
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(page.getByText("Agrega al menos una experiencia o marca «Todavía no tengo experiencia».")).toBeVisible();
+  const noExperience = page.getByRole("checkbox", { name: "Todavía no tengo experiencia" });
+  await expect(noExperience).toBeFocused();
+  await expectNoAxeViolations(page);
+
+  await noExperience.click();
+  await expect(page.getByText(/muchas vacantes de prácticas y primer empleo no piden experiencia/)).toBeVisible();
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(stepHeading(page, "Disponibilidad y visibilidad")).toBeFocused();
+  await expect(visible(page.getByText("Te falta: Disponibilidad y visibilidad."))).toBeVisible();
+  await page.getByRole("button", { name: "Atrás" }).click();
+  await expect(page.getByRole("checkbox", { name: "Todavía no tengo experiencia" })).toBeChecked();
+  await expect(page.getByRole("group", { name: /^Experiencia \d$/ })).toHaveCount(0);
+});
+
+test("a new candidate starts from an empty profile and creates it with the first step", async ({ page }) => {
+  const email = `perfil.${Date.now()}@demo.ec`;
+  await page.goto("/registro");
+  await page.getByLabel("Nombres").fill("Daniela Sofía");
+  await page.getByLabel("Apellidos").fill("Pinargote Vera");
+  await page.getByLabel("Correo electrónico").fill(email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("Repite la contraseña").fill(PASSWORD);
+  await page.getByRole("checkbox", { name: /Acepto los términos/ }).click();
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page).toHaveURL(/verificar-correo/);
+  await page.goto("/ingresar");
+  await page.getByLabel("Correo electrónico").fill(email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
+  await page.getByRole("button", { name: "Enviarme un nuevo enlace" }).click();
+  await page.getByRole("button", { name: "Verificar mi correo" }).click();
+  await expect(page.getByText("Tu correo quedó verificado.")).toBeVisible();
+  await page.getByRole("link", { name: "Ingresar" }).last().click();
+  await page.getByLabel("Correo electrónico").fill(email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
+  await expect(page).toHaveURL(/\/candidato$/);
+
+  const card = page.getByRole("region", { name: "Tu perfil" });
+  await expect(card.getByText("Aún no creas tu perfil.")).toBeVisible();
+  await card.getByRole("link", { name: "Completar perfil" }).click();
+  await expect(visible(page.getByText("0 % completo"))).toBeVisible();
+  await expect(page.getByText("Aún no tienes perfil.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(textbox(page, "Cédula")).toBeFocused();
+  await expect(page.getByText("Escribe solo números, sin guiones ni espacios.")).toBeVisible();
+
+  await textbox(page, "Cédula").fill("1709876542");
+  await textbox(page, "Fecha de nacimiento").fill("09/05/2015");
+  await textbox(page, "Celular").fill("0987654321");
+  await combobox(page, "Cantón").selectOption("Portoviejo");
+  await textbox(page, "Resumen profesional").fill("Estudiante de último nivel de Turismo con interés en atención al cliente y operación hotelera.");
+  await textbox(page, /Portafolio o LinkedIn/).fill("http://sin-https.example.ec");
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(page.getByText("Debes tener al menos 15 años, la edad mínima para trabajar en Ecuador.")).toBeVisible();
+  await expect(textbox(page, "Fecha de nacimiento")).toBeFocused();
+  await expect(page.getByText("El enlace debe empezar con https://")).toBeVisible();
+  await textbox(page, "Fecha de nacimiento").fill("09/05/2002");
+  await textbox(page, /Portafolio o LinkedIn/).fill("");
+  await page.getByRole("button", { name: "Siguiente" }).click();
+
+  await expect(stepHeading(page, "Formación")).toBeFocused();
+  await expect(visible(page.getByText("20 % completo"))).toBeVisible();
+});

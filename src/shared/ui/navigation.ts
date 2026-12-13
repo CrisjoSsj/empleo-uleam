@@ -3,6 +3,7 @@ import {
   ChartColumn,
   House,
   ShieldCheck,
+  UserRoundPen,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/shared/domain/types";
@@ -15,7 +16,10 @@ export interface NavItem {
 
 // Navegación por rol. Cada flujo agrega aquí su entrada cuando su pantalla existe (máximo 5 por rol).
 export const ROLE_NAVIGATION: Readonly<Record<Role, readonly NavItem[]>> = {
-  candidato: [{ href: "/candidato", label: "Inicio", icon: House }],
+  candidato: [
+    { href: "/candidato", label: "Inicio", icon: House },
+    { href: "/candidato/perfil", label: "Mi perfil", icon: UserRoundPen },
+  ],
   empresa: [{ href: "/empresa", label: "Inicio", icon: Building2 }],
   admin: [
     { href: "/admin", label: "Inicio", icon: ShieldCheck },

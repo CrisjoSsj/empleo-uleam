@@ -54,6 +54,14 @@ export const APPLICATION_STATUS: Readonly<
   retirada: { label: "Retirada", tone: "neutral" },
 };
 
+// A.4.5: el perfil es visible para las empresas solo si está completo y la persona lo autorizó.
+export const PROFILE_VISIBILITY: Readonly<
+  Record<"visible" | "oculto", StatusMeta>
+> = {
+  visible: { label: "Visible para empresas", tone: "success" },
+  oculto: { label: "No visible para empresas", tone: "neutral" },
+};
+
 const TONE_STYLE: Readonly<
   Record<Tone, { readonly className: string; readonly icon: LucideIcon }>
 > = {
