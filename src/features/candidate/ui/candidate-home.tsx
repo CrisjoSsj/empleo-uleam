@@ -86,7 +86,7 @@ export function CandidateHome({ user }: { readonly user: User }) {
         )}
 
         <Section title={isSearching ? "Resultados" : "Todas las vacantes"} index={2}>
-          <OpenJobsList query={query} />
+          <OpenJobsList query={query} onClearQuery={() => setQuery("")} />
         </Section>
       </PageBody>
     </>
