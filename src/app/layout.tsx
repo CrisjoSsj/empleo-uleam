@@ -44,7 +44,7 @@ export default function RootLayout({
           </ViewTransition>
         </main>
         <footer className="border-t">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 text-sm text-muted-foreground md:px-6">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-6 pb-24 text-sm text-muted-foreground md:px-6 md:py-6">
             <span>
               Prototipo académico IS-701 · ULEAM · Datos 100 % ficticios
             </span>
