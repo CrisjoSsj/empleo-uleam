@@ -138,6 +138,13 @@ export function removeCertificate(
   };
 }
 
+// La bitácora debe responder a quién se revisó y por qué: archivo, persona titular y, si se observó, el motivo.
+function reviewAuditDetail(db: Database, candidateUserId: Id, fileName: string, note: string | null): string {
+  const candidate = db.users.find((item) => item.id === candidateUserId);
+  const owner = candidate ? `${candidate.firstNames} ${candidate.lastNames}` : candidateUserId;
+  return [fileName, owner, note].filter((part): part is string => Boolean(part)).join(" · ");
+}
+
 // Fase 4 del SOP: la Unidad de Empleabilidad (administrador activo) resuelve un certificado en verificación.
 export function reviewCertificate(
   db: Database,
@@ -161,7 +168,8 @@ export function reviewCertificate(
   if (certificateNoteError(decision, note)) return { ok: false, error: "observacion_invalida" };
 
   const { dueAt } = certificate.verification;
-  const verification = decision === "observado" ? { status: decision, dueAt, note: note.trim() } : { status: decision, dueAt };
+  const trimmedNote = note.trim();
+  const verification = decision === "observado" ? { status: decision, dueAt, note: trimmedNote } : { status: decision, dueAt };
   const next = updateCertificates(
     db,
     candidateUserId,
@@ -172,7 +180,7 @@ export function reviewCertificate(
     ok: true,
     value: appendAudit(
       next,
-      { actorUserId: reviewerUserId, action: `certificado.${decision}`, detail: certificate.name },
+      { actorUserId: reviewerUserId, action: `certificado.${decision}`, detail: reviewAuditDetail(db, candidateUserId, certificate.name, decision === "observado" ? trimmedNote : null) },
       ctx,
     ),
   };

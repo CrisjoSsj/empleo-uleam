@@ -9,6 +9,7 @@ import {
   addCertificate,
   certificateFileError,
   removeCertificate,
+  reviewCertificate,
   verificationDeadline,
 } from "./certificates";
 import { computeProfileCompletion } from "./domain";
@@ -242,5 +243,82 @@ describe("verificationDeadline (plazo de la fase 4 del SOP)", () => {
     const resolved = (status: "verificado" | "observado") => ({ ...pending(DUE), verification: { status, dueAt: DUE } });
     expect(verificationDeadline(resolved("verificado"), new Date("2027-01-10T00:00:00Z"))).toBeNull();
     expect(verificationDeadline(resolved("observado"), new Date("2026-12-15T00:00:00Z"))).toBeNull();
+  });
+});
+
+describe("reviewCertificate (fase 4 del SOP: la Unidad verifica u observa)", () => {
+  const ADMIN = "u-admin-1";
+  const REASON = "El nombre del certificado no coincide con la cédula registrada.";
+
+  function pendingCertificate() {
+    const result = upload(createSeedDatabase(), PDF);
+    if (!result.ok) throw new Error(result.error);
+    const certificate = certificatesOf(result.value).find((item) => item.name === PDF.name);
+    if (!certificate) throw new Error("certificado no creado");
+    return { db: result.value, certificateId: certificate.id };
+  }
+
+  function review(
+    db: Database,
+    certificateId: string,
+    overrides: Partial<Parameters<typeof reviewCertificate>[1]> = {},
+  ) {
+    return reviewCertificate(
+      db,
+      { reviewerUserId: ADMIN, candidateUserId: VALENTINA, certificateId, decision: "verificado", note: "", ...overrides },
+      ctx(),
+    );
+  }
+
+  it("una administradora activa lo verifica y queda en la bitácora con el archivo y la persona", () => {
+    const { db, certificateId } = pendingCertificate();
+    const result = review(db, certificateId);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(certificatesOf(result.value).find((item) => item.id === certificateId)?.verification.status).toBe("verificado");
+    const entry = result.value.audit.at(-1);
+    expect(entry).toMatchObject({ actorUserId: ADMIN, action: "certificado.verificado" });
+    expect(entry?.detail).toContain(PDF.name);
+    expect(entry?.detail).toContain("Valentina Alejandra Zambrano Mendoza");
+  });
+
+  it("al observarlo guarda el motivo para la candidata y también en la bitácora", () => {
+    const { db, certificateId } = pendingCertificate();
+    const result = review(db, certificateId, { decision: "observado", note: `  ${REASON}  ` });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const verification = certificatesOf(result.value).find((item) => item.id === certificateId)?.verification;
+    expect(verification).toMatchObject({ status: "observado", note: REASON });
+    expect(result.value.audit.at(-1)?.detail).toContain(REASON);
+  });
+
+  it("exige un motivo útil para observar y no cambia nada si falta", () => {
+    const { db, certificateId } = pendingCertificate();
+    expect(review(db, certificateId, { decision: "observado", note: "corto" })).toEqual({
+      ok: false,
+      error: "observacion_invalida",
+    });
+  });
+
+  it("solo una administradora activa puede resolver", () => {
+    const { db, certificateId } = pendingCertificate();
+    expect(review(db, certificateId, { reviewerUserId: VALENTINA })).toEqual({ ok: false, error: "no_autorizada" });
+    expect(review(db, certificateId, { reviewerUserId: "u-emp-1" })).toEqual({ ok: false, error: "no_autorizada" });
+    const withInactiveAdmin = withUser(db, { id: "u-admin-2", role: "admin", status: "suspendida" });
+    expect(review(withInactiveAdmin, certificateId, { reviewerUserId: "u-admin-2" })).toEqual({
+      ok: false,
+      error: "no_autorizada",
+    });
+  });
+
+  it("no resuelve dos veces ni certificados de otra persona", () => {
+    const { db, certificateId } = pendingCertificate();
+    const first = review(db, certificateId);
+    if (!first.ok) throw new Error(first.error);
+    expect(review(first.value, certificateId, { decision: "observado", note: REASON })).toEqual({
+      ok: false,
+      error: "certificado_resuelto",
+    });
+    expect(review(db, certificateId, { candidateUserId: JORGE })).toEqual({ ok: false, error: "certificado_inexistente" });
   });
 });
