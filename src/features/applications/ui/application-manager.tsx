@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect } from "react";
 import Link from "next/link";
 import { RequireRole } from "@/features/auth/session";
 import { ArrowLeft, CalendarClock } from "lucide-react";
@@ -241,5 +242,9 @@ export function ApplicationManager({
 
 // Punto de entrada de la ruta: protege por rol en el cliente (la página de servidor no puede pasar funciones).
 export function ApplicationManagerScreen({ applicationId }: { readonly applicationId: string }) {
+  useLayoutEffect(() => {
+    document.title = "Gestionar postulación · Empleo ULEAM";
+  }, []);
+
   return <RequireRole role="empresa">{(user) => <ApplicationManager applicationId={applicationId} user={user} />}</RequireRole>;
 }

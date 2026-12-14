@@ -14,7 +14,13 @@ import { JobFiltersBar } from "./job-filters";
 import { JobRow } from "./job-items";
 
 // Vacantes publicadas y vigentes con búsqueda (desde el encabezado) y filtros; cada fila abre el detalle.
-export function OpenJobsList({ query = "" }: { readonly query?: string }) {
+export function OpenJobsList({
+  query = "",
+  onClearQuery,
+}: {
+  readonly query?: string;
+  readonly onClearQuery?: () => void;
+}) {
   const db = useDatabase();
   const isHydrated = useIsHydrated();
   const [filters, setFilters] = useState<JobFilters>(NO_FILTERS);
@@ -64,6 +70,11 @@ export function OpenJobsList({ query = "" }: { readonly query?: string }) {
           {hasFilters && (
             <Button variant="outline" onClick={() => setFilters(NO_FILTERS)}>
               Quitar filtros
+            </Button>
+          )}
+          {query.trim() && onClearQuery && (
+            <Button variant="outline" onClick={onClearQuery}>
+              Limpiar búsqueda
             </Button>
           )}
         </div>

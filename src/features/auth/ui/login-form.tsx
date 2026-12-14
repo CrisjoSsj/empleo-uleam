@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { User } from "@/shared/domain/types";
 import { DEMO_ACCOUNTS } from "@/shared/storage/seed";
-import { FormField } from "@/shared/ui/form-field";
+import { focusFirstInvalid, FormField } from "@/shared/ui/form-field";
 import { PasswordInput } from "@/shared/ui/password-input";
 import { normalizeEmail } from "@/shared/validation/rules";
 import { resendEmail, signIn, submitSecondFactor } from "../actions";
@@ -91,18 +91,30 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<FormError | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [pendingCode, setPendingCode] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function finish(user: User) {
     toast.success(`Ingresaste como ${ROLE_LABEL[user.role].toLowerCase()}.`);
-    router.push(safeNextPath(nextParam, window.location.origin) ?? ROLE_HOME[user.role]);
+    const destination =
+      safeNextPath(nextParam, window.location.origin) ?? ROLE_HOME[user.role];
+    if (destination === ROLE_HOME.candidato) {
+      document.title = "Mi búsqueda de empleo · Empleo ULEAM";
+    }
+    router.push(destination);
   }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!email.trim() || !password) {
-      setError({ code: "vacio", message: "Escribe tu correo y tu contraseña para ingresar." });
+    const nextEmailError = email.trim() ? null : "Escribe tu correo electrónico.";
+    const nextPasswordError = password ? null : "Escribe tu contraseña.";
+    setEmailError(nextEmailError);
+    setPasswordError(nextPasswordError);
+    if (nextEmailError || nextPasswordError) {
+      setError(null);
+      focusFirstInvalid(event.currentTarget);
       return;
     }
     setIsSubmitting(true);
@@ -142,7 +154,7 @@ export function LoginForm() {
             )}
           </FormAlert>
         )}
-        <FormField id="ingreso-correo" label="Correo electrónico" isRequired>
+        <FormField id="ingreso-correo" label="Correo electrónico" error={emailError} isRequired>
           {(control) => (
             <Input
               {...control}
@@ -150,17 +162,23 @@ export function LoginForm() {
               inputMode="email"
               autoComplete="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setEmailError(null);
+              }}
             />
           )}
         </FormField>
-        <FormField id="ingreso-clave" label="Contraseña" isRequired>
+        <FormField id="ingreso-clave" label="Contraseña" error={passwordError} isRequired>
           {(control) => (
             <PasswordInput
               {...control}
               autoComplete="current-password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setPasswordError(null);
+              }}
             />
           )}
         </FormField>
@@ -168,6 +186,11 @@ export function LoginForm() {
           <Button type="submit" size="lg" disabled={isSubmitting}>
             {isSubmitting ? "Ingresando…" : "Ingresar"}
           </Button>
+          {isSubmitting && (
+            <p role="status" className="text-sm text-muted-foreground">
+              Validando tus datos…
+            </p>
+          )}
           <p className="text-muted-foreground">
             ¿No tienes cuenta?{" "}
             <Link href="/registro" className="font-medium text-primary underline underline-offset-4">

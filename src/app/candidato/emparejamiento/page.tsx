@@ -1,8 +1,10 @@
-"use client";
+import type { Metadata } from "next";
+import { MatchingPageClient } from "@/features/matching/ui/matching-page-client";
 
-import { RequireRole } from "@/features/auth/session";
-import { MatchingScreen } from "@/features/matching/ui/matching-screen";
+export const metadata: Metadata = {
+  title: { absolute: "Tus competencias y las vacantes · Empleo ULEAM" },
+};
 
 export default function MatchingPage() {
-  return <RequireRole role="candidato">{(user) => <MatchingScreen user={user} />}</RequireRole>;
+  return <MatchingPageClient />;
 }
