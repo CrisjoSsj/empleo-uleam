@@ -12,13 +12,15 @@ import {
   type Database,
   type MutationContext,
 } from "./database";
-import { STORAGE_KEY } from "./storage-key";
+import { STORAGE_KEY, STORAGE_KEY_PREFIX } from "./storage-key";
 
 const SERVER_SNAPSHOT = createSeedDatabase();
 
 let cache: Database | null = null;
 export type StorageReadIssue = "invalid" | "unavailable" | null;
 let storageReadIssue: StorageReadIssue = null;
+// true solo en la carga en que se descartaron datos de una versión anterior de la semilla.
+let wasDemoDataReset = false;
 const listeners = new Set<() => void>();
 
 export class StorageWriteError extends Error {
@@ -30,11 +32,28 @@ export class StorageWriteError extends Error {
   }
 }
 
+// Al subir SEED_VERSION, los datos guardados con la clave anterior ya no se leen: se borran para no dejarlos
+// huérfanos y se avisa una sola vez. Devuelve si había alguno; en una primera visita no hay nada que avisar.
+function removeOldVersions(): boolean {
+  try {
+    const storage = window.localStorage;
+    const oldKeys = Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter(
+      (key): key is string => key !== null && key.startsWith(STORAGE_KEY_PREFIX) && key !== STORAGE_KEY,
+    );
+    oldKeys.forEach((key) => storage.removeItem(key));
+    return oldKeys.length > 0;
+  } catch (error) {
+    console.error("[store] No se pudieron borrar los datos de una versión anterior.", error);
+    return false;
+  }
+}
+
 function readFromStorage(): Database {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       storageReadIssue = null;
+      if (removeOldVersions()) wasDemoDataReset = true;
       return createSeedDatabase();
     }
     const parsed: unknown = raw ? JSON.parse(raw) : null;
@@ -63,6 +82,17 @@ export function getStorageReadIssue(): StorageReadIssue {
   if (typeof window === "undefined") return null;
   getDatabase();
   return storageReadIssue;
+}
+
+export function getDemoDataReset(): boolean {
+  if (typeof window === "undefined") return false;
+  getDatabase();
+  return wasDemoDataReset;
+}
+
+export function dismissDemoDataReset(): void {
+  wasDemoDataReset = false;
+  notify();
 }
 
 function notify(): void {
@@ -103,6 +133,7 @@ export function commitDatabase(next: Database): Result<Database, StorageError> {
 export function resetDatabase(): void {
   const seed = createSeedDatabase();
   cache = seed;
+  wasDemoDataReset = false;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
     storageReadIssue = null;
@@ -150,6 +181,10 @@ export function useDatabase(): Database {
 
 export function useStorageReadIssue(): StorageReadIssue {
   return useSyncExternalStore(subscribe, getStorageReadIssue, () => null);
+}
+
+export function useDemoDataReset(): boolean {
+  return useSyncExternalStore(subscribe, getDemoDataReset, () => false);
 }
 
 const noopSubscribe = () => () => {};

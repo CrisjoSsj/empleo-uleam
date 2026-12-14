@@ -3,4 +3,5 @@
 
 // Sube SEED_VERSION cada vez que cambie seed.ts: los navegadores con datos viejos se reinician con la semilla nueva.
 export const SEED_VERSION = "2026-12-13.2";
-export const STORAGE_KEY = `empleo-uleam:db:${SEED_VERSION}`;
+export const STORAGE_KEY_PREFIX = "empleo-uleam:db:";
+export const STORAGE_KEY = `${STORAGE_KEY_PREFIX}${SEED_VERSION}`;
