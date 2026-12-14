@@ -40,7 +40,7 @@ export default function RootLayout({
           <AppHeader />
         </Suspense>
         <StorageStatusNotice />
-        <main id="contenido" className="flex flex-1 flex-col">
+        <main id="contenido" tabIndex={-1} className="flex flex-1 flex-col outline-none">
           <ViewTransition default="page">
             <div className="flex flex-1 flex-col">{children}</div>
           </ViewTransition>

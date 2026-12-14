@@ -12,7 +12,7 @@ import {
   type Database,
   type MutationContext,
 } from "./database";
-import { STORAGE_KEY, STORAGE_KEY_PREFIX } from "./storage-key";
+import { isOlderStorageKey, STORAGE_KEY } from "./storage-key";
 
 const SERVER_SNAPSHOT = createSeedDatabase();
 
@@ -32,13 +32,14 @@ export class StorageWriteError extends Error {
   }
 }
 
-// Al subir SEED_VERSION, los datos guardados con la clave anterior ya no se leen: se borran para no dejarlos
-// huérfanos y se avisa una sola vez. Devuelve si había alguno; en una primera visita no hay nada que avisar.
+// Al subir SEED_VERSION, los datos guardados con una clave anterior ya no se leen: se borran para no dejarlos
+// huérfanos y se avisa una sola vez. Las claves de versiones más nuevas se conservan, para que abrir una versión
+// vieja no borre los datos de otra pestaña. Devuelve si había alguna anterior; en una primera visita no hay aviso.
 function removeOldVersions(): boolean {
   try {
     const storage = window.localStorage;
     const oldKeys = Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter(
-      (key): key is string => key !== null && key.startsWith(STORAGE_KEY_PREFIX) && key !== STORAGE_KEY,
+      (key): key is string => key !== null && isOlderStorageKey(key),
     );
     oldKeys.forEach((key) => storage.removeItem(key));
     return oldKeys.length > 0;

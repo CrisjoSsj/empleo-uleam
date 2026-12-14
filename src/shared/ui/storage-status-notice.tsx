@@ -13,6 +13,12 @@ import {
 const NOTICE =
   "mx-auto my-4 flex w-full max-w-5xl flex-col gap-3 rounded-card border p-4 md:flex-row md:items-center md:justify-between md:px-6";
 
+// El botón «Entendido» desaparece con el aviso: el foco pasa al contenido principal en vez de perderse.
+function dismissResetNotice() {
+  dismissDemoDataReset();
+  document.getElementById("contenido")?.focus();
+}
+
 // Hace visible cuando una pantalla trabaja con la semilla porque los datos guardados no se pudieron leer
 // o porque una versión nueva de los datos de demostración reemplazó a la anterior.
 export function StorageStatusNotice() {
@@ -54,7 +60,7 @@ export function StorageStatusNotice() {
               Actualizamos los datos ficticios de demostración. Los cambios que habías hecho en este navegador se reiniciaron.
             </span>
           </p>
-          <Button variant="outline" className="md:shrink-0" onClick={dismissDemoDataReset}>
+          <Button variant="outline" className="md:shrink-0" onClick={dismissResetNotice}>
             Entendido
           </Button>
         </div>

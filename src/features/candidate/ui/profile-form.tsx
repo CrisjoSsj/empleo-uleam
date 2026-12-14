@@ -54,6 +54,7 @@ import {
   type ProfileInputs,
   type ProfileSection,
 } from "../domain";
+import { isJobOpen } from "@/features/jobs/labels";
 import { CANDIDATE_HOME, safeJobReturnPath } from "../return-path";
 import { ProfileProgress, formatSectionList } from "./profile-progress";
 
@@ -128,8 +129,7 @@ function experiencesToRemoveText(count: number): string {
 
 export function ProfileForm({ user }: { readonly user: User }) {
   const router = useRouter();
-  // Vacante desde la que llegó la persona: al terminar vuelve a ella en vez de al inicio.
-  const returnPath = safeJobReturnPath(useSearchParams().get("volver"));
+  const requestedReturn = safeJobReturnPath(useSearchParams().get("volver"));
   const formRef = useRef<HTMLFormElement>(null);
   const consentCheckboxRef = useRef<HTMLElement>(null);
   const noExperienceRef = useRef<HTMLElement>(null);
@@ -137,6 +137,10 @@ export function ProfileForm({ user }: { readonly user: User }) {
   const db = useDatabase();
   const userId = user.id;
   const now = new Date();
+  // Vacante desde la que llegó la persona: al terminar vuelve a ella, solo si existe y sigue recibiendo postulaciones
+  // (la misma regla del panel de postulación); si no, el asistente se comporta como siempre.
+  const returnJob = requestedReturn ? db.jobs.find((job) => `/vacantes/${job.id}` === requestedReturn) : undefined;
+  const returnPath = returnJob && isJobOpen(returnJob, now) ? requestedReturn : null;
   const profile = db.candidates.find((item) => item.userId === userId);
   const completion = computeProfileCompletion(db, userId, now);
   const consent = completion.visibilityConsent;
