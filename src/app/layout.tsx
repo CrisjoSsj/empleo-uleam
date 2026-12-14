@@ -3,6 +3,7 @@ import { Suspense, ViewTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { Toaster } from "@/components/ui/sonner";
 import { AppHeader, AppHeaderFallback } from "@/shared/ui/app-header";
+import { StorageStatusNotice } from "@/shared/ui/storage-status-notice";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -38,6 +39,7 @@ export default function RootLayout({
         <Suspense fallback={<AppHeaderFallback />}>
           <AppHeader />
         </Suspense>
+        <StorageStatusNotice />
         <main id="contenido" className="flex flex-1 flex-col">
           <ViewTransition default="page">
             <div className="flex flex-1 flex-col">{children}</div>
