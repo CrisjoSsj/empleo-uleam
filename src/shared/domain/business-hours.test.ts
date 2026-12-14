@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { addBusinessHours } from "./business-hours";
 
-// Fechas en hora local: el lunes 14 de diciembre de 2026 abre la semana de prueba.
+// Fechas en hora de Ecuador (UTC−5), sin importar la zona horaria del equipo que corre las pruebas:
+// el lunes 14 de diciembre de 2026 abre la semana de prueba.
 function at(day: number, hour: number, minute = 0): Date {
-  return new Date(2026, 11, day, hour, minute);
+  return new Date(Date.UTC(2026, 11, day, hour + 5, minute));
 }
 
 describe("addBusinessHours (Monday to Friday, 08:00–16:00)", () => {
@@ -54,5 +55,17 @@ describe("addBusinessHours (Monday to Friday, 08:00–16:00)", () => {
   it("rejects negative or non-finite hours", () => {
     expect(() => addBusinessHours(at(14, 10), -1)).toThrow(RangeError);
     expect(() => addBusinessHours(at(14, 10), Number.NaN)).toThrow(RangeError);
+  });
+});
+
+// En hora de Ecuador, las 17:00 del lunes ya son las 22:00Z y las 20:00 del viernes, el sábado en UTC.
+describe("addBusinessHours across UTC midnight", () => {
+  it("moves an after-hours Monday start to Tuesday 08:00 Ecuador", () => {
+    expect(addBusinessHours(at(14, 17), 1)).toEqual(at(15, 9));
+    expect(addBusinessHours(at(14, 21), 1)).toEqual(at(15, 9));
+  });
+
+  it("moves a Friday night start (already Saturday in UTC) to Monday", () => {
+    expect(addBusinessHours(at(18, 20), 1)).toEqual(at(21, 9));
   });
 });

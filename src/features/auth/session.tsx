@@ -59,7 +59,9 @@ export function RequireRole({ role, children }: RequireRoleProps) {
 
   useEffect(() => {
     if (session.status === "anonymous") {
-      router.replace(`/ingresar?siguiente=${encodeURIComponent(pathname)}`);
+      // Con la consulta (por ejemplo ?volver=/vacantes/j-7), que se lee de window.location para no exigir
+      // useSearchParams, y con él un Suspense, en cada pantalla protegida. /ingresar la valida con safeNextPath.
+      router.replace(`/ingresar?siguiente=${encodeURIComponent(`${pathname}${window.location.search}`)}`);
     }
   }, [session.status, router, pathname]);
 

@@ -16,6 +16,7 @@ import { FormField, focusFirstInvalid } from "@/shared/ui/form-field";
 import { APPLICATION_STATUS, StatusBadge } from "@/shared/ui/status";
 import { ROLE_LABEL, useSession } from "@/features/auth/session";
 import { missingApplicationSections } from "@/features/candidate/domain";
+import { profilePathFromJob } from "@/features/candidate/return-path";
 import { formatSectionList } from "@/features/candidate/ui/profile-progress";
 import { isJobOpen } from "@/features/jobs/labels";
 import { acceptHire, cancelApplication, submitApplication } from "../actions";
@@ -309,7 +310,7 @@ export function ApplyPanel({
         <p>
           Para postular completa tu perfil. Te falta: {formatSectionList(missing)}.
         </p>
-        <Link href="/candidato/perfil" className={buttonVariants({ size: "lg" })}>
+        <Link href={profilePathFromJob(job.id)} className={buttonVariants({ size: "lg" })}>
           Completar mi perfil
         </Link>
       </div>

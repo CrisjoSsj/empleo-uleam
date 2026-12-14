@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CandidateCertificate, User } from "@/shared/domain/types";
-import { formatDate, formatDateTime, formatFileSize } from "@/shared/format";
+import { formatDateTime, formatEcuadorDate, formatFileSize } from "@/shared/format";
 import { useDatabase } from "@/shared/storage/store";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { FormField } from "@/shared/ui/form-field";
@@ -45,7 +45,7 @@ function CertificateItem({
         <p className="font-semibold break-words">{certificate.name}</p>
         <p className="text-sm text-muted-foreground">
           {FORMAT_LABEL[certificate.mimeType] ?? "Archivo"} · {formatFileSize(certificate.sizeBytes)} · Subido el{" "}
-          {formatDate(certificate.uploadedAt)}
+          {formatEcuadorDate(certificate.uploadedAt)}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <StatusBadge meta={CERTIFICATE_STATUS[verification.status]} />
@@ -58,7 +58,14 @@ function CertificateItem({
               <span className="text-sm text-muted-foreground">Respuesta hasta el {formatDateTime(deadline.dueAt)}</span>
             ))}
         </div>
-        {verification.note && <p className="text-sm">Observación: {verification.note}</p>}
+        {verification.status === "observado" && (
+          <div className="space-y-1 text-sm">
+            {verification.note && <p className="wrap-anywhere">Qué corregir: {verification.note}</p>}
+            <p className="text-muted-foreground">
+              Quita este certificado y sube uno corregido para que la Unidad de Empleabilidad lo verifique de nuevo.
+            </p>
+          </div>
+        )}
       </div>
       <Button type="button" variant="ghost" onClick={onRemove} aria-label={`Quitar ${certificate.name}`}>
         <Trash2 aria-hidden="true" />

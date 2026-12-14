@@ -284,7 +284,13 @@ test("the experience step: add, mark as current, remove, and the no-experience o
   await expect(noExperience).toBeFocused();
   await expectNoAxeViolations(page);
 
+  // La experiencia guardada se borrará al guardar el paso: se confirma antes, y cancelar no cambia nada.
   await noExperience.click();
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await expect(noExperience).not.toBeChecked();
+  await expect(noExperience).toBeFocused();
+  await noExperience.click();
+  await page.getByRole("button", { name: "Sí, quitar" }).click();
   await expect(page.getByText(/muchas vacantes de prácticas y primer empleo no piden experiencia/)).toBeVisible();
   await page.getByRole("button", { name: "Siguiente" }).click();
   await expect(stepHeading(page, "Disponibilidad y visibilidad")).toBeFocused();
@@ -356,6 +362,27 @@ test("a new candidate starts from an empty profile and creates it with the first
   await expect(page.getByText("Para postular completa tu perfil. Te falta: Formación, Competencias y Experiencia.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Postularme" })).toHaveCount(0);
   await page.getByRole("link", { name: "Completar mi perfil" }).click();
-  await expect(page).toHaveURL(/\/candidato\/perfil$/);
+  await expect(page).toHaveURL(/\/candidato\/perfil\?volver=%2Fvacantes%2F/);
   await expect(stepHeading(page, "Formación")).toBeVisible();
+  await expect(
+    visible(page.getByText("Para postular a la vacante te falta: Formación, Competencias y Experiencia.")),
+  ).toBeVisible();
+
+  // Completa solo lo que exige la postulación y vuelve a la misma vacante, ya habilitada para postular.
+  await combobox(page, "Carrera").selectOption("Turismo");
+  await combobox(page, "Estado académico").selectOption("estudiante_ultimo_nivel");
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(stepHeading(page, "Competencias")).toBeFocused();
+  await page.getByRole("checkbox", { name: "React" }).click();
+  await page.getByRole("checkbox", { name: "Comunicación efectiva" }).click();
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(stepHeading(page, "Experiencia")).toBeFocused();
+  await page.getByRole("checkbox", { name: "Todavía no tengo experiencia" }).click();
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(stepHeading(page, "Disponibilidad y visibilidad")).toBeFocused();
+  await expect(visible(page.getByText("Ya puedes postular a la vacante que estabas viendo."))).toBeVisible();
+  await page.getByRole("link", { name: "Volver a la vacante" }).click();
+  await expect(page).toHaveURL(/\/vacantes\/[^/?]+$/);
+  await expect(page.getByRole("button", { name: "Postularme" })).toBeVisible();
+  await expect(page.getByText(/Para postular completa tu perfil/)).toHaveCount(0);
 });

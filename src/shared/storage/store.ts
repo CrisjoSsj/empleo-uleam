@@ -12,13 +12,34 @@ import {
   type Database,
   type MutationContext,
 } from "./database";
-import { STORAGE_KEY } from "./storage-key";
+import { isOlderStorageKey, STORAGE_KEY } from "./storage-key";
 
 const SERVER_SNAPSHOT = createSeedDatabase();
 
 let cache: Database | null = null;
 export type StorageReadIssue = "invalid" | "unavailable" | null;
 let storageReadIssue: StorageReadIssue = null;
+// true mientras haya un aviso de reinicio sin cerrar. Se respalda en localStorage (fuera del prefijo de la base,
+// así nunca se borra junto con las versiones viejas) para que recargar antes de «Entendido» no oculte la pérdida.
+const RESET_NOTICE_KEY = "empleo-uleam:aviso-reinicio";
+let wasDemoDataReset = false;
+
+function readResetNotice(): boolean {
+  try {
+    return window.localStorage.getItem(RESET_NOTICE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function writeResetNotice(isPending: boolean): void {
+  try {
+    if (isPending) window.localStorage.setItem(RESET_NOTICE_KEY, "1");
+    else window.localStorage.removeItem(RESET_NOTICE_KEY);
+  } catch (error) {
+    console.error("[store] No se pudo guardar el estado del aviso de reinicio.", error);
+  }
+}
 const listeners = new Set<() => void>();
 
 export class StorageWriteError extends Error {
@@ -30,16 +51,36 @@ export class StorageWriteError extends Error {
   }
 }
 
+// Al subir SEED_VERSION, los datos guardados con una clave anterior ya no se leen: se borran para no dejarlos
+// huérfanos y se avisa una sola vez. Las claves de versiones más nuevas se conservan, para que abrir una versión
+// vieja no borre los datos de otra pestaña. Devuelve si había alguna anterior; en una primera visita no hay aviso.
+function removeOldVersions(): boolean {
+  try {
+    const storage = window.localStorage;
+    const oldKeys = Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter(
+      (key): key is string => key !== null && isOlderStorageKey(key),
+    );
+    oldKeys.forEach((key) => storage.removeItem(key));
+    return oldKeys.length > 0;
+  } catch (error) {
+    console.error("[store] No se pudieron borrar los datos de una versión anterior.", error);
+    return false;
+  }
+}
+
 function readFromStorage(): Database {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       storageReadIssue = null;
+      if (removeOldVersions()) writeResetNotice(true);
+      wasDemoDataReset = readResetNotice();
       return createSeedDatabase();
     }
     const parsed: unknown = raw ? JSON.parse(raw) : null;
     if (isDatabase(parsed)) {
       storageReadIssue = null;
+      wasDemoDataReset = readResetNotice();
       return parsed;
     }
     storageReadIssue = "invalid";
@@ -63,6 +104,18 @@ export function getStorageReadIssue(): StorageReadIssue {
   if (typeof window === "undefined") return null;
   getDatabase();
   return storageReadIssue;
+}
+
+export function getDemoDataReset(): boolean {
+  if (typeof window === "undefined") return false;
+  getDatabase();
+  return wasDemoDataReset;
+}
+
+export function dismissDemoDataReset(): void {
+  wasDemoDataReset = false;
+  writeResetNotice(false);
+  notify();
 }
 
 function notify(): void {
@@ -103,6 +156,8 @@ export function commitDatabase(next: Database): Result<Database, StorageError> {
 export function resetDatabase(): void {
   const seed = createSeedDatabase();
   cache = seed;
+  wasDemoDataReset = false;
+  writeResetNotice(false);
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
     storageReadIssue = null;
@@ -150,6 +205,10 @@ export function useDatabase(): Database {
 
 export function useStorageReadIssue(): StorageReadIssue {
   return useSyncExternalStore(subscribe, getStorageReadIssue, () => null);
+}
+
+export function useDemoDataReset(): boolean {
+  return useSyncExternalStore(subscribe, getDemoDataReset, () => false);
 }
 
 const noopSubscribe = () => () => {};
