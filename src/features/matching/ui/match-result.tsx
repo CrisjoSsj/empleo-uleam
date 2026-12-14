@@ -74,9 +74,19 @@ export function CandidateJobMatch({ job, user }: { readonly job: Job; readonly u
   return (
     <div className="space-y-3">
       <MatchResult match={match} />
-      <p className="text-sm text-muted-foreground">
-        Es solo una ayuda: puedes postularte aunque te falten competencias, y la decisión final es de una persona.
-      </p>
+      {match.status === "perfil_sin_competencias" ? (
+        // Postular exige la sección de competencias del perfil: aquí no se promete lo contrario.
+        <p className="text-sm text-muted-foreground">
+          Agrega tus competencias técnicas para ver la comparación; también hacen falta para postular.{" "}
+          <Link href="/candidato/perfil" className="font-medium text-primary underline underline-offset-4">
+            Completar mi perfil
+          </Link>
+        </p>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Es solo una ayuda: puedes postularte aunque te falten competencias, y la decisión final es de una persona.
+        </p>
+      )}
     </div>
   );
 }
