@@ -171,8 +171,18 @@ export function validateDate(value: string): FieldError {
     : "Esa fecha no existe. Revisa el día y el mes.";
 }
 
+// Ecuador está siempre en UTC−5 (sin horario de verano).
+const ECUADOR_OFFSET_MS = -5 * 60 * 60 * 1000;
+
+// Medianoche local del día que corre en Ecuador: se compara con parseDate, que también arma fechas locales.
+// Así "hoy" no cambia si el navegador está en otra zona (en Tokio ya es mañana cuando en Guayaquil es de mañana).
 function startOfDay(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const ecuador = new Date(date.getTime() + ECUADOR_OFFSET_MS);
+  return new Date(
+    ecuador.getUTCFullYear(),
+    ecuador.getUTCMonth(),
+    ecuador.getUTCDate(),
+  );
 }
 
 // Fechas que ya ocurrieron (nacimiento, graduación, experiencia): hoy vale, mañana no.

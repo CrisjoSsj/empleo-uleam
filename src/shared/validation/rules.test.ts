@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   normalizeEmail,
   parseDate,
@@ -86,7 +86,9 @@ describe("validateRuc (A.1: 13 dígitos y estructura)", () => {
 
 describe("email (A.1: formato, minúsculas, máximo 120)", () => {
   it("normalizes to lowercase without surrounding spaces", () => {
-    expect(normalizeEmail("  Ana.Perez@Ejemplo.EC ")).toBe("ana.perez@ejemplo.ec");
+    expect(normalizeEmail("  Ana.Perez@Ejemplo.EC ")).toBe(
+      "ana.perez@ejemplo.ec",
+    );
   });
 
   it("accepts a valid lowercase email", () => {
@@ -147,8 +149,12 @@ describe("validatePassword (A.1: 10+ con mayúscula, minúscula, número y símb
   });
 
   it("rejects a confirmation that differs", () => {
-    expect(validatePasswordConfirmation("Manta*2026ok", "Manta*2026oK")).toMatch(/no coinciden/);
-    expect(validatePasswordConfirmation("Manta*2026ok", "Manta*2026ok")).toBeNull();
+    expect(
+      validatePasswordConfirmation("Manta*2026ok", "Manta*2026oK"),
+    ).toMatch(/no coinciden/);
+    expect(
+      validatePasswordConfirmation("Manta*2026ok", "Manta*2026ok"),
+    ).toBeNull();
   });
 });
 
@@ -184,7 +190,9 @@ describe("validatePastDate (a date that already happened: no future dates)", () 
   });
 
   it("rejects tomorrow and later dates", () => {
-    expect(validatePastDate("14/12/2026", NOW)).toBe("La fecha no puede ser posterior a hoy.");
+    expect(validatePastDate("14/12/2026", NOW)).toBe(
+      "La fecha no puede ser posterior a hoy.",
+    );
     expect(validatePastDate("01/01/2030", NOW)).toMatch(/posterior a hoy/);
   });
 
@@ -214,6 +222,36 @@ describe("validateBirthDate (no future date and at least 15 years, Ecuador's min
   });
 });
 
+// "Hoy" es la fecha de Ecuador, no la del navegador: a las 10:00 del 13/12 en Guayaquil, en Tokio ya es 14/12.
+describe("date rules use Ecuador's calendar day whatever the browser time zone", () => {
+  const ECUADOR_MORNING = new Date("2026-12-13T15:00:00Z");
+  let previousTimeZone: string | undefined;
+
+  beforeAll(() => {
+    previousTimeZone = process.env.TZ;
+    process.env.TZ = "Asia/Tokyo";
+  });
+
+  afterAll(() => {
+    if (previousTimeZone === undefined) delete process.env.TZ;
+    else process.env.TZ = previousTimeZone;
+  });
+
+  it("still rejects tomorrow (Ecuador) as a past date", () => {
+    expect(validatePastDate("14/12/2026", ECUADOR_MORNING)).toBe(
+      "La fecha no puede ser posterior a hoy.",
+    );
+    expect(validatePastDate("13/12/2026", ECUADOR_MORNING)).toBeNull();
+  });
+
+  it("still rejects someone who turns 15 tomorrow in Ecuador", () => {
+    expect(validateBirthDate("14/12/2011", ECUADOR_MORNING)).toMatch(
+      /al menos 15 años/,
+    );
+    expect(validateBirthDate("13/12/2011", ECUADOR_MORNING)).toBeNull();
+  });
+});
+
 describe("validateAmount (A.1: positivo con hasta 2 decimales)", () => {
   it.each(["482", "482.5", "482.50"])("accepts %s", (amount) => {
     expect(validateAmount(amount)).toBeNull();
@@ -229,18 +267,32 @@ describe("validateAmount (A.1: positivo con hasta 2 decimales)", () => {
   });
 
   it("rejects an amount below the given minimum and names it", () => {
-    expect(validateAmount("400", { min: 482, minLabel: "el SBU" })).toMatch(/SBU/);
+    expect(validateAmount("400", { min: 482, minLabel: "el SBU" })).toMatch(
+      /SBU/,
+    );
     expect(validateAmount("482", { min: 482, minLabel: "el SBU" })).toBeNull();
   });
 });
 
 describe("files (A.1: PDF hasta 5 MB; JPG o PNG hasta 2 MB)", () => {
   it("accepts a PDF of exactly 5 MB", () => {
-    expect(validatePdfFile({ name: "titulo.pdf", type: "application/pdf", size: 5 * MB })).toBeNull();
+    expect(
+      validatePdfFile({
+        name: "titulo.pdf",
+        type: "application/pdf",
+        size: 5 * MB,
+      }),
+    ).toBeNull();
   });
 
   it("rejects a PDF one byte over 5 MB", () => {
-    expect(validatePdfFile({ name: "titulo.pdf", type: "application/pdf", size: 5 * MB + 1 })).toMatch(/5 MB/);
+    expect(
+      validatePdfFile({
+        name: "titulo.pdf",
+        type: "application/pdf",
+        size: 5 * MB + 1,
+      }),
+    ).toMatch(/5 MB/);
   });
 
   it("rejects a Word file where a PDF is required", () => {
@@ -254,26 +306,48 @@ describe("files (A.1: PDF hasta 5 MB; JPG o PNG hasta 2 MB)", () => {
   });
 
   it("accepts a PNG under 2 MB and rejects a GIF", () => {
-    expect(validateImageFile({ name: "logo.png", type: "image/png", size: MB })).toBeNull();
-    expect(validateImageFile({ name: "logo.gif", type: "image/gif", size: MB })).toMatch(/JPG o PNG/);
+    expect(
+      validateImageFile({ name: "logo.png", type: "image/png", size: MB }),
+    ).toBeNull();
+    expect(
+      validateImageFile({ name: "logo.gif", type: "image/gif", size: MB }),
+    ).toMatch(/JPG o PNG/);
   });
 
   it("rejects an image over 2 MB", () => {
-    expect(validateImageFile({ name: "logo.jpg", type: "image/jpeg", size: 2 * MB + 1 })).toMatch(/2 MB/);
+    expect(
+      validateImageFile({
+        name: "logo.jpg",
+        type: "image/jpeg",
+        size: 2 * MB + 1,
+      }),
+    ).toMatch(/2 MB/);
   });
 
   it("reports the size in es-EC format, rounded up so it never reads as the limit itself", () => {
-    expect(validatePdfFile({ name: "titulo.pdf", type: "application/pdf", size: 5 * MB + 1 })).toBe(
-      "El PDF pesa 5,1 MB; el máximo es 5 MB.",
-    );
-    expect(validateImageFile({ name: "logo.png", type: "image/png", size: 2.5 * MB })).toBe(
-      "La imagen pesa 2,5 MB; el máximo es 2 MB.",
-    );
+    expect(
+      validatePdfFile({
+        name: "titulo.pdf",
+        type: "application/pdf",
+        size: 5 * MB + 1,
+      }),
+    ).toBe("El PDF pesa 5,1 MB; el máximo es 5 MB.");
+    expect(
+      validateImageFile({
+        name: "logo.png",
+        type: "image/png",
+        size: 2.5 * MB,
+      }),
+    ).toBe("La imagen pesa 2,5 MB; el máximo es 2 MB.");
   });
 
   it("rejects an empty PDF or image with its own message", () => {
-    expect(validatePdfFile({ name: "ruc.pdf", type: "application/pdf", size: 0 })).toBe("El archivo está vacío. Elige otro.");
-    expect(validateImageFile({ name: "logo.png", type: "image/png", size: 0 })).toBe("El archivo está vacío. Elige otro.");
+    expect(
+      validatePdfFile({ name: "ruc.pdf", type: "application/pdf", size: 0 }),
+    ).toBe("El archivo está vacío. Elige otro.");
+    expect(
+      validateImageFile({ name: "logo.png", type: "image/png", size: 0 }),
+    ).toBe("El archivo está vacío. Elige otro.");
   });
 });
 
@@ -298,9 +372,12 @@ describe("validateConsent (A.1: casillas no premarcadas)", () => {
 });
 
 describe("validatePersonName (A.2: 2 a 60 letras, tildes, espacios, guion y apóstrofe)", () => {
-  it.each(["María José", "O'Neill", "Zambrano-Mendoza", "Ñusta"])("accepts %s", (name) => {
-    expect(validatePersonName(name)).toBeNull();
-  });
+  it.each(["María José", "O'Neill", "Zambrano-Mendoza", "Ñusta"])(
+    "accepts %s",
+    (name) => {
+      expect(validatePersonName(name)).toBeNull();
+    },
+  );
 
   it("rejects digits", () => {
     expect(validatePersonName("Ana2")).toMatch(/solo letras/);
@@ -313,11 +390,18 @@ describe("validatePersonName (A.2: 2 a 60 letras, tildes, espacios, guion y apó
 
 describe("validateText (A.1: longitud y bloqueo de código)", () => {
   it("rejects HTML or script tags", () => {
-    expect(validateText("<script>alert(1)</script> texto largo", { min: 5, max: 100 })).toMatch(/etiquetas/);
+    expect(
+      validateText("<script>alert(1)</script> texto largo", {
+        min: 5,
+        max: 100,
+      }),
+    ).toMatch(/etiquetas/);
   });
 
   it("counts length after trimming", () => {
-    expect(validateText("   abc   ", { min: 5, max: 100 })).toMatch(/al menos 5/);
+    expect(validateText("   abc   ", { min: 5, max: 100 })).toMatch(
+      /al menos 5/,
+    );
   });
 
   it("rejects text over the maximum and shows the current count", () => {
@@ -333,11 +417,15 @@ describe("validateChoice (Anexo A: listas controladas, no texto libre)", () => {
   });
 
   it("rejects an empty value and says what to choose", () => {
-    expect(validateChoice("", OPTIONS, "el cantón")).toBe("Elige el cantón de la lista.");
+    expect(validateChoice("", OPTIONS, "el cantón")).toBe(
+      "Elige el cantón de la lista.",
+    );
   });
 
   it("rejects free text outside the list", () => {
-    expect(validateChoice("Quito", OPTIONS, "el cantón")).toMatch(/de la lista/);
+    expect(validateChoice("Quito", OPTIONS, "el cantón")).toMatch(
+      /de la lista/,
+    );
   });
 });
 
@@ -345,11 +433,15 @@ describe("validateChoices (Anexo A: selección múltiple de un catálogo)", () =
   const OPTIONS = ["Trabajo en equipo", "Liderazgo"] as const;
 
   it("accepts values from the list", () => {
-    expect(validateChoices(["Liderazgo"], OPTIONS, "una habilidad blanda")).toBeNull();
+    expect(
+      validateChoices(["Liderazgo"], OPTIONS, "una habilidad blanda"),
+    ).toBeNull();
   });
 
   it("requires at least one choice when a label is given", () => {
-    expect(validateChoices([], OPTIONS, "una habilidad blanda")).toBe("Elige al menos una habilidad blanda.");
+    expect(validateChoices([], OPTIONS, "una habilidad blanda")).toBe(
+      "Elige al menos una habilidad blanda.",
+    );
   });
 
   it("allows an empty optional selection", () => {
@@ -357,7 +449,11 @@ describe("validateChoices (Anexo A: selección múltiple de un catálogo)", () =
   });
 
   it("rejects values outside the list and repeated values", () => {
-    expect(validateChoices(["Liderazgo", "Simpatía"], OPTIONS, null)).toMatch(/de la lista/);
-    expect(validateChoices(["Liderazgo", "Liderazgo"], OPTIONS, null)).toMatch(/una sola vez/);
+    expect(validateChoices(["Liderazgo", "Simpatía"], OPTIONS, null)).toMatch(
+      /de la lista/,
+    );
+    expect(validateChoices(["Liderazgo", "Liderazgo"], OPTIONS, null)).toMatch(
+      /una sola vez/,
+    );
   });
 });
