@@ -117,7 +117,7 @@ test("without technical skills the comparison sends the candidate to complete th
   const skills = page.getByRole("region", { name: "Tus competencias", exact: true });
   await expect(skills.getByText(/también hacen falta para postular/)).toBeVisible();
   await expect(skills.getByText(/puedes postularte aunque te falten competencias/)).toHaveCount(0);
-  await expect(skills.getByRole("link", { name: "Completar mi perfil" })).toHaveAttribute("href", "/candidato/perfil");
+  await expect(skills.getByRole("link", { name: "Completar mi perfil" })).toHaveAttribute("href", "/candidato/perfil?volver=%2Fvacantes%2Fj-7");
   await expectNoHorizontalScroll(page);
   await expectNoAxeViolations(page);
 });

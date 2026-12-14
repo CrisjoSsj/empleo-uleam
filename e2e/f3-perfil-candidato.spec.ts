@@ -285,6 +285,8 @@ test("the experience step: add, mark as current, remove, and the no-experience o
   await expectNoAxeViolations(page);
 
   await noExperience.click();
+  // La experiencia guardada se borrará al guardar el paso: se confirma antes.
+  await page.getByRole("button", { name: "Sí, quitar" }).click();
   await expect(page.getByText(/muchas vacantes de prácticas y primer empleo no piden experiencia/)).toBeVisible();
   await page.getByRole("button", { name: "Siguiente" }).click();
   await expect(stepHeading(page, "Disponibilidad y visibilidad")).toBeFocused();
@@ -356,6 +358,6 @@ test("a new candidate starts from an empty profile and creates it with the first
   await expect(page.getByText("Para postular completa tu perfil. Te falta: Formación, Competencias y Experiencia.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Postularme" })).toHaveCount(0);
   await page.getByRole("link", { name: "Completar mi perfil" }).click();
-  await expect(page).toHaveURL(/\/candidato\/perfil$/);
+  await expect(page).toHaveURL(/\/candidato\/perfil\?volver=%2Fvacantes%2F/);
   await expect(stepHeading(page, "Formación")).toBeVisible();
 });

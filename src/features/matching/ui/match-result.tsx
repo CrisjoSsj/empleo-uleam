@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { Job, User } from "@/shared/domain/types";
+import { profilePathFromJob } from "@/features/candidate/return-path";
 import { useDatabase } from "@/shared/storage/store";
 import { StatusBadge } from "@/shared/ui/status";
 import { matchJob, type JobMatch, type SkillCount, type SkillMatch } from "../domain";
@@ -78,7 +79,7 @@ export function CandidateJobMatch({ job, user }: { readonly job: Job; readonly u
         // Postular exige la sección de competencias del perfil: aquí no se promete lo contrario.
         <p className="text-sm text-muted-foreground">
           Agrega tus competencias técnicas para ver la comparación; también hacen falta para postular.{" "}
-          <Link href="/candidato/perfil" className="font-medium text-primary underline underline-offset-4">
+          <Link href={profilePathFromJob(job.id)} className="font-medium text-primary underline underline-offset-4">
             Completar mi perfil
           </Link>
         </p>

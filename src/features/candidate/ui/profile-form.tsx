@@ -2,10 +2,10 @@
 
 import { useLayoutEffect, useRef, useState, type SubmitEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Check, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -45,6 +45,7 @@ import {
   educationErrors,
   experienceErrors,
   isChangeValid,
+  missingApplicationSections,
   personalErrors,
   profileInputs,
   sectionChange,
@@ -53,7 +54,8 @@ import {
   type ProfileInputs,
   type ProfileSection,
 } from "../domain";
-import { ProfileProgress } from "./profile-progress";
+import { CANDIDATE_HOME, safeJobReturnPath } from "../return-path";
+import { ProfileProgress, formatSectionList } from "./profile-progress";
 
 interface ExperienceDraft extends ExperienceInput {
   readonly key: string;
@@ -113,10 +115,24 @@ function focusById(id: string) {
   requestAnimationFrame(() => document.getElementById(id)?.focus());
 }
 
+// Una experiencia en blanco (la que se ofrece sin experiencias guardadas) no cuenta como dato que se pierde.
+function hasContent(item: ExperienceInput): boolean {
+  return (Object.keys(EMPTY_EXPERIENCE) as (keyof ExperienceInput)[]).some((name) => item[name] !== EMPTY_EXPERIENCE[name]);
+}
+
+function experiencesToRemoveText(count: number): string {
+  return count === 1
+    ? "Tienes 1 experiencia. Se borrará de tu perfil al guardar este paso; hasta entonces puedes desmarcar la casilla para conservarla."
+    : `Tienes ${count} experiencias. Se borrarán de tu perfil al guardar este paso; hasta entonces puedes desmarcar la casilla para conservarlas.`;
+}
+
 export function ProfileForm({ user }: { readonly user: User }) {
   const router = useRouter();
+  // Vacante desde la que llegó la persona: al terminar vuelve a ella en vez de al inicio.
+  const returnPath = safeJobReturnPath(useSearchParams().get("volver"));
   const formRef = useRef<HTMLFormElement>(null);
   const consentCheckboxRef = useRef<HTMLElement>(null);
+  const noExperienceRef = useRef<HTMLElement>(null);
   const nextKey = useRef(0);
   const db = useDatabase();
   const userId = user.id;
@@ -134,6 +150,7 @@ export function ProfileForm({ user }: { readonly user: User }) {
   const [cedulaTaken, setCedulaTaken] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [isConfirmingRevoke, setIsConfirmingRevoke] = useState(false);
+  const [isConfirmingNoExperience, setIsConfirmingNoExperience] = useState(false);
 
   // Next.js deja esta ruta montada y oculta (Activity) al navegar, con su estado. Como indica la guía
   // «Preserving UI state», la limpieza de useLayoutEffect corre al ocultarla: ahí se descarta el borrador
@@ -149,6 +166,7 @@ export function ProfileForm({ user }: { readonly user: User }) {
       setCedulaTaken(null);
       setSavedAt(null);
       setIsConfirmingRevoke(false);
+      setIsConfirmingNoExperience(false);
     },
     [userId, resetTouched],
   );
@@ -164,14 +182,23 @@ export function ProfileForm({ user }: { readonly user: User }) {
   const isStepValid = (item: ProfileSection) => isChangeValid(sectionChange(form, item), now);
   const shown = (item: ProfileSection, key: string, error: FieldError | undefined): FieldError =>
     attempted.has(item) || touched.has(key) ? (error ?? null) : null;
+  const missingToApply = returnPath ? missingApplicationSections(db, userId, now) : [];
+  // Lo que se pierde al marcar «Todavía no tengo experiencia»: la lista del paso o, si se vació, lo guardado.
+  const filledDrafts = form.experiencia.experiences.filter(hasContent).length;
+  const experiencesToRemove = filledDrafts > 0 ? filledDrafts : (profile?.experiences.length ?? 0);
 
+  // Cualquier cambio deja de estar guardado: se quitan el error anterior y el «Guardado a las …».
+  function markEdited() {
+    setServerError(null);
+    setSavedAt(null);
+  }
 
   function update<S extends keyof FormState>(key: S, change: Partial<FormState[S]> | FormState[S]) {
     setForm((current) => ({
       ...current,
       [key]: typeof change === "object" ? { ...(current[key] as object), ...change } : change,
     }));
-    setServerError(null);
+    markEdited();
   }
 
   function updateExperiences(change: (items: readonly ExperienceDraft[]) => readonly ExperienceDraft[]) {
@@ -179,7 +206,17 @@ export function ProfileForm({ user }: { readonly user: User }) {
       ...current,
       experiencia: { ...current.experiencia, experiences: change(current.experiencia.experiences) },
     }));
-    setServerError(null);
+    markEdited();
+  }
+
+  function setNoExperience(isChecked: boolean) {
+    if (isChecked && experiencesToRemove > 0) setIsConfirmingNoExperience(true);
+    else update("experiencia", { hasNoExperience: isChecked });
+  }
+
+  function confirmNoExperience() {
+    setIsConfirmingNoExperience(false);
+    update("experiencia", { hasNoExperience: true });
   }
 
   function updateExperience(key: string, change: Partial<ExperienceInput>) {
@@ -254,7 +291,7 @@ export function ProfileForm({ user }: { readonly user: User }) {
         ? "Tu perfil está completo y visible para las empresas."
         : "Tu perfil está completo. Las empresas no lo verán hasta que autorices su visibilidad.",
     );
-    router.push("/candidato");
+    router.push(returnPath ?? CANDIDATE_HOME);
   }
 
   function handleRevoke() {
@@ -365,6 +402,18 @@ export function ProfileForm({ user }: { readonly user: User }) {
           <p className="text-muted-foreground">
             Aún no tienes perfil. Empieza por tus datos personales: cada paso se guarda al pulsar «Siguiente».
           </p>
+        )}
+        {returnPath && (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-muted-foreground">
+              {missingToApply.length > 0
+                ? `Para postular a la vacante te falta: ${formatSectionList(missingToApply)}.`
+                : "Ya puedes postular a la vacante que estabas viendo."}
+            </p>
+            <Link href={returnPath} className={buttonVariants({ variant: "outline" })}>
+              Volver a la vacante
+            </Link>
+          </div>
         )}
       </div>
 
@@ -503,13 +552,24 @@ export function ProfileForm({ user }: { readonly user: User }) {
             <label className="flex items-center gap-3">
               {/* Con la lista vacía, el error se enlaza a esta casilla para que el foco llegue aquí y lo anuncie. */}
               <Checkbox
+                ref={noExperienceRef}
                 checked={experiencia.hasNoExperience}
-                onCheckedChange={(isChecked) => update("experiencia", { hasNoExperience: isChecked === true })}
+                onCheckedChange={(isChecked) => setNoExperience(isChecked === true)}
                 aria-invalid={Boolean(experienceListError)}
                 aria-describedby={experienceListError ? "perfil-experiencias-error" : undefined}
               />
               <span className="text-base">Todavía no tengo experiencia</span>
             </label>
+            <ConfirmDialog
+              isOpen={isConfirmingNoExperience}
+              onOpenChange={setIsConfirmingNoExperience}
+              title="¿Quitar tus experiencias?"
+              description={experiencesToRemoveText(experiencesToRemove)}
+              confirmLabel="Sí, quitar"
+              onConfirm={confirmNoExperience}
+              focusAfterConfirm={() => noExperienceRef.current}
+              isDestructive
+            />
             {experiencia.hasNoExperience ? (
               <p className="rounded-card bg-muted p-5 text-muted-foreground">
                 No pasa nada: muchas vacantes de prácticas y primer empleo no piden experiencia. Tus competencias y tu formación hablan por ti.
