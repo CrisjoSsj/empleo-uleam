@@ -195,11 +195,12 @@ export interface CandidateCertificate extends UploadedDocument {
   readonly verification: CertificateVerification;
 }
 
-// A.5: Borrador → En revisión → (Observada) → Publicada → Pausada → Cerrada / Vencida.
+// A.5: Borrador → En revisión → Publicada, Observada o Rechazada.
 export type JobStatus =
   | "borrador"
   | "en_revision"
   | "observada"
+  | "rechazada"
   | "publicada"
   | "pausada"
   | "cerrada"
@@ -207,6 +208,14 @@ export type JobStatus =
 
 export type JobKind = "empleo" | "pasantia" | "proyecto";
 export type WorkMode = "presencial" | "remoto" | "hibrido";
+export type JobDecision = "publicada" | "observada" | "rechazada";
+
+export interface JobReview {
+  readonly decision: JobDecision;
+  readonly reason: string;
+  readonly reviewerId: Id;
+  readonly decidedAt: IsoDateTime;
+}
 
 export interface RequiredSkill {
   readonly skill: string;
@@ -235,8 +244,14 @@ export interface Job {
   readonly salaryMax: number;
   readonly isSalaryHidden: boolean;
   readonly publishedAt: IsoDateTime | null;
+  readonly opensAt?: IsoDateTime;
   readonly closesAt: IsoDateTime;
   readonly createdAt: IsoDateTime;
+  readonly publicationConfirmation?: {
+    readonly version: string;
+    readonly at: IsoDateTime;
+  };
+  readonly reviews?: readonly JobReview[];
 }
 
 // A.7: estados de la postulación; los cambios quedan en bitácora.

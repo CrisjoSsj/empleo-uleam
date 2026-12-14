@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { RequireRole } from "@/features/auth/session";
+import { JobPublicationStatus } from "@/features/jobs/ui/job-publication-status";
 import { buttonVariants } from "@/components/ui/button";
 import type { ApplicationStatus, User } from "@/shared/domain/types";
+import { canCompanyPublishJobs } from "@/shared/domain/workflows";
 import { formatRelative } from "@/shared/format";
 import { useDatabase, useIsHydrated } from "@/shared/storage/store";
 import { PageBody, PageHero, Section } from "@/shared/ui/page-shell";
@@ -87,12 +89,13 @@ export function JobPipeline({
     <>
       <PageHero
         size="compact"
-        title={job.title}
+        title={<span className="wrap-anywhere">{job.title}</span>}
         subtitle={`${hired} de ${job.openings} ${job.openings === 1 ? "plaza cubierta" : "plazas cubiertas"} · ${applications.length} ${applications.length === 1 ? "postulación" : "postulaciones"}`}
       >
         <StatusBadge meta={JOB_STATUS[job.status]} className="bg-white/90" />
       </PageHero>
       <PageBody>
+        <JobPublicationStatus job={job} canManage={canCompanyPublishJobs(company.status)} />
         {applications.length === 0 ? (
           <p className="rounded-card bg-muted p-6 text-muted-foreground">
             Aún no recibes postulaciones para esta vacante. Te mostraremos aquí

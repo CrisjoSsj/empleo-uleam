@@ -36,6 +36,7 @@ export const JOB_STATUS: Readonly<Record<JobStatus, StatusMeta>> = {
   borrador: { label: "Borrador", tone: "neutral" },
   en_revision: { label: "En revisión", tone: "progress" },
   observada: { label: "Observada", tone: "warning" },
+  rechazada: { label: "Rechazada", tone: "danger" },
   publicada: { label: "Publicada", tone: "success" },
   pausada: { label: "Pausada", tone: "neutral" },
   cerrada: { label: "Cerrada", tone: "neutral" },

@@ -28,7 +28,9 @@ Cada flujo va del disparador hasta que quien lo inició conoce el resultado. For
 
 ## F4 Vacantes, postulación y seguimiento (en curso)
 
-- **Publicar vacante:** empresa `aprobada` → formulario A.5 → `en_revision` → curaduría (administración) → **fin:** `publicada`, `observada` con motivo, o rechazada.
+- **Publicar vacante (A.5, SOP fases 5 y 6):** `/empresa` → «Nueva vacante» (`/empresa/vacantes/nueva`, solo para empresas aprobadas) → datos, requisitos y condiciones → **fin:** borrador guardado o `en_revision` tras confirmar el envío. La empresa ve el resultado en el detalle de su vacante.
+- **Curar vacante:** `/admin` → «Vacantes en curaduría» → revisar datos y confirmar una decisión con motivo → **fin:** `publicada` (visible desde la apertura), `observada` (la empresa ve el motivo, corrige en `/empresa/vacantes/[id]/editar` y reenvía) o `rechazada` (la empresa ve el motivo).
+- **Gestionar publicación:** `/empresa/vacantes/[id]` → pausar, reanudar o cerrar con confirmación → **fin:** vacante `pausada`, `publicada` o `cerrada`. Al cerrarla, las postulaciones abiertas reciben el motivo y las contrataciones se conservan.
 - **Buscar y postular (hecho):** búsqueda y filtros por modalidad, tipo, cantón y salario (candidato o visitante) → detalle `/vacantes/[id]` → el visitante ingresa y vuelve a la misma vacante → postular con carta opcional y consentimiento (A.6), con el perfil completo en datos personales, formación, competencias y experiencia (la disponibilidad no se exige) → **fin:** postulación `enviada`; sin esas secciones, la vacante dice cuáles faltan y enlaza a «Completar mi perfil»; duplicada bloqueada (se muestra el estado en vez del formulario); vacante cerrada sin formulario → el candidato ve el estado en el detalle y en "Tus postulaciones".
 - **Retirar postulación (hecho):** "Retirar postulación" con confirmación (candidato) → **fin:** `retirada`; puede volver a postular mientras la vacante siga abierta.
 - **Gestionar proceso (ATS, hecho):** inicio de la empresa → vacante `/empresa/vacantes/[id]` con conteo por estado → ficha `/empresa/postulaciones/[id]` → la empresa avanza por A.7 (revisión, preselección, entrevista con fecha futura, modalidad y lugar, evaluación, oferta) → **fin:** `contratada` con registro A.8 (cargo, inicio, contrato y rango, con confirmación), `descartada` con motivo del catálogo (con confirmación) o `retirada` por el candidato → el candidato ve el estado, la entrevista y el motivo en su postulación.
@@ -36,6 +38,14 @@ Cada flujo va del disparador hasta que quien lo inició conoce el resultado. For
 - **Confirmar contratación (hecho):** el candidato ve «Confirmar contratación» en su postulación → **fin:** confirmada con fecha; mientras no confirme, la empresa ve «Pendiente de confirmar».
 - **Vencimiento:** la fecha de cierre pasa → la vacante deja de listarse como abierta (`isJobOpen`).
 - **Consultar indicadores:** menú «Indicadores» (administración) → `/admin/indicadores` → conteo de empresas, vacantes y postulaciones por estado y tiempo de verificación (promedio de horas entre el envío y la decisión, porcentaje dentro de 48 h, empresas esperando y con plazo vencido) → **fin:** la gestora ve los números en texto y barras; sin datos, cada bloque explica cuándo aparecerán.
+
+## Adicional: emparejamiento por competencias (hecho)
+
+- **Activar la comparación:** menú «Comparar competencias» o enlace en el detalle de la vacante → `/candidato/emparejamiento` → autorización `uso_ia` sin premarcar (candidato) → se guarda versión, fecha, hora e IP simulada, con registro en la bitácora (sistema) → **fin:** comparación activa; sin marcar la casilla, error junto al campo; si no se puede guardar, aviso con qué hacer.
+- **Ver la comparación:** autorización vigente → cada competencia técnica de la vacante aparece como «Cumple», «Nivel menor» o «No está en el perfil», separada en obligatoria o deseable (sistema) → **fin:** el candidato decide si postula; la comparación nunca bloquea la postulación. Sin vacantes abiertas o sin competencias en el perfil, la pantalla explica por qué está vacía.
+- **Revisar como empresa:** `/empresa/postulaciones/[id]` → la comparación aparece solo si el candidato mantiene su autorización → **fin:** una persona de la empresa revisa el perfil y decide; el resultado no ordena, descarta ni cambia el estado de la postulación.
+- **Retirar la autorización:** «Retirar autorización» con confirmación (candidato) → **fin:** ni el candidato ni las empresas ven la comparación; las postulaciones siguen igual y puede activarla de nuevo.
+- **Texto nuevo:** al subir `MATCHING_CONSENT_VERSION`, la autorización anterior deja de valer y se vuelve a pedir.
 
 ## Datos de demostración
 

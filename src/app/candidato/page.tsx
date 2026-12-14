@@ -1,8 +1,10 @@
-"use client";
+import type { Metadata } from "next";
+import { CandidateHomePageClient } from "@/features/candidate/ui/candidate-home-page-client";
 
-import { RequireRole } from "@/features/auth/session";
-import { CandidateHome } from "@/features/candidate/ui/candidate-home";
+export const metadata: Metadata = {
+  title: { absolute: "Mi búsqueda de empleo · Empleo ULEAM" },
+};
 
 export default function CandidateHomePage() {
-  return <RequireRole role="candidato">{(user) => <CandidateHome user={user} />}</RequireRole>;
+  return <CandidateHomePageClient />;
 }

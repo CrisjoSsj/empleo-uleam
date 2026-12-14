@@ -32,6 +32,13 @@ function VerifiedCompanies() {
   if (!isHydrated) return <div aria-busy="true" aria-label="Cargando empresas" className="h-28 animate-pulse rounded-card bg-muted" />;
   const now = new Date();
   const companies = db.companies.filter((company) => company.status === "aprobada");
+  if (companies.length === 0) {
+    return (
+      <p className="rounded-card bg-muted p-6 text-muted-foreground">
+        Aún no hay empresas verificadas. Cuando la Unidad de Empleabilidad apruebe un registro, aparecerá aquí.
+      </p>
+    );
+  }
   return (
     <ul tabIndex={0} aria-label="Empresas verificadas, desliza para ver más" className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:scroll-px-0 md:px-0">
       {companies.map((company) => {
@@ -83,7 +90,7 @@ export function HomeView() {
       </PageHero>
       <PageBody>
         <Section title={query.trim() ? "Resultados" : "Vacantes abiertas"} action={<OpenCount />} index={0}>
-          <OpenJobsList query={query} />
+          <OpenJobsList query={query} onClearQuery={() => setQuery("")} />
         </Section>
         <Section title="Empresas verificadas" index={1}>
           <VerifiedCompanies />
