@@ -116,12 +116,18 @@ function RevokeConsent({ user }: { readonly user: User }) {
   );
 }
 
-function EmptyMatches({ children }: { readonly children: string }) {
+function EmptyMatches({
+  children,
+  action = { href: "/candidato", label: "Volver al inicio" },
+}: {
+  readonly children: string;
+  readonly action?: { readonly href: string; readonly label: string };
+}) {
   return (
     <div className="space-y-4 rounded-card bg-muted p-6">
       <p>{children}</p>
-      <Link href="/candidato" className={buttonVariants({ variant: "outline" })}>
-        Volver al inicio
+      <Link href={action.href} className={buttonVariants({ variant: "outline" })}>
+        {action.label}
       </Link>
     </div>
   );
@@ -135,7 +141,7 @@ function Matches({ user }: { readonly user: User }) {
     return <EmptyMatches>No hay vacantes abiertas para comparar. Vuelve a revisar en unos días.</EmptyMatches>;
   if (items.some(({ match }) => match.status === "perfil_sin_competencias"))
     return (
-      <EmptyMatches>
+      <EmptyMatches action={{ href: "/candidato/perfil", label: "Completar mi perfil" }}>
         Tu perfil aún no tiene competencias técnicas. Cuando las agregues, verás aquí la comparación con cada vacante.
       </EmptyMatches>
     );
