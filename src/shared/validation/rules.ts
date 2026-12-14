@@ -1,6 +1,8 @@
 // Reglas de validación del Anexo A.1 del Modelo de Gestión.
 // Cada función devuelve null si el valor es válido, o un mensaje en español que dice qué corregir.
 
+import { formatFileSize } from "@/shared/format";
+
 export type FieldError = string | null;
 
 export interface FileLike {
@@ -228,16 +230,15 @@ export function validateAmount(
   return null;
 }
 
-function sizeInMb(bytes: number): string {
-  return (bytes / BYTES_PER_MB).toFixed(1);
-}
+const EMPTY_FILE_ERROR = "El archivo está vacío. Elige otro.";
 
 export function validatePdfFile(file: FileLike): FieldError {
   const isPdf =
     file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
   if (!isPdf) return "Sube el documento en formato PDF.";
+  if (file.size === 0) return EMPTY_FILE_ERROR;
   if (file.size > MAX_PDF_MB * BYTES_PER_MB) {
-    return `El PDF pesa ${sizeInMb(file.size)} MB; el máximo es ${MAX_PDF_MB} MB.`;
+    return `El PDF pesa ${formatFileSize(file.size)}; el máximo es ${MAX_PDF_MB} MB.`;
   }
   return null;
 }
@@ -245,8 +246,9 @@ export function validatePdfFile(file: FileLike): FieldError {
 export function validateImageFile(file: FileLike): FieldError {
   if (!(IMAGE_TYPES as readonly string[]).includes(file.type))
     return "Sube una imagen JPG o PNG.";
+  if (file.size === 0) return EMPTY_FILE_ERROR;
   if (file.size > MAX_IMAGE_MB * BYTES_PER_MB) {
-    return `La imagen pesa ${sizeInMb(file.size)} MB; el máximo es ${MAX_IMAGE_MB} MB.`;
+    return `La imagen pesa ${formatFileSize(file.size)}; el máximo es ${MAX_IMAGE_MB} MB.`;
   }
   return null;
 }
