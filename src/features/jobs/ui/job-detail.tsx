@@ -12,7 +12,7 @@ import { CompanyLogo } from "@/features/company/ui/company-logo";
 import { ApplyPanel } from "@/features/applications/ui/apply-panel";
 import { useSession } from "@/features/auth/session";
 import { CandidateJobMatch } from "@/features/matching/ui/match-result";
-import { KIND_LABEL, MODE_LABEL, salaryLabel } from "../labels";
+import { KIND_LABEL, MODE_LABEL, hasJobOpened, salaryLabel } from "../labels";
 import { companyName } from "./job-items";
 
 // Una vacante que aún no pasa la curaduría no se muestra al público (A.5).
@@ -20,6 +20,7 @@ const HIDDEN_STATUSES: readonly JobStatus[] = [
   "borrador",
   "en_revision",
   "observada",
+  "rechazada",
 ];
 
 const SKILL_LEVEL = {
@@ -68,8 +69,9 @@ export function JobDetail({ jobId }: { readonly jobId: string }) {
   const isHydrated = useIsHydrated();
   if (!isHydrated) return <JobDetailSkeleton />;
 
+  const now = new Date();
   const job = db.jobs.find((item) => item.id === jobId);
-  if (!job || HIDDEN_STATUSES.includes(job.status)) {
+  if (!job || HIDDEN_STATUSES.includes(job.status) || !hasJobOpened(job, now)) {
     return (
       <>
         <PageHero size="compact" title="No encontramos esta vacante" />
@@ -86,15 +88,13 @@ export function JobDetail({ jobId }: { readonly jobId: string }) {
     );
   }
 
-  // La hora se lee solo en el navegador, después de hidratar.
-  const now = new Date();
   const company = db.companies.find((item) => item.id === job.companyId);
   const name = companyName(company);
 
   return (
     <>
       <PageHero
-        title={job.title}
+        title={<span className="wrap-anywhere">{job.title}</span>}
         subtitle={
           <span className="flex items-center gap-3">
             <CompanyLogo name={name} logoUrl={company?.logoUrl ?? null} />
@@ -127,7 +127,7 @@ export function JobDetail({ jobId }: { readonly jobId: string }) {
         <div className="grid gap-10 md:grid-cols-[1fr_20rem] md:items-start">
           <div className="space-y-10">
             <Section title="Qué harás" index={0}>
-              <p className="max-w-prose text-lg leading-relaxed">
+              <p className="max-w-prose wrap-anywhere text-lg leading-relaxed">
                 {job.description}
               </p>
             </Section>

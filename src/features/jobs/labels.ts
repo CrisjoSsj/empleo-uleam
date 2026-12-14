@@ -20,7 +20,11 @@ export function salaryLabel(job: Job): string {
 }
 
 export function isJobOpen(job: Job, now: Date): boolean {
-  return job.status === "publicada" && new Date(job.closesAt) > now;
+  return job.status === "publicada" && hasJobOpened(job, now) && new Date(job.closesAt) > now;
+}
+
+export function hasJobOpened(job: Job, now: Date): boolean {
+  return !job.opensAt || new Date(job.opensAt) <= now;
 }
 
 export function matchesQuery(job: Job, companyName: string, query: string): boolean {
