@@ -54,6 +54,8 @@ test("a candidate filters jobs, applies with consent, sees the status and withdr
       name: /autorizo que esta empresa vea mi perfil/,
     }),
   ).toBeFocused();
+  await expectNoHorizontalScroll(page);
+  await expectNoAxeViolations(page);
 
   await page
     .getByLabel("Carta de presentación")
