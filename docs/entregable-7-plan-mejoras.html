@@ -35,7 +35,7 @@
   <section>
     <h1>Plan de mejoras de usabilidad</h1>
     <p class="meta">Entregable 7 · Plataforma Integral de Empleo ULEAM · 13 de diciembre de 2026</p>
-    <p class="lead">Este plan prioriza cinco mejoras del prototipo. Las cinco están implementadas y vinculadas a commits propios; cada una tiene evidencia antes/después.</p>
+    <p class="lead">Este plan prioriza cinco mejoras del prototipo. Las cinco están implementadas y vinculadas a commits propios; cada una tiene evidencia antes/después. Se añadió además una mejora transversal para completar los estados de espera, vacío y error en las rutas aplicables.</p>
     <p>La prioridad combina impacto en completar tareas, frecuencia del flujo y barreras de accesibilidad. La evidencia combina la auditoría del 13 de diciembre, una inspección heurística, comprobaciones automatizadas y una simulación de tareas con escenarios sintéticos.</p>
     <div class="note"><strong>Alcance de la simulación.</strong> Los escenarios sintéticos sirven para recorrer el prototipo y verificar cambios, pero no son sesiones con participantes reales. No hay consentimientos reales, think-aloud ni métricas SUS; no se presentan como datos humanos y deben repetirse con participantes antes de atribuir resultados a usuarios.</div>
     <table>
@@ -48,10 +48,9 @@
         <tr><td>P2 · Media</td><td>Inspección heurística de búsqueda: el texto propone probar otra palabra, pero no ofrecía recuperación en el propio estado vacío. El campo estaba fuera de vista en móvil.</td><td>Agregar «Limpiar búsqueda» en el estado sin resultados; conserva los filtros. <strong>Implementada</strong>; una tarea sintética restauró 7 vacantes.</td><td><a href="https://github.com/CrisjoSsj/empleo-uleam/commit/4b7e90c">4b7e90c</a></td></tr>
       </tbody>
     </table>
+    <p class="small" style="margin-top:3mm"><strong>Mejora transversal posterior:</strong> completar los estados compartidos de carga, error recuperable y ruta inexistente; hacer visible el fallo de lectura del almacenamiento local y explicar el estado vacío de empresas verificadas. Implementada en el commit <a href="https://github.com/CrisjoSsj/empleo-uleam/commit/b9174bd">b9174bd</a>. La matriz de rutas y sus estados aplicables está en <code>docs/evidencias/plan-mejoras/estados-por-pantalla.md</code>.</p>
     <h3 style="margin-top:5mm">Seguimiento de las pruebas con usuarios</h3>
     <p>La comprobación automatizada de A12-01 cubrió cinco transiciones; la simulación de búsqueda recorrió una tarea con datos sintéticos. Ninguna equivale a una prueba con participantes. Cuando estén disponibles consentimientos y hojas reales, se deben mapear los obstáculos a estas prioridades y calcular las métricas solicitadas; no se inventan tasa de éxito, tiempo ni SUS.</p>
-    <p class="small">Fuentes: issue #13; traspaso de hallazgos A12-01 y A12-02 de la auditoría; borrador del protocolo del Entregable 2; revisión heurística en `docs/evidencias/plan-mejoras`; medición posterior de título en `a12-01-titulo-despues.json`. Todos los datos de las capturas son ficticios.</p>
-    <p class="foot">Empleo ULEAM · Datos de demostración ficticios · Rama de mejoras: candidato/mejoras-issue-13</p>
   </section>
 
   <section class="evidence-page">
@@ -92,6 +91,21 @@
       <figure><img src="evidencias/plan-mejoras/busqueda-vacia-despues.png" alt="Después: el estado vacío incluye Limpiar búsqueda"><figcaption>Después · Limpiar búsqueda</figcaption></figure>
     </div>
     <p class="foot">Escenario sintético · Commit 4b7e90c</p>
+  </section>
+
+  <section class="evidence-page">
+    <h2>5. Estados de espera, vacío y error por ruta</h2>
+    <p class="caption">El shell común ofrece una espera durante navegación, un límite con reintento para fallos inesperados y una página de ruta inexistente con salida. Las pantallas con datos muestran su propio estado vacío; si el almacenamiento local falla, un aviso explica el problema y ofrece reintentar o usar datos ficticios.</p>
+    <ul>
+      <li>La portada explica cuando no hay vacantes ni empresas verificadas.</li>
+      <li>Las vistas de candidato, empresa y administración indican cuando no existen postulaciones, vacantes o tareas pendientes.</li>
+      <li>Los detalles dinámicos explican vacantes o postulaciones inexistentes o no autorizadas.</li>
+      <li>Los formularios mantienen errores junto al campo; el contenido y las confirmaciones son sus estados exitosos.</li>
+    </ul>
+    <p>La matriz completa cubre las 17 rutas de la aplicación y separa los casos donde «vacío» no aplica, como las páginas legales estáticas. Los escenarios E2E de datos vacíos, almacenamiento corrupto/bloqueado y ruta inexistente pasan en móvil y escritorio.</p>
+    <p class="small">Fuentes: issue #13; traspaso A12-01 y A12-02; borrador del protocolo del Entregable 2; revisión heurística en la carpeta de evidencias; registro de título posterior. Todas las capturas y cuentas son ficticias.</p>
+    <p class="foot">Matriz y prueba automatizada en <code>docs/evidencias/plan-mejoras/estados-por-pantalla.md</code> · Commit b9174bd</p>
+    <p class="foot">Empleo ULEAM · Datos de demostración ficticios · Rama de mejoras: candidato/mejoras-issue-13</p>
   </section>
 </body>
 </html>

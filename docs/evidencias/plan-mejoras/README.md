@@ -11,5 +11,6 @@ Las capturas comparativas usan una vista móvil de 360 × 780 px para los enlace
 - `busqueda-vacia-antes.png` y `busqueda-vacia-despues.png`: quinta mejora, recuperación en el mensaje de cero resultados.
 - `simulacion-prueba-usabilidad.md`: escenarios sintéticos, expresamente no equivalentes a participación real.
 - `revision-heuristica.md`: inspección de las decisiones de retroalimentación y recuperación del prototipo.
+- `estados-por-pantalla.md`: matriz de estados aplicables por ruta, estados compartidos y resultado de las verificaciones automatizadas tras `b9174bd`.
 
 Las capturas son evidencia visual de interfaz; no sustituyen registros de participantes. El protocolo del Entregable 2 encontrado en las ramas disponibles sigue pendiente de aplicación.
