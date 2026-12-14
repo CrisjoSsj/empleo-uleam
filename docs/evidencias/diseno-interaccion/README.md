@@ -1,6 +1,6 @@
 # Evidencias del diseño de interacción
 
-Capturas de [Empleo Uleam](https://empleo-uleam.vercel.app). Se usaron cuentas, vacantes y documentos ficticios. El [informe](../../entregable-3-diseno-interaccion.pdf) identifica las capturas que corresponden a cada recorrido.
+Capturas de [Empleo Uleam](https://empleo-uleam.vercel.app). Se usaron cuentas, vacantes y documentos ficticios. El [informe](../../diseno-interaccion.pdf) identifica las capturas que corresponden a cada recorrido.
 
 | Recorrido | Wireframe vectorial | Capturas del MVP |
 | --- | --- | --- |
