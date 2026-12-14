@@ -16,6 +16,8 @@ import {
   MAX_CERTIFICATES,
   addCertificate,
   removeCertificate,
+  reviewCertificate,
+  type CertificateDecision,
   type CertificateError,
 } from "./certificates";
 import {
@@ -68,6 +70,19 @@ export function deleteCertificate(userId: Id, certificateId: Id): Result<null, C
   return commit(removeCertificate(getDatabase(), { userId, certificateId }, createMutationContext()));
 }
 
+// La Unidad de Empleabilidad marca un certificado como verificado u observado (fase 4 del SOP).
+export function resolveCertificate(
+  reviewerUserId: Id,
+  input: {
+    readonly candidateUserId: Id;
+    readonly certificateId: Id;
+    readonly decision: CertificateDecision;
+    readonly note: string;
+  },
+): Result<null, CandidateError> {
+  return commit(reviewCertificate(getDatabase(), { reviewerUserId, ...input }, createMutationContext()));
+}
+
 // La hoja de vida se genera en el navegador con los datos guardados; no cambia la base.
 export function createResumePdf(userId: Id): Result<Uint8Array<ArrayBuffer>, CandidateError> {
   return generateResumePdf(getDatabase(), userId, new Date());
@@ -84,6 +99,8 @@ const MESSAGES: Readonly<Record<CandidateError, string>> = {
   archivo_invalido: "No se pudo subir el archivo. Sube un PDF de máximo 5 MB o una imagen JPG o PNG de máximo 2 MB.",
   limite_certificados: `Ya tienes ${MAX_CERTIFICATES} certificados, el máximo. Quita uno para subir otro.`,
   certificado_inexistente: "Ese certificado ya no está en tu perfil. Recarga la página para ver la lista actual.",
+  certificado_resuelto: "Ese certificado ya se resolvió. Recarga la página para ver su estado actual.",
+  observacion_invalida: "Escribe qué debe corregir la persona, entre 10 y 600 caracteres.",
   perfil_incompleto:
     "Para descargar tu hoja de vida completa tus datos personales, formación, competencias y experiencia.",
   almacenamiento:
@@ -92,4 +109,14 @@ const MESSAGES: Readonly<Record<CandidateError, string>> = {
 
 export function candidateMessage(code: CandidateError): string {
   return MESSAGES[code];
+}
+
+// Los mismos errores, dichos a quien revisa los certificados en la Unidad de Empleabilidad.
+const REVIEW_MESSAGES: Readonly<Partial<Record<CandidateError, string>>> = {
+  no_autorizada: "Solo una cuenta activa de la Unidad de Empleabilidad puede revisar certificados. Ingresa de nuevo.",
+  certificado_inexistente: "La persona quitó ese certificado de su perfil. Recarga la página para ver la lista actual.",
+};
+
+export function certificateReviewMessage(code: CandidateError): string {
+  return REVIEW_MESSAGES[code] ?? MESSAGES[code];
 }

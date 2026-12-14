@@ -58,7 +58,14 @@ function CertificateItem({
               <span className="text-sm text-muted-foreground">Respuesta hasta el {formatDateTime(deadline.dueAt)}</span>
             ))}
         </div>
-        {verification.note && <p className="text-sm">Observación: {verification.note}</p>}
+        {verification.status === "observado" && (
+          <div className="space-y-1 text-sm">
+            {verification.note && <p className="wrap-anywhere">Qué corregir: {verification.note}</p>}
+            <p className="text-muted-foreground">
+              Quita este certificado y sube uno corregido para que la Unidad de Empleabilidad lo verifique de nuevo.
+            </p>
+          </div>
+        )}
       </div>
       <Button type="button" variant="ghost" onClick={onRemove} aria-label={`Quitar ${certificate.name}`}>
         <Trash2 aria-hidden="true" />

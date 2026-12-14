@@ -3,15 +3,17 @@
 import { useRef, useState } from "react";
 import { Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { verificationDeadline } from "@/features/candidate/certificates";
+import { CertificateReview } from "@/features/candidate/ui/certificate-review";
 import { CompanyReviewPanel } from "@/features/company/ui/company-review-panel";
 import { JobCuration } from "@/features/jobs/ui/job-curation";
 import type { User } from "@/shared/domain/types";
 import { cn } from "@/lib/utils";
 import { CompanyLogo } from "@/features/company/ui/company-logo";
-import { hoursBetween } from "@/shared/format";
+import { formatDate, formatDateTime, hoursBetween } from "@/shared/format";
 import { useDatabase } from "@/shared/storage/store";
 import { PageBody, PageHero, Section } from "@/shared/ui/page-shell";
-import { COMPANY_STATUS, JOB_STATUS, StatusBadge } from "@/shared/ui/status";
+import { CERTIFICATE_STATUS, COMPANY_STATUS, JOB_STATUS, StatusBadge } from "@/shared/ui/status";
 
 const REVIEW_STATES = new Set(["pendiente", "en_revision"]);
 const URGENT_HOURS = 12;
@@ -41,9 +43,20 @@ export function AdminHome({ user }: { readonly user: User }) {
   const [openJob, setOpenJob] = useState<string | null>(null);
   const [jobNotice, setJobNotice] = useState("");
   const jobStatus = useRef<HTMLParagraphElement>(null);
+  const [openCertificate, setOpenCertificate] = useState<string | null>(null);
+  const [certificateNotice, setCertificateNotice] = useState("");
+  const certificateStatus = useRef<HTMLParagraphElement>(null);
   const now = new Date();
   const companiesToReview = db.companies.filter((company) => REVIEW_STATES.has(company.status));
   const jobsToReview = db.jobs.filter((job) => job.status === "en_revision");
+  // Fase 4 del SOP: certificados en verificación, primero los de plazo más cercano.
+  const certificatesToReview = db.candidates
+    .flatMap((profile) =>
+      profile.certificates
+        .filter((certificate) => certificate.verification.status === "en_verificacion")
+        .map((certificate) => ({ userId: profile.userId, certificate })),
+    )
+    .sort((a, b) => a.certificate.verification.dueAt.localeCompare(b.certificate.verification.dueAt));
 
   return (
     <>
@@ -117,6 +130,52 @@ export function AdminHome({ user }: { readonly user: User }) {
                         setOpenJob(null);
                         setJobNotice(notice);
                         requestAnimationFrame(() => jobStatus.current?.focus());
+                      }} />
+                    </div>}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Section>
+
+        <Section title="Certificados por verificar" index={2}>
+          <p ref={certificateStatus} role="status" tabIndex={-1} className={certificateNotice ? "rounded-card border bg-card p-4 font-medium" : "sr-only"}>{certificateNotice}</p>
+          {certificatesToReview.length === 0 ? (
+            <p className="rounded-card bg-muted p-6 text-muted-foreground">No hay certificados esperando verificación.</p>
+          ) : (
+            <ul className="divide-y overflow-hidden rounded-card border bg-card">
+              {certificatesToReview.map(({ userId, certificate }) => {
+                const candidate = db.users.find((item) => item.id === userId);
+                const name = candidate ? `${candidate.firstNames} ${candidate.lastNames}` : "Candidato";
+                const deadline = verificationDeadline(certificate, now);
+                const isOpen = openCertificate === certificate.id;
+                return (
+                  <li key={certificate.id}>
+                    <div className="flex flex-wrap items-center gap-4 p-4 md:px-5">
+                      <span className="min-w-0 flex-1 space-y-1">
+                        <span className="block wrap-anywhere font-semibold">{name}</span>
+                        <span className="block wrap-anywhere text-sm text-muted-foreground">
+                          {certificate.name} · Subido el {formatDate(certificate.uploadedAt)}
+                        </span>
+                        {deadline && (
+                          <span className={cn("block text-sm", deadline.isOverdue ? "font-medium text-destructive" : "text-muted-foreground")}>
+                            {deadline.isOverdue ? "Plazo vencido el" : "Respuesta hasta el"} {formatDateTime(deadline.dueAt)}
+                          </span>
+                        )}
+                      </span>
+                      <StatusBadge meta={CERTIFICATE_STATUS[certificate.verification.status]} />
+                      <Button type="button" variant="outline" aria-expanded={isOpen} aria-controls={isOpen ? `verificacion-${certificate.id}` : undefined}
+                        aria-label={`${isOpen ? "Cerrar revisión de" : "Revisar certificado:"} ${certificate.name}, de ${name}`}
+                        onClick={() => { setOpenCertificate(isOpen ? null : certificate.id); setCertificateNotice(""); }}>
+                        {isOpen ? "Cerrar" : "Revisar certificado"}
+                      </Button>
+                    </div>
+                    {isOpen && <div id={`verificacion-${certificate.id}`}>
+                      <CertificateReview reviewer={user} candidateUserId={userId} certificate={certificate} now={now} onSuccess={(notice) => {
+                        setOpenCertificate(null);
+                        setCertificateNotice(`${notice} «${certificate.name}», de ${name}.`);
+                        requestAnimationFrame(() => certificateStatus.current?.focus());
                       }} />
                     </div>}
                   </li>

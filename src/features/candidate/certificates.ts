@@ -3,14 +3,24 @@
 
 import { addBusinessHours } from "@/shared/domain/business-hours";
 import type { Result } from "@/shared/domain/result";
-import type { CandidateCertificate, Id, IsoDateTime } from "@/shared/domain/types";
+import type { CandidateCertificate, CertificateStatus, Id, IsoDateTime } from "@/shared/domain/types";
 import { appendAudit, type Database, type MutationContext } from "@/shared/storage/database";
-import { validateImageFile, validatePdfFile, type FieldError, type FileLike } from "@/shared/validation/rules";
+import {
+  validateImageFile,
+  validatePdfFile,
+  validateText,
+  type FieldError,
+  type FileLike,
+} from "@/shared/validation/rules";
 import { isActiveCandidate } from "./domain";
 
 // Fase 4 del SOP: la Unidad de Empleabilidad responde en máximo 48 horas laborables desde la carga.
 export const CERTIFICATE_REVIEW_HOURS = 48;
 export const MAX_CERTIFICATES = 10;
+// La observación le dice a la persona qué corregir: se exige un texto útil, como el motivo de la curaduría de vacantes.
+export const CERTIFICATE_NOTE_LIMITS = { min: 10, max: 600 } as const;
+
+export type CertificateDecision = Exclude<CertificateStatus, "en_verificacion">;
 
 // Formatos admitidos: la extensión del nombre y el tipo que informa el navegador deben coincidir.
 const FORMATS = [
@@ -25,7 +35,9 @@ export type CertificateError =
   | "perfil_inexistente"
   | "archivo_invalido"
   | "limite_certificados"
-  | "certificado_inexistente";
+  | "certificado_inexistente"
+  | "certificado_resuelto"
+  | "observacion_invalida";
 
 function formatByExtension(file: FileLike): CertificateFormat | undefined {
   const name = file.name.toLowerCase();
@@ -54,6 +66,11 @@ export function verificationDeadline(
   const { status, dueAt } = certificate.verification;
   if (status !== "en_verificacion") return null;
   return { dueAt, isOverdue: now.getTime() > new Date(dueAt).getTime() };
+}
+
+// Qué corregir es obligatorio al observar; al verificar no se pide nada.
+export function certificateNoteError(decision: CertificateDecision, note: string): FieldError {
+  return decision === "observado" ? validateText(note, CERTIFICATE_NOTE_LIMITS) : null;
 }
 
 function updateCertificates(
@@ -118,5 +135,45 @@ export function removeCertificate(
   return {
     ok: true,
     value: appendAudit(next, { actorUserId: userId, action: "certificado.quitado", detail: certificate.name }, ctx),
+  };
+}
+
+// Fase 4 del SOP: la Unidad de Empleabilidad (administrador activo) resuelve un certificado en verificación.
+export function reviewCertificate(
+  db: Database,
+  input: {
+    readonly reviewerUserId: Id;
+    readonly candidateUserId: Id;
+    readonly certificateId: Id;
+    readonly decision: CertificateDecision;
+    readonly note: string;
+  },
+  ctx: MutationContext,
+): Result<Database, CertificateError> {
+  const { reviewerUserId, candidateUserId, certificateId, decision, note } = input;
+  const reviewer = db.users.find((item) => item.id === reviewerUserId);
+  if (reviewer?.role !== "admin" || reviewer.status !== "activa") return { ok: false, error: "no_autorizada" };
+  const certificate = db.candidates
+    .find((item) => item.userId === candidateUserId)
+    ?.certificates.find((item) => item.id === certificateId);
+  if (!certificate) return { ok: false, error: "certificado_inexistente" };
+  if (certificate.verification.status !== "en_verificacion") return { ok: false, error: "certificado_resuelto" };
+  if (certificateNoteError(decision, note)) return { ok: false, error: "observacion_invalida" };
+
+  const { dueAt } = certificate.verification;
+  const verification = decision === "observado" ? { status: decision, dueAt, note: note.trim() } : { status: decision, dueAt };
+  const next = updateCertificates(
+    db,
+    candidateUserId,
+    (certificates) => certificates.map((item) => (item.id === certificateId ? { ...item, verification } : item)),
+    ctx,
+  );
+  return {
+    ok: true,
+    value: appendAudit(
+      next,
+      { actorUserId: reviewerUserId, action: `certificado.${decision}`, detail: certificate.name },
+      ctx,
+    ),
   };
 }
