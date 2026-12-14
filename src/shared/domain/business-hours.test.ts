@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import { addBusinessHours } from "./business-hours";
+
+// Fechas en hora local: el lunes 14 de diciembre de 2026 abre la semana de prueba.
+function at(day: number, hour: number, minute = 0): Date {
+  return new Date(2026, 11, day, hour, minute);
+}
+
+describe("addBusinessHours (Monday to Friday, 08:00–16:00)", () => {
+  it("adds 48 business hours from Monday 10:00 to Tuesday 10:00 of the following week", () => {
+    expect(addBusinessHours(at(14, 10), 48)).toEqual(at(22, 10));
+  });
+
+  it("stays within the same day when the hours fit before 16:00", () => {
+    expect(addBusinessHours(at(14, 10), 3)).toEqual(at(14, 13));
+    expect(addBusinessHours(at(14, 8), 8)).toEqual(at(14, 16));
+  });
+
+  it("carries the remainder over the weekend from Friday 15:00", () => {
+    expect(addBusinessHours(at(18, 15), 2)).toEqual(at(21, 9));
+    expect(addBusinessHours(at(18, 15), 48)).toEqual(at(28, 15));
+  });
+
+  it("starts counting on Monday at 08:00 when the start falls on a weekend", () => {
+    expect(addBusinessHours(at(19, 11), 1)).toEqual(at(21, 9));
+    expect(addBusinessHours(at(20, 23, 30), 48)).toEqual(at(28, 16));
+  });
+
+  it("starts counting at 08:00 when the start is before opening", () => {
+    expect(addBusinessHours(at(15, 6, 30), 2)).toEqual(at(15, 10));
+    expect(addBusinessHours(at(15, 6, 30), 48)).toEqual(at(22, 16));
+  });
+
+  it("starts counting the next business morning when the start is after 16:00", () => {
+    expect(addBusinessHours(at(16, 18), 1)).toEqual(at(17, 9));
+    expect(addBusinessHours(at(18, 19), 1)).toEqual(at(21, 9));
+  });
+
+  it("treats exactly 16:00 as closed", () => {
+    expect(addBusinessHours(at(16, 16), 1)).toEqual(at(17, 9));
+    expect(addBusinessHours(at(16, 16), 48)).toEqual(at(24, 16));
+  });
+
+  it("keeps minutes and handles fractions of an hour", () => {
+    expect(addBusinessHours(at(14, 15, 45), 0.5)).toEqual(at(15, 8, 15));
+  });
+
+  it("does not change the start date it receives", () => {
+    const start = at(14, 10);
+    addBusinessHours(start, 48);
+    expect(start).toEqual(at(14, 10));
+  });
+
+  it("rejects negative or non-finite hours", () => {
+    expect(() => addBusinessHours(at(14, 10), -1)).toThrow(RangeError);
+    expect(() => addBusinessHours(at(14, 10), Number.NaN)).toThrow(RangeError);
+  });
+});
