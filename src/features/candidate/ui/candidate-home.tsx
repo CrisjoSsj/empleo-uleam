@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import type { User } from "@/shared/domain/types";
 import { formatRelative } from "@/shared/format";
 import { useDatabase } from "@/shared/storage/store";
@@ -12,12 +13,15 @@ import { CompanyLogo } from "@/features/company/ui/company-logo";
 import { isJobOpen } from "@/features/jobs/labels";
 import { JobCard, jobHref } from "@/features/jobs/ui/job-items";
 import { OpenJobsList } from "@/features/jobs/ui/open-jobs-list";
+import { computeProfileCompletion } from "../domain";
+import { ProfileProgress } from "./profile-progress";
 
 export function CandidateHome({ user }: { readonly user: User }) {
   const db = useDatabase();
   const [query, setQuery] = useState("");
   const now = new Date();
   const profile = db.candidates.find((item) => item.userId === user.id);
+  const completion = computeProfileCompletion(db, user.id, now);
   const isSearching = query.trim().length > 0;
 
   const forCareer = profile
@@ -33,8 +37,31 @@ export function CandidateHome({ user }: { readonly user: User }) {
         <SearchField value={query} onChange={setQuery} label="Buscar vacantes" placeholder="Cargo, empresa o cantón" />
       </PageHero>
       <PageBody>
-        {!isSearching && profile && forCareer.length > 0 && (
-          <Section title={`Para ${profile.career}`} index={0}>
+        {!isSearching && (
+          <Section title="Tu perfil" index={0}>
+            {profile ? (
+              <div className="space-y-5 rounded-card border bg-card p-5">
+                <ProfileProgress completion={completion} />
+                <Link href="/candidato/perfil" className={buttonVariants({ size: "lg" })}>
+                  {completion.isComplete ? "Editar perfil" : "Completar perfil"}
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-4 rounded-card bg-muted p-6">
+                <p className="text-muted-foreground">
+                  Aún no creas tu perfil. Con tus datos, formación y competencias las empresas pueden conocerte y postulas más
+                  rápido.
+                </p>
+                <Link href="/candidato/perfil" className={buttonVariants({ size: "lg" })}>
+                  Completar perfil
+                </Link>
+              </div>
+            )}
+          </Section>
+        )}
+
+        {!isSearching && profile?.career && forCareer.length > 0 && (
+          <Section title={`Para ${profile.career}`} index={1}>
             <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:scroll-px-0 md:px-0">
               {forCareer.map((job) => (
                 <JobCard key={job.id} job={job} company={db.companies.find((item) => item.id === job.companyId)} />
@@ -44,7 +71,7 @@ export function CandidateHome({ user }: { readonly user: User }) {
         )}
 
         {!isSearching && (
-          <Section title="Tus postulaciones" index={1}>
+          <Section title="Tus postulaciones" index={2}>
             {applications.length === 0 ? (
               <p className="rounded-card bg-muted p-6 text-muted-foreground">
                 Aún no te postulas a ninguna vacante. Busca arriba o revisa las vacantes de tu carrera.
@@ -85,7 +112,7 @@ export function CandidateHome({ user }: { readonly user: User }) {
           </Section>
         )}
 
-        <Section title={isSearching ? "Resultados" : "Todas las vacantes"} index={2}>
+        <Section title={isSearching ? "Resultados" : "Todas las vacantes"} index={3}>
           <OpenJobsList query={query} onClearQuery={() => setQuery("")} />
         </Section>
       </PageBody>

@@ -17,7 +17,8 @@ type ApplicationError =
 const MESSAGES: Readonly<Record<ApplicationError, string>> = {
   vacante_no_disponible:
     "Esta vacante ya no recibe postulaciones. Revisa otras vacantes abiertas.",
-  perfil_requerido: "Completa tu perfil de candidato antes de postular.",
+  perfil_requerido:
+    "Para postular completa en tu perfil los datos personales, la formación, las competencias y la experiencia.",
   postulacion_duplicada:
     "Ya te postulaste a esta vacante. Puedes ver su estado en «Tus postulaciones».",
   consentimiento_requerido:

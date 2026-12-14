@@ -63,6 +63,9 @@ export function createEmptyDatabase(): Database {
   };
 }
 
+// A.1: el prototipo no conoce la IP real; los consentimientos guardan este valor.
+export const SIMULATED_IP = "IP simulada (prototipo)";
+
 export interface MutationContext {
   readonly now: Date;
   readonly newId: () => string;

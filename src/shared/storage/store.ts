@@ -4,13 +4,16 @@
 // Los componentes leen con useDatabase() y escriben con updateDatabase(); toda escritura es inmutable.
 
 import { useSyncExternalStore } from "react";
+import type { Result } from "@/shared/domain/result";
 import { createSeedDatabase } from "./seed";
-import { isDatabase, type Database, type MutationContext } from "./database";
+import {
+  isDatabase,
+  SIMULATED_IP,
+  type Database,
+  type MutationContext,
+} from "./database";
+import { STORAGE_KEY } from "./storage-key";
 
-// Sube SEED_VERSION cada vez que cambie seed.ts: los navegadores con datos viejos se reinician con la semilla nueva.
-const SEED_VERSION = "2026-12-12.2";
-const STORAGE_KEY = `empleo-uleam:db:${SEED_VERSION}`;
-const SIMULATED_IP = "IP simulada (prototipo)";
 const SERVER_SNAPSHOT = createSeedDatabase();
 
 let cache: Database | null = null;
@@ -82,6 +85,19 @@ export function updateDatabase(mutate: (db: Database) => Database): Database {
   const next = mutate(getDatabase());
   persist(next);
   return next;
+}
+
+export type StorageError = "almacenamiento";
+
+// Guarda una base ya calculada por una regla pura; si el navegador no deja escribir, devuelve el error para mostrar qué hacer.
+export function commitDatabase(next: Database): Result<Database, StorageError> {
+  try {
+    return { ok: true, value: updateDatabase(() => next) };
+  } catch (error) {
+    if (error instanceof StorageWriteError)
+      return { ok: false, error: "almacenamiento" };
+    throw error;
+  }
 }
 
 export function resetDatabase(): void {

@@ -20,6 +20,7 @@ import type {
   User,
 } from "@/shared/domain/types";
 import { useDatabase } from "@/shared/storage/store";
+import { CheckboxGroup } from "@/shared/ui/checkbox-group";
 import { NativeSelect } from "@/shared/ui/native-select";
 import { FormField, focusFirstInvalid } from "@/shared/ui/form-field";
 import {
@@ -370,24 +371,17 @@ export function CompanyForm({ user }: { readonly user: User }) {
           {text("ruc", "RUC", { hint: "13 dígitos, sin guiones. Ejemplo ficticio: 1391234567001.", inputMode: "numeric", maxLength: 13 })}
           {text("legalName", "Razón social", { maxLength: 120 })}
           {text("tradeName", "Nombre comercial", { maxLength: 80 })}
-          <fieldset className="space-y-2">
-            <legend className="text-base font-medium">Sectores económicos</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {ECONOMIC_SECTORS.map((sector) => (
-                <label key={sector} className="flex items-center gap-3 rounded-control border bg-card p-3">
-                  <Checkbox
-                    checked={form.sectors.includes(sector)}
-                    onCheckedChange={(isChecked) => {
-                      update("sectors", isChecked ? [...form.sectors, sector] : form.sectors.filter((item) => item !== sector));
-                      touch("sectors");
-                    }}
-                  />
-                  <span>{sector}</span>
-                </label>
-              ))}
-            </div>
-            {shown("sectors") && <p role="alert" className="text-sm text-destructive">{shown("sectors")}</p>}
-          </fieldset>
+          <CheckboxGroup
+            id="empresa-sectors"
+            legend="Sectores económicos"
+            options={ECONOMIC_SECTORS}
+            values={form.sectors}
+            onChange={(sectors) => {
+              update("sectors", sectors);
+              touch("sectors");
+            }}
+            error={shown("sectors")}
+          />
           <div className="grid gap-6 sm:grid-cols-3">
             {select("size", "Tamaño", Object.entries(SIZES))}
             {text("employees", "Empleados", { inputMode: "numeric", maxLength: 6 })}

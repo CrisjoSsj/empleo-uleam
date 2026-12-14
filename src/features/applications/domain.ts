@@ -13,6 +13,7 @@ import {
   type Database,
   type MutationContext,
 } from "@/shared/storage/database";
+import { missingApplicationSections } from "@/features/candidate/domain";
 import { isJobOpen } from "@/features/jobs/labels";
 
 export const COVER_LETTER_MAX = 1500;
@@ -64,7 +65,8 @@ function checkApply(
 ): ApplyError | null {
   const job = db.jobs.find((item) => item.id === input.jobId);
   if (!job || !isJobOpen(job, now)) return "vacante_no_disponible";
-  if (!db.candidates.some((item) => item.userId === input.candidateUserId))
+  // Hace falta el perfil con las cuatro secciones básicas; la disponibilidad no se exige.
+  if (missingApplicationSections(db, input.candidateUserId, now).length > 0)
     return "perfil_requerido";
   const current = findCurrentApplication(
     db,

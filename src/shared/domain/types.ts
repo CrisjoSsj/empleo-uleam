@@ -141,6 +141,15 @@ export interface Experience {
   readonly achievements: string;
 }
 
+// A.4.5: cuándo puede empezar a trabajar.
+export type Availability =
+  | "inmediata"
+  | "en_15_dias"
+  | "en_30_dias"
+  | "fines_de_semana";
+
+// A.4.1–A.4.5. El perfil se guarda por secciones: una sección sin guardar queda vacía
+// ("" , [] o null) y una guardada siempre es válida. El avance lo calcula computeProfileCompletion.
 export interface CandidateProfile {
   readonly userId: Id;
   readonly cedula: string;
@@ -149,8 +158,9 @@ export interface CandidateProfile {
   readonly province: string;
   readonly canton: string;
   readonly summary: string;
+  readonly portfolioUrl: string | null;
   readonly career: string;
-  readonly academicStatus: AcademicStatus;
+  readonly academicStatus: AcademicStatus | null;
   readonly graduationDate: string | null;
   readonly degreeTitle: string;
   readonly experiences: readonly Experience[];
@@ -161,6 +171,7 @@ export interface CandidateProfile {
     readonly language: string;
     readonly level: string;
   }[];
+  readonly availability: Availability | null;
   readonly desiredJobTypes: readonly string[];
   readonly certificates: readonly UploadedDocument[];
   readonly updatedAt: IsoDateTime;

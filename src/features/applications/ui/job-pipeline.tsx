@@ -153,7 +153,7 @@ export function JobPipeline({
                               : "Candidato"}
                           </span>
                           <span className="block text-sm text-muted-foreground">
-                            {profile?.career ?? "Sin carrera registrada"} ·
+                            {profile?.career || "Sin carrera registrada"} ·
                             Postuló {formatRelative(application.createdAt, now)}
                           </span>
                         </span>

@@ -6,10 +6,10 @@ import type { Result } from "@/shared/domain/result";
 import type { Id } from "@/shared/domain/types";
 import type { Database, MutationContext } from "@/shared/storage/database";
 import {
+  commitDatabase as save,
   createMutationContext,
   getDatabase,
-  StorageWriteError,
-  updateDatabase,
+  type StorageError,
 } from "@/shared/storage/store";
 import {
   applyToJob,
@@ -29,17 +29,7 @@ import {
   type SimpleStep,
 } from "./ats";
 
-export type StorageError = "almacenamiento";
-
-function save(next: Database): Result<Database, StorageError> {
-  try {
-    return { ok: true, value: updateDatabase(() => next) };
-  } catch (error) {
-    if (error instanceof StorageWriteError)
-      return { ok: false, error: "almacenamiento" };
-    throw error;
-  }
-}
+export type { StorageError };
 
 // Aplica una regla sobre la base actual y guarda el resultado solo si la regla lo acepta.
 function run<E extends string>(

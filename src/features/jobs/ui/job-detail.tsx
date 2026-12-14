@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Banknote, CalendarDays, MapPin } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SKILL_LEVEL_LABEL } from "@/shared/domain/catalogs";
 import type { JobStatus } from "@/shared/domain/types";
 import { formatDate } from "@/shared/format";
 import { useDatabase, useIsHydrated } from "@/shared/storage/store";
@@ -22,12 +23,6 @@ const HIDDEN_STATUSES: readonly JobStatus[] = [
   "observada",
   "rechazada",
 ];
-
-const SKILL_LEVEL = {
-  basico: "básico",
-  intermedio: "intermedio",
-  avanzado: "avanzado",
-} as const;
 
 export function JobDetailSkeleton() {
   return (
@@ -147,7 +142,7 @@ export function JobDetail({ jobId }: { readonly jobId: string }) {
                     <span>
                       <span className="block font-medium">{skill.skill}</span>
                       <span className="text-sm text-muted-foreground">
-                        Nivel {SKILL_LEVEL[skill.level]}
+                        Nivel {SKILL_LEVEL_LABEL[skill.level]}
                       </span>
                     </span>
                     <span className="text-sm text-muted-foreground">
