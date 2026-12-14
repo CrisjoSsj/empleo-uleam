@@ -1,4 +1,4 @@
-// Resultado de una regla de negocio: el valor nuevo o un código de error que la UI traduce a un mensaje.
-export type Result<T, E extends string> =
+// Resultado de una regla de negocio: el valor nuevo o un error para presentar en la interfaz.
+export type Result<T, E> =
   | { readonly ok: true; readonly value: T }
   | { readonly ok: false; readonly error: E; readonly until?: string };
