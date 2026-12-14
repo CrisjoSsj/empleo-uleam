@@ -16,9 +16,18 @@ const MONEY_FORMAT = new Intl.NumberFormat(LOCALE, {
 const RELATIVE_FORMAT = new Intl.RelativeTimeFormat(LOCALE, {
   numeric: "auto",
 });
-const TIME_FORMAT = new Intl.DateTimeFormat(LOCALE, {
+// Los plazos con hora (SOP) se muestran en hora de Ecuador, sin importar la zona horaria del dispositivo.
+const ECUADOR_TIME_ZONE = "America/Guayaquil";
+const ECUADOR_DATE_FORMAT = new Intl.DateTimeFormat(LOCALE, {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: ECUADOR_TIME_ZONE,
+});
+const ECUADOR_TIME_FORMAT = new Intl.DateTimeFormat(LOCALE, {
   hour: "2-digit",
   minute: "2-digit",
+  timeZone: ECUADOR_TIME_ZONE,
 });
 const SIZE_FORMAT = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const BYTES_PER_KB = 1024;
@@ -28,9 +37,10 @@ export function formatDate(iso: string): string {
   return DATE_FORMAT.format(new Date(iso));
 }
 
-// «22/12/2026 a las 10:00», para plazos con hora.
+// «22/12/2026 a las 10:00», para plazos con hora, en hora de Ecuador.
 export function formatDateTime(iso: string): string {
-  return `${formatDate(iso)} a las ${TIME_FORMAT.format(new Date(iso))}`;
+  const date = new Date(iso);
+  return `${ECUADOR_DATE_FORMAT.format(date)} a las ${ECUADOR_TIME_FORMAT.format(date)}`;
 }
 
 // Tamaño de un archivo: «180 KB» o «1,5 MB». Redondea hacia arriba, para que un archivo que pasa

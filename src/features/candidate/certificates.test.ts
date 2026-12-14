@@ -14,8 +14,8 @@ import {
 import { computeProfileCompletion } from "./domain";
 
 const MB = 1024 * 1024;
-// Lunes 14/12/2026 a las 10:00, hora local: el plazo de 48 horas laborables vence el martes 22/12 a las 10:00.
-const MONDAY = new Date(2026, 11, 14, 10, 0);
+// Lunes 14/12/2026 a las 10:00 de Ecuador (15:00Z): el plazo de 48 horas laborables vence el martes 22/12 a las 10:00.
+const MONDAY = new Date("2026-12-14T15:00:00.000Z");
 const VALENTINA = "u-cand-1";
 const JORGE = "u-cand-2";
 
@@ -109,7 +109,7 @@ describe("addCertificate", () => {
       sizeBytes: 180_000,
       uploadedAt: MONDAY.toISOString(),
       mimeType: "application/pdf",
-      verification: { status: "en_verificacion", dueAt: new Date(2026, 11, 22, 10, 0).toISOString() },
+      verification: { status: "en_verificacion", dueAt: "2026-12-22T15:00:00.000Z" },
     });
     expect(CERTIFICATE_REVIEW_HOURS).toBe(48);
     expect(result.value.audit.at(-1)).toMatchObject({
@@ -120,7 +120,7 @@ describe("addCertificate", () => {
   });
 
   it("cuenta el plazo desde la próxima apertura si se sube en fin de semana", () => {
-    const saturday = new Date(2026, 11, 19, 11, 0);
+    const saturday = new Date("2026-12-19T16:00:00.000Z");
     const result = addCertificate(createSeedDatabase(), { userId: VALENTINA, file: JPG }, ctx(saturday));
     if (!result.ok) throw new Error(result.error);
     expect(certificatesOf(result.value).at(-1)?.verification.dueAt).toBe(

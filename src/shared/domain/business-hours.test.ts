@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { addBusinessHours } from "./business-hours";
 
-// Fechas en hora local: el lunes 14 de diciembre de 2026 abre la semana de prueba.
+// Fechas en hora de Ecuador (UTC−5), sin importar la zona horaria del equipo que corre las pruebas:
+// el lunes 14 de diciembre de 2026 abre la semana de prueba.
 function at(day: number, hour: number, minute = 0): Date {
-  return new Date(2026, 11, day, hour, minute);
+  return new Date(Date.UTC(2026, 11, day, hour + 5, minute));
 }
 
 describe("addBusinessHours (Monday to Friday, 08:00–16:00)", () => {
