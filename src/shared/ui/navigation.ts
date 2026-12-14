@@ -2,6 +2,7 @@ import {
   Building2,
   ChartColumn,
   House,
+  ListChecks,
   ShieldCheck,
   UserRoundPen,
   type LucideIcon,
@@ -19,6 +20,7 @@ export const ROLE_NAVIGATION: Readonly<Record<Role, readonly NavItem[]>> = {
   candidato: [
     { href: "/candidato", label: "Inicio", icon: House },
     { href: "/candidato/perfil", label: "Mi perfil", icon: UserRoundPen },
+    { href: "/candidato/emparejamiento", label: "Comparar competencias", icon: ListChecks },
   ],
   empresa: [{ href: "/empresa", label: "Inicio", icon: Building2 }],
   admin: [

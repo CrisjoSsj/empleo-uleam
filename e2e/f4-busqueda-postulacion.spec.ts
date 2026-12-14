@@ -54,6 +54,8 @@ test("a candidate filters jobs, applies with consent, sees the status and withdr
       name: /autorizo que esta empresa vea mi perfil/,
     }),
   ).toBeFocused();
+  await expectNoHorizontalScroll(page);
+  await expectNoAxeViolations(page);
 
   await page
     .getByLabel("Carta de presentación")
@@ -114,4 +116,65 @@ test("an unknown job shows a way back to open jobs", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: "Ver vacantes abiertas" }),
   ).toBeVisible();
+});
+
+test("an unknown route explains the error and offers a recovery path", async ({ page }) => {
+  await page.goto("/ruta-inexistente");
+  await expect(page.getByRole("heading", { name: "No encontramos esta página" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Volver a las vacantes" })).toHaveAttribute("href", "/");
+});
+
+test("empty fictitious data explains when companies and jobs will appear", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem(
+      "empleo-uleam:db:2026-12-13.1",
+      JSON.stringify({
+        schemaVersion: 1,
+        settings: { basicSalary: 482, companyReviewHours: 48, termsVersion: "1.0", privacyVersion: "1.0" },
+        users: [],
+        consents: [],
+        emailVerifications: [],
+        session: null,
+        pendingSecondFactor: null,
+        companies: [],
+        candidates: [],
+        jobs: [],
+        applications: [],
+        audit: [],
+      }),
+    );
+  });
+  await page.goto("/");
+  await expect(page.getByText("No hay vacantes abiertas por ahora. Vuelve pronto.")).toBeVisible();
+  await expect(page.getByText("Aún no hay empresas verificadas.")).toBeVisible();
+});
+
+test("a corrupt local database is announced and can be restored with fictitious data", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem("empleo-uleam:db:2026-12-13.1", "{");
+  });
+  await page.goto("/");
+
+  const notice = page.getByRole("alert").filter({ hasText: "No pudimos leer los datos guardados" });
+  await expect(notice).toBeVisible();
+  await notice.getByRole("button", { name: "Usar datos ficticios" }).click();
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /Empleo y prácticas para estudiantes/ })).toBeVisible();
+});
+
+test("blocked local storage offers a retry and a temporary fictitious-data fallback", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.getItem = () => {
+      throw new DOMException("Acceso bloqueado", "SecurityError");
+    };
+  });
+  await page.goto("/");
+
+  const notice = page.getByRole("alert").filter({ hasText: "El navegador no permitió leer o guardar los datos" });
+  await expect(notice).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Empleo y prácticas para estudiantes/ })).toBeVisible();
+  await notice.getByRole("button", { name: "Reintentar lectura" }).click();
+  await expect(notice).toBeVisible();
+  await notice.getByRole("button", { name: "Usar datos ficticios" }).click();
+  await expect(notice).toHaveCount(0);
 });

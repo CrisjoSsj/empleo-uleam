@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CompanyReviewPanel } from "@/features/company/ui/company-review-panel";
+import { JobCuration } from "@/features/jobs/ui/job-curation";
 import type { User } from "@/shared/domain/types";
 import { cn } from "@/lib/utils";
 import { CompanyLogo } from "@/features/company/ui/company-logo";
@@ -37,6 +38,9 @@ function Deadline({ submittedAt, limitHours, now }: { readonly submittedAt: stri
 export function AdminHome({ user }: { readonly user: User }) {
   const db = useDatabase();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [openJob, setOpenJob] = useState<string | null>(null);
+  const [jobNotice, setJobNotice] = useState("");
+  const jobStatus = useRef<HTMLParagraphElement>(null);
   const now = new Date();
   const companiesToReview = db.companies.filter((company) => REVIEW_STATES.has(company.status));
   const jobsToReview = db.jobs.filter((job) => job.status === "en_revision");
@@ -85,6 +89,7 @@ export function AdminHome({ user }: { readonly user: User }) {
         </Section>
 
         <Section title="Vacantes en curaduría" index={1}>
+          <p ref={jobStatus} role="status" tabIndex={-1} className={jobNotice ? "rounded-card border bg-card p-4 font-medium" : "sr-only"}>{jobNotice}</p>
           {jobsToReview.length === 0 ? (
             <p className="rounded-card bg-muted p-6 text-muted-foreground">No hay vacantes esperando curaduría.</p>
           ) : (
@@ -93,13 +98,27 @@ export function AdminHome({ user }: { readonly user: User }) {
                 const company = db.companies.find((item) => item.id === job.companyId);
                 const name = company?.tradeName || company?.legalName || "Empresa";
                 return (
-                  <li key={job.id} className="flex items-center gap-4 p-4 md:px-5">
-                    <CompanyLogo name={name} logoUrl={company?.logoUrl ?? null} />
-                    <span className="min-w-0 flex-1">
-                      <span className="line-clamp-2 block font-semibold">{job.title}</span>
-                      <span className="block truncate text-sm text-muted-foreground">{name}</span>
-                    </span>
-                    <StatusBadge meta={JOB_STATUS[job.status]} />
+                  <li key={job.id}>
+                    <div className="flex flex-wrap items-center gap-4 p-4 md:px-5">
+                      <CompanyLogo name={name} logoUrl={company?.logoUrl ?? null} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block wrap-anywhere font-semibold">{job.title}</span>
+                        <span className="block truncate text-sm text-muted-foreground">{name}</span>
+                      </span>
+                      <StatusBadge meta={JOB_STATUS[job.status]} />
+                      <Button type="button" variant="outline" aria-expanded={openJob === job.id} aria-controls={openJob === job.id ? `curaduria-${job.id}` : undefined}
+                        aria-label={`${openJob === job.id ? "Cerrar revisión de" : "Revisar vacante:"} ${job.title}`}
+                        onClick={() => { setOpenJob(openJob === job.id ? null : job.id); setJobNotice(""); }}>
+                        {openJob === job.id ? "Cerrar" : "Revisar vacante"}
+                      </Button>
+                    </div>
+                    {openJob === job.id && <div id={`curaduria-${job.id}`}>
+                      <JobCuration job={job} onSuccess={(notice) => {
+                        setOpenJob(null);
+                        setJobNotice(notice);
+                        requestAnimationFrame(() => jobStatus.current?.focus());
+                      }} />
+                    </div>}
                   </li>
                 );
               })}

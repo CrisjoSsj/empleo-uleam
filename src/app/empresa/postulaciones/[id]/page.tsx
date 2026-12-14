@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ApplicationManagerScreen } from "@/features/applications/ui/application-manager";
 
-export const metadata: Metadata = { title: "Gestionar postulación" };
+export const metadata: Metadata = {
+  title: { absolute: "Gestionar postulación · Empleo ULEAM" },
+};
 
 const LOADING = <div aria-busy="true" aria-label="Cargando postulación" className="h-64 animate-pulse rounded-card bg-muted" />;
 

@@ -19,6 +19,8 @@ const STORAGE_KEY = `empleo-uleam:db:${SEED_VERSION}`;
 const SERVER_SNAPSHOT = createSeedDatabase();
 
 let cache: Database | null = null;
+export type StorageReadIssue = "invalid" | "unavailable" | null;
+let storageReadIssue: StorageReadIssue = null;
 const listeners = new Set<() => void>();
 
 export class StorageWriteError extends Error {
@@ -33,9 +35,18 @@ export class StorageWriteError extends Error {
 function readFromStorage(): Database {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      storageReadIssue = null;
+      return createSeedDatabase();
+    }
     const parsed: unknown = raw ? JSON.parse(raw) : null;
-    if (isDatabase(parsed)) return parsed;
+    if (isDatabase(parsed)) {
+      storageReadIssue = null;
+      return parsed;
+    }
+    storageReadIssue = "invalid";
   } catch (error) {
+    storageReadIssue = error instanceof SyntaxError ? "invalid" : "unavailable";
     console.error(
       "[store] Datos locales ilegibles; se restauran los datos de demostración.",
       error,
@@ -50,6 +61,12 @@ export function getDatabase(): Database {
   return cache;
 }
 
+export function getStorageReadIssue(): StorageReadIssue {
+  if (typeof window === "undefined") return null;
+  getDatabase();
+  return storageReadIssue;
+}
+
 function notify(): void {
   listeners.forEach((listener) => listener());
 }
@@ -62,6 +79,7 @@ function persist(next: Database): void {
     throw new StorageWriteError();
   }
   cache = next;
+  storageReadIssue = null;
   notify();
 }
 
@@ -85,7 +103,22 @@ export function commitDatabase(next: Database): Result<Database, StorageError> {
 }
 
 export function resetDatabase(): void {
-  persist(createSeedDatabase());
+  const seed = createSeedDatabase();
+  cache = seed;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+    storageReadIssue = null;
+  } catch (error) {
+    storageReadIssue = "unavailable";
+    console.error("[store] Se usan datos ficticios solo en memoria.", error);
+  }
+  notify();
+}
+
+export function retryDatabaseRead(): void {
+  cache = null;
+  storageReadIssue = null;
+  notify();
 }
 
 export function createMutationContext(): MutationContext & {
@@ -115,6 +148,10 @@ function subscribe(listener: () => void): () => void {
 
 export function useDatabase(): Database {
   return useSyncExternalStore(subscribe, getDatabase, () => SERVER_SNAPSHOT);
+}
+
+export function useStorageReadIssue(): StorageReadIssue {
+  return useSyncExternalStore(subscribe, getStorageReadIssue, () => null);
 }
 
 const noopSubscribe = () => () => {};

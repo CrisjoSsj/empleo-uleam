@@ -25,6 +25,7 @@ export const JOB_STATUS_ORDER: readonly JobStatus[] = [
   "borrador",
   "en_revision",
   "observada",
+  "rechazada",
   "publicada",
   "pausada",
   "cerrada",
