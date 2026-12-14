@@ -19,8 +19,27 @@ const SERVER_SNAPSHOT = createSeedDatabase();
 let cache: Database | null = null;
 export type StorageReadIssue = "invalid" | "unavailable" | null;
 let storageReadIssue: StorageReadIssue = null;
-// true solo en la carga en que se descartaron datos de una versión anterior de la semilla.
+// true mientras haya un aviso de reinicio sin cerrar. Se respalda en localStorage (fuera del prefijo de la base,
+// así nunca se borra junto con las versiones viejas) para que recargar antes de «Entendido» no oculte la pérdida.
+const RESET_NOTICE_KEY = "empleo-uleam:aviso-reinicio";
 let wasDemoDataReset = false;
+
+function readResetNotice(): boolean {
+  try {
+    return window.localStorage.getItem(RESET_NOTICE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function writeResetNotice(isPending: boolean): void {
+  try {
+    if (isPending) window.localStorage.setItem(RESET_NOTICE_KEY, "1");
+    else window.localStorage.removeItem(RESET_NOTICE_KEY);
+  } catch (error) {
+    console.error("[store] No se pudo guardar el estado del aviso de reinicio.", error);
+  }
+}
 const listeners = new Set<() => void>();
 
 export class StorageWriteError extends Error {
@@ -54,12 +73,14 @@ function readFromStorage(): Database {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       storageReadIssue = null;
-      if (removeOldVersions()) wasDemoDataReset = true;
+      if (removeOldVersions()) writeResetNotice(true);
+      wasDemoDataReset = readResetNotice();
       return createSeedDatabase();
     }
     const parsed: unknown = raw ? JSON.parse(raw) : null;
     if (isDatabase(parsed)) {
       storageReadIssue = null;
+      wasDemoDataReset = readResetNotice();
       return parsed;
     }
     storageReadIssue = "invalid";
@@ -93,6 +114,7 @@ export function getDemoDataReset(): boolean {
 
 export function dismissDemoDataReset(): void {
   wasDemoDataReset = false;
+  writeResetNotice(false);
   notify();
 }
 
@@ -135,6 +157,7 @@ export function resetDatabase(): void {
   const seed = createSeedDatabase();
   cache = seed;
   wasDemoDataReset = false;
+  writeResetNotice(false);
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
     storageReadIssue = null;
