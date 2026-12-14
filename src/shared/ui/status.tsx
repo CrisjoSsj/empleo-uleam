@@ -6,8 +6,10 @@ import {
   Eye,
   type LucideIcon,
 } from "lucide-react";
+import { CERTIFICATE_STATUS_LABEL } from "@/shared/domain/catalogs";
 import type {
   ApplicationStatus,
+  CertificateStatus,
   CompanyStatus,
   JobStatus,
 } from "@/shared/domain/types";
@@ -61,6 +63,13 @@ export const PROFILE_VISIBILITY: Readonly<
 > = {
   visible: { label: "Visible para empresas", tone: "success" },
   oculto: { label: "No visible para empresas", tone: "neutral" },
+};
+
+// Fase 4 del SOP: verificación de los certificados del candidato (las etiquetas vienen del catálogo, que también usa la hoja de vida).
+export const CERTIFICATE_STATUS: Readonly<Record<CertificateStatus, StatusMeta>> = {
+  en_verificacion: { label: CERTIFICATE_STATUS_LABEL.en_verificacion, tone: "progress" },
+  verificado: { label: CERTIFICATE_STATUS_LABEL.verificado, tone: "success" },
+  observado: { label: CERTIFICATE_STATUS_LABEL.observado, tone: "warning" },
 };
 
 const TONE_STYLE: Readonly<

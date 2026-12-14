@@ -261,6 +261,20 @@ describe("files (A.1: PDF hasta 5 MB; JPG o PNG hasta 2 MB)", () => {
   it("rejects an image over 2 MB", () => {
     expect(validateImageFile({ name: "logo.jpg", type: "image/jpeg", size: 2 * MB + 1 })).toMatch(/2 MB/);
   });
+
+  it("reports the size in es-EC format, rounded up so it never reads as the limit itself", () => {
+    expect(validatePdfFile({ name: "titulo.pdf", type: "application/pdf", size: 5 * MB + 1 })).toBe(
+      "El PDF pesa 5,1 MB; el máximo es 5 MB.",
+    );
+    expect(validateImageFile({ name: "logo.png", type: "image/png", size: 2.5 * MB })).toBe(
+      "La imagen pesa 2,5 MB; el máximo es 2 MB.",
+    );
+  });
+
+  it("rejects an empty PDF or image with its own message", () => {
+    expect(validatePdfFile({ name: "ruc.pdf", type: "application/pdf", size: 0 })).toBe("El archivo está vacío. Elige otro.");
+    expect(validateImageFile({ name: "logo.png", type: "image/png", size: 0 })).toBe("El archivo está vacío. Elige otro.");
+  });
 });
 
 describe("validateHttpsUrl (A.1: inicia con https://)", () => {

@@ -384,7 +384,7 @@ export function missingApplicationSections(db: Database, userId: Id, now: Date):
 
 // ── Escritura ──
 
-function isActiveCandidate(db: Database, userId: Id): boolean {
+export function isActiveCandidate(db: Database, userId: Id): boolean {
   const user = db.users.find((item) => item.id === userId);
   return user?.role === "candidato" && user.status === "activa";
 }

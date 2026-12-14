@@ -15,6 +15,8 @@ interface FormFieldProps {
   readonly hint?: string;
   readonly error?: string | null;
   readonly isRequired?: boolean;
+  // "alert" anuncia el error apenas aparece, para campos que fallan sin mover el foco (por ejemplo, al elegir un archivo).
+  readonly errorRole?: "alert";
   readonly children: (control: FieldControlProps) => ReactNode;
 }
 
@@ -25,6 +27,7 @@ export function FormField({
   hint,
   error,
   isRequired = false,
+  errorRole,
   children,
 }: FormFieldProps) {
   const hintId = hint ? `${id}-ayuda` : undefined;
@@ -45,7 +48,11 @@ export function FormField({
         "aria-describedby": describedBy,
         "aria-required": isRequired,
       })}
-      {error && errorId && <FieldErrorText id={errorId}>{error}</FieldErrorText>}
+      {error && errorId && (
+        <FieldErrorText id={errorId} {...(errorRole ? { role: errorRole } : {})}>
+          {error}
+        </FieldErrorText>
+      )}
       {hint && (
         <p id={hintId} className="text-sm text-muted-foreground">
           {hint}

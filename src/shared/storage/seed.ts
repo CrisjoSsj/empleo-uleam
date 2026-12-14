@@ -313,7 +313,16 @@ const CANDIDATES: readonly CandidateProfile[] = [
     // Perfil parcial a propósito (80 %): falta la disponibilidad, para mostrar el avance en la demostración.
     availability: null,
     desiredJobTypes: ["Tiempo completo", "Remoto"],
-    certificates: [DOC("titulo-ingenieria-software.pdf")],
+    // Certificado ya verificado (fase 4 del SOP): subido el viernes 20/11 a las 09:00 de Ecuador, con plazo
+    // de 48 horas laborables hasta el lunes 30/11 a las 09:00.
+    certificates: [
+      {
+        ...DOC("titulo-ingenieria-software.pdf"),
+        id: "cert-1",
+        mimeType: "application/pdf",
+        verification: { status: "verificado", dueAt: "2026-11-30T14:00:00.000Z" },
+      },
+    ],
     updatedAt: "2026-12-01T13:00:00.000Z",
   },
   {
