@@ -173,8 +173,26 @@ export interface CandidateProfile {
   }[];
   readonly availability: Availability | null;
   readonly desiredJobTypes: readonly string[];
-  readonly certificates: readonly UploadedDocument[];
+  readonly certificates: readonly CandidateCertificate[];
   readonly updatedAt: IsoDateTime;
+}
+
+// Fase 4 del SOP: la Unidad de Empleabilidad verifica cada certificado en máximo 48 horas laborables.
+export type CertificateStatus = "en_verificacion" | "verificado" | "observado";
+
+export interface CertificateVerification {
+  readonly status: CertificateStatus;
+  // Fin del plazo de verificación (48 horas laborables desde la carga).
+  readonly dueAt: IsoDateTime;
+  // Qué debe corregir la persona cuando el certificado queda observado.
+  readonly note?: string;
+}
+
+// Solo se guardan los datos del archivo (nombre, tipo y tamaño), nunca su contenido.
+export interface CandidateCertificate extends UploadedDocument {
+  readonly id: Id;
+  readonly mimeType: string;
+  readonly verification: CertificateVerification;
 }
 
 // A.5: Borrador → En revisión → (Observada) → Publicada → Pausada → Cerrada / Vencida.

@@ -1,7 +1,7 @@
 // Catálogos controlados (Anexo A: listas controladas, no texto libre).
 // Valores de ejemplo para el prototipo; el catálogo oficial lo mantiene la administración (A.17).
 
-import type { AcademicStatus, Availability, SkillLevel } from "./types";
+import type { AcademicStatus, Availability, CertificateStatus, SkillLevel } from "./types";
 
 export const PROVINCES = [
   "Azuay",
@@ -214,3 +214,10 @@ export const DESIRED_JOB_TYPES = [
   "Remoto",
   "Híbrido",
 ] as const;
+
+// Fase 4 del SOP: estado de la verificación de cada certificado (lo muestran el perfil y la hoja de vida).
+export const CERTIFICATE_STATUS_LABEL: Readonly<Record<CertificateStatus, string>> = {
+  en_verificacion: "En verificación",
+  verificado: "Verificado",
+  observado: "Observado",
+};

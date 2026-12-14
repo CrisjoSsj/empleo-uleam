@@ -14,7 +14,7 @@ import {
 } from "./database";
 
 // Sube SEED_VERSION cada vez que cambie seed.ts: los navegadores con datos viejos se reinician con la semilla nueva.
-const SEED_VERSION = "2026-12-13.1";
+const SEED_VERSION = "2026-12-13.2";
 const STORAGE_KEY = `empleo-uleam:db:${SEED_VERSION}`;
 const SERVER_SNAPSHOT = createSeedDatabase();
 
