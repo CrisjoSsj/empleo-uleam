@@ -10,7 +10,7 @@ import { JobCuration } from "@/features/jobs/ui/job-curation";
 import type { User } from "@/shared/domain/types";
 import { cn } from "@/lib/utils";
 import { CompanyLogo } from "@/features/company/ui/company-logo";
-import { formatDate, formatDateTime, hoursBetween } from "@/shared/format";
+import { formatDateTime, formatEcuadorDate, hoursBetween } from "@/shared/format";
 import { useDatabase } from "@/shared/storage/store";
 import { PageBody, PageHero, Section } from "@/shared/ui/page-shell";
 import { CERTIFICATE_STATUS, COMPANY_STATUS, JOB_STATUS, StatusBadge } from "@/shared/ui/status";
@@ -156,7 +156,7 @@ export function AdminHome({ user }: { readonly user: User }) {
                       <span className="min-w-0 flex-1 space-y-1">
                         <span className="block wrap-anywhere font-semibold">{name}</span>
                         <span className="block wrap-anywhere text-sm text-muted-foreground">
-                          {certificate.name} · Subido el {formatDate(certificate.uploadedAt)}
+                          {certificate.name} · Subido el {formatEcuadorDate(certificate.uploadedAt)}
                         </span>
                         {deadline && (
                           <span className={cn("block text-sm", deadline.isOverdue ? "font-medium text-destructive" : "text-muted-foreground")}>

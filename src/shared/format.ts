@@ -37,10 +37,15 @@ export function formatDate(iso: string): string {
   return DATE_FORMAT.format(new Date(iso));
 }
 
+// Día de un instante (fecha y hora ISO) en Ecuador, para que coincida con los plazos de formatDateTime en
+// cualquier dispositivo. No sirve para fechas sin hora («2001-03-14»): esas se muestran con formatDate.
+export function formatEcuadorDate(iso: string): string {
+  return ECUADOR_DATE_FORMAT.format(new Date(iso));
+}
+
 // «22/12/2026 a las 10:00», para plazos con hora, en hora de Ecuador.
 export function formatDateTime(iso: string): string {
-  const date = new Date(iso);
-  return `${ECUADOR_DATE_FORMAT.format(date)} a las ${ECUADOR_TIME_FORMAT.format(date)}`;
+  return `${formatEcuadorDate(iso)} a las ${ECUADOR_TIME_FORMAT.format(new Date(iso))}`;
 }
 
 // Tamaño de un archivo: «180 KB» o «1,5 MB». Redondea hacia arriba, para que un archivo que pasa

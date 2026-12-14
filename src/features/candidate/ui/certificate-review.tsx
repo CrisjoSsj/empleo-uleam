@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { CandidateCertificate, Id, User } from "@/shared/domain/types";
-import { formatDate, formatDateTime, formatFileSize } from "@/shared/format";
+import { formatDateTime, formatEcuadorDate, formatFileSize } from "@/shared/format";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { FormField, focusFirstInvalid } from "@/shared/ui/form-field";
 import { certificateReviewMessage, resolveCertificate } from "../actions";
@@ -16,6 +16,9 @@ import {
 } from "../certificates";
 
 // result abre el aviso que confirma la decisión; quien la muestra agrega el archivo y la persona.
+// Al verificar no se usa el texto de «Qué debe corregir»: si hay un borrador, la confirmación avisa que se descarta.
+const DISCARDED_NOTE = " Se descartará el texto que escribiste en «Qué debe corregir».";
+
 const DECISIONS: Record<CertificateDecision, { title: string; result: string; detail: string }> = {
   verificado: {
     title: "¿Marcar este certificado como verificado?",
@@ -51,6 +54,7 @@ export function CertificateReview({
   const form = useRef<HTMLFormElement>(null);
   const deadline = verificationDeadline(certificate, now);
   const noteId = `observacion-certificado-${certificate.id}`;
+  const discardsNote = decision === "verificado" && note.trim().length > 0;
 
   function ask(next: CertificateDecision) {
     const error = certificateNoteError(next, note);
@@ -72,13 +76,17 @@ export function CertificateReview({
   function confirm() {
     setIsConfirming(false);
     const result = resolveCertificate(reviewer.id, { candidateUserId, certificateId: certificate.id, decision, note });
-    if (result.ok) onSuccess(DECISIONS[decision].result);
-    else setMessage(certificateReviewMessage(result.error));
+    if (!result.ok) {
+      setMessage(certificateReviewMessage(result.error));
+      return;
+    }
+    if (decision === "verificado") setNote("");
+    onSuccess(DECISIONS[decision].result);
   }
 
   const details = [
     ["Archivo", `${certificate.name} · ${formatFileSize(certificate.sizeBytes)}`],
-    ["Subido el", formatDate(certificate.uploadedAt)],
+    ["Subido el", formatEcuadorDate(certificate.uploadedAt)],
     [
       "Plazo de respuesta",
       deadline
@@ -139,7 +147,7 @@ export function CertificateReview({
         isOpen={isConfirming}
         onOpenChange={setIsConfirming}
         title={DECISIONS[decision].title}
-        description={DECISIONS[decision].detail}
+        description={`${DECISIONS[decision].detail}${discardsNote ? DISCARDED_NOTE : ""}`}
         confirmLabel="Confirmar"
         onConfirm={confirm}
       />
