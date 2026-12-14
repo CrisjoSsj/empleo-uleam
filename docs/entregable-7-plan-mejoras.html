@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Entregable 7 · Plan de mejoras</title>
+  <style>
+    @page { size: letter; margin: 14mm 15mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #202124; font: 10pt/1.4 Arial, sans-serif; }
+    h1 { color: #7f1d1d; font-size: 23pt; line-height: 1.1; margin: 0 0 5mm; }
+    h2 { color: #7f1d1d; font-size: 16pt; margin: 0 0 4mm; }
+    h3 { font-size: 12pt; margin: 0 0 3mm; }
+    p { margin: 0 0 3mm; }
+    .meta { color: #555; margin-bottom: 7mm; }
+    .lead { font-size: 11pt; }
+    .note { border-left: 3px solid #b45309; background: #fff7ed; padding: 3mm 4mm; margin: 4mm 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 2.3mm; text-align: left; vertical-align: top; }
+    th { background: #7f1d1d; color: white; }
+    tr { break-inside: avoid; }
+    a { color: #075985; }
+    .evidence-page { break-before: page; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; }
+    figure { margin: 0; text-align: center; }
+    figure img { display: block; width: 100%; height: 208mm; object-fit: contain; border: 1px solid #d1d5db; }
+    .pair.compact figure img { height: auto; max-height: 75mm; }
+    figcaption { margin-top: 2mm; font-size: 9pt; font-weight: bold; }
+    .caption { margin: 3mm 0 4mm; color: #444; }
+    .small { color: #555; font-size: 8.5pt; }
+    .foot { margin-top: 5mm; border-top: 1px solid #cbd5e1; padding-top: 2mm; font-size: 8pt; color: #555; }
+    ul { margin: 2mm 0 3mm; padding-left: 5mm; }
+  </style>
+</head>
+<body>
+  <section>
+    <h1>Plan de mejoras de usabilidad</h1>
+    <p class="meta">Entregable 7 · Plataforma Integral de Empleo ULEAM · 13 de diciembre de 2026</p>
+    <p class="lead">Este plan prioriza cinco mejoras del prototipo. Las cinco están implementadas y vinculadas a commits propios; cada una tiene evidencia antes/después. Se añadió además una mejora transversal para completar los estados de espera, vacío y error en las rutas aplicables.</p>
+    <p>La prioridad combina impacto en completar tareas, frecuencia del flujo y barreras de accesibilidad. La evidencia combina la auditoría del 13 de diciembre, una inspección heurística, comprobaciones automatizadas y una simulación de tareas con escenarios sintéticos.</p>
+    <div class="note"><strong>Alcance de la simulación.</strong> Los escenarios sintéticos sirven para recorrer el prototipo y verificar cambios, pero no son sesiones con participantes reales. No hay consentimientos reales, think-aloud ni métricas SUS; no se presentan como datos humanos y deben repetirse con participantes antes de atribuir resultados a usuarios.</div>
+    <table>
+      <thead><tr><th>Prioridad</th><th>Hallazgo y fuente</th><th>Mejora / estado</th><th>Commit</th></tr></thead>
+      <tbody>
+        <tr><td>P1 · Alta</td><td>A12-02, auditoría WCAG 2.2, criterio 2.4.11. A 360 × 780 px, el pie fijo cubría el foco de «Términos de uso» y «Política de privacidad».</td><td>Añadir espacio inferior al pie en móvil para que los enlaces queden por encima de la barra. <strong>Implementada</strong>; captura antes/después.</td><td><a href="https://github.com/CrisjoSsj/empleo-uleam/commit/7dd7dd1">7dd7dd1</a></td></tr>
+        <tr><td>P1 · Alta</td><td>Inspección heurística del ingreso: al enviar campos vacíos, un aviso general no identifica cada campo que debe corregirse.</td><td>Mostrar el error junto al correo o contraseña faltante y mover el foco al primer campo inválido. <strong>Implementada</strong>; captura antes/después.</td><td><a href="https://github.com/CrisjoSsj/empleo-uleam/commit/c42ba70">c42ba70</a></td></tr>
+        <tr><td>P2 · Media</td><td>Inspección heurística, visibilidad del estado: el botón cambiaba a «Ingresando…», pero no había un anuncio de estado para tecnologías de asistencia.</td><td>Publicar «Validando tus datos…» con <code>role="status"</code> durante el envío. <strong>Implementada</strong>; captura antes/después.</td><td><a href="https://github.com/CrisjoSsj/empleo-uleam/commit/8be648f">8be648f</a></td></tr>
+        <tr><td>P2 · Media</td><td>A12-01, auditoría: axe encontró `document-title` y la inspección registró el título vacío al entrar al panel.</td><td>Fijar el título destino antes de navegar y reafirmarlo al montar las pantallas. <strong>Implementada</strong>; antes: la primera lectura fue vacía. Después: cinco transiciones y 146 muestras sin título vacío. El mismo criterio se extendió a indicadores, emparejamiento y postulaciones.</td><td><a href="https://github.com/CrisjoSsj/empleo-uleam/commit/d2624d3">d2624d3</a><br><a href="https://github.com/CrisjoSsj/empleo-uleam/commit/1b38ccd">1b38ccd</a></td></tr>
+        <tr><td>P2 · Media</td><td>Inspección heurística de búsqueda: el texto propone probar otra palabra, pero no ofrecía recuperación en el propio estado vacío. El campo estaba fuera de vista en móvil.</td><td>Agregar «Limpiar búsqueda» en el estado sin resultados; conserva los filtros. <strong>Implementada</strong>; una tarea sintética restauró 7 vacantes.</td><td><a href="https://github.com/CrisjoSsj/empleo-uleam/commit/4b7e90c">4b7e90c</a></td></tr>
+      </tbody>
+    </table>
+    <p class="small" style="margin-top:3mm"><strong>Mejora transversal posterior:</strong> completar los estados compartidos de carga, error recuperable y ruta inexistente; hacer visible el fallo de lectura del almacenamiento local y explicar el estado vacío de empresas verificadas. Implementada en el commit <a href="https://github.com/CrisjoSsj/empleo-uleam/commit/b9174bd">b9174bd</a>. La matriz de rutas y sus estados aplicables está en <code>docs/evidencias/plan-mejoras/estados-por-pantalla.md</code>.</p>
+  </section>
+
+  <section class="evidence-page">
+    <h2>1. Enlaces del pie y foco móvil · P1</h2>
+    <p class="caption">A 360 × 780 px, el estado inicial ocultaba el foco bajo la navegación fija. Tras el ajuste, el enlace enfocado queda visible y puede recorrerse con Tab.</p>
+    <div class="pair">
+      <figure><img src="evidencias/plan-mejoras/foco-pie-antes.png" alt="Antes: el foco en el pie queda cubierto por la barra móvil"><figcaption>Antes · foco cubierto</figcaption></figure>
+      <figure><img src="evidencias/plan-mejoras/foco-pie-despues.png" alt="Después: el foco del enlace de privacidad se ve por encima de la barra móvil"><figcaption>Después · foco visible</figcaption></figure>
+    </div>
+    <p class="foot">WCAG 2.2, 2.4.11 · Commit 7dd7dd1</p>
+  </section>
+
+  <section class="evidence-page">
+    <h2>2. Errores de ingreso junto a los campos · P1</h2>
+    <p class="caption">Se envía el formulario ficticio sin completar. El mensaje pasa de un aviso general a indicar el error junto a cada campo vacío.</p>
+    <div class="pair">
+      <figure><img src="evidencias/plan-mejoras/ingreso-antes.png" alt="Antes: aviso general sobre correo y contraseña vacíos"><figcaption>Antes · aviso general</figcaption></figure>
+      <figure><img src="evidencias/plan-mejoras/ingreso-despues.png" alt="Después: errores de correo y contraseña junto a los campos"><figcaption>Después · errores por campo</figcaption></figure>
+    </div>
+    <p class="foot">Datos de demostración ficticios · Commit c42ba70</p>
+  </section>
+
+  <section class="evidence-page">
+    <h2>3. Estado de validación anunciado · P2</h2>
+    <p class="caption">Se ralentizó la respuesta de la acción para documentar el estado transitorio. La versión nueva comunica el progreso también como región de estado accesible.</p>
+    <div class="pair">
+      <figure><img src="evidencias/plan-mejoras/validacion-cargando-antes.png" alt="Antes: el botón cambia a Ingresando sin mensaje de estado"><figcaption>Antes · solo cambia el botón</figcaption></figure>
+      <figure><img src="evidencias/plan-mejoras/validacion-cargando-despues.png" alt="Después: aparece Validando tus datos debajo del botón"><figcaption>Después · anuncio de progreso</figcaption></figure>
+    </div>
+    <p class="foot">Datos de demostración ficticios · Commit 8be648f</p>
+  </section>
+
+  <section class="evidence-page">
+    <h2>4. Recuperación desde búsqueda sin resultados · P2</h2>
+    <p class="caption">La tarea sintética busca un término sin coincidencias. Antes solo se explicaba cómo cambiar la palabra; después, la acción aparece junto al mensaje y devuelve las vacantes al borrar la consulta.</p>
+    <div class="pair compact">
+      <figure><img src="evidencias/plan-mejoras/busqueda-vacia-antes.png" alt="Antes: estado sin resultados sin acción de recuperación local"><figcaption>Antes · sin acción en el estado</figcaption></figure>
+      <figure><img src="evidencias/plan-mejoras/busqueda-vacia-despues.png" alt="Después: el estado vacío incluye Limpiar búsqueda"><figcaption>Después · Limpiar búsqueda</figcaption></figure>
+    </div>
+    <p class="foot">Escenario sintético · Commit 4b7e90c</p>
+  </section>
+
+  <section class="evidence-page">
+    <h2>5. Estados de espera, vacío y error por ruta</h2>
+    <p class="caption">El shell común ofrece una espera durante navegación, un límite con reintento para fallos inesperados y una página de ruta inexistente con salida. Las pantallas con datos muestran su propio estado vacío; si el almacenamiento local falla, un aviso explica el problema y ofrece reintentar o usar datos ficticios.</p>
+    <ul>
+      <li>La portada explica cuando no hay vacantes ni empresas verificadas.</li>
+      <li>Las vistas de candidato, empresa y administración indican cuando no existen postulaciones, vacantes o tareas pendientes.</li>
+      <li>Los detalles dinámicos explican vacantes o postulaciones inexistentes o no autorizadas.</li>
+      <li>Los formularios mantienen errores junto al campo; el contenido y las confirmaciones son sus estados exitosos.</li>
+    </ul>
+    <p>La matriz completa cubre las 17 rutas de la aplicación y separa los casos donde «vacío» no aplica, como las páginas legales estáticas. Los escenarios E2E de datos vacíos, almacenamiento corrupto/bloqueado y ruta inexistente pasan en móvil y escritorio.</p>
+    <h3>Seguimiento de las pruebas con usuarios</h3>
+    <p>La comprobación automatizada de A12-01 cubrió cinco transiciones; la simulación de búsqueda recorrió una tarea con datos sintéticos. Ninguna equivale a una prueba con participantes. Cuando estén disponibles consentimientos y hojas reales, se deben mapear los obstáculos a estas prioridades y calcular las métricas solicitadas; no se inventan tasa de éxito, tiempo ni SUS.</p>
+    <p class="small">Fuentes: issue #13; traspaso A12-01 y A12-02; borrador del protocolo del Entregable 2; revisión heurística en la carpeta de evidencias; registro de título posterior. Todas las capturas y cuentas son ficticias.</p>
+    <p class="foot">Matriz y prueba automatizada en <code>docs/evidencias/plan-mejoras/estados-por-pantalla.md</code> · Commit b9174bd</p>
+    <p class="foot">Empleo ULEAM · Datos de demostración ficticios · Rama de mejoras: candidato/mejoras-issue-13</p>
+  </section>
+</body>
+</html>

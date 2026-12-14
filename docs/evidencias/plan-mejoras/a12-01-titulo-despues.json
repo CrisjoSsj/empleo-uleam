@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-13",
+  "route": "/ingresar → /candidato",
+  "viewport": "360×780",
+  "account": "Candidata graduada (ficticia)",
+  "trials": [
+    {
+      "samples": 30,
+      "empty": 0,
+      "titles": [
+        "Ingresar · Empleo ULEAM",
+        "Mi búsqueda de empleo · Empleo ULEAM"
+      ]
+    },
+    {
+      "samples": 28,
+      "empty": 0,
+      "titles": [
+        "Ingresar · Empleo ULEAM",
+        "Mi búsqueda de empleo · Empleo ULEAM"
+      ]
+    },
+    {
+      "samples": 30,
+      "empty": 0,
+      "titles": [
+        "Ingresar · Empleo ULEAM",
+        "Mi búsqueda de empleo · Empleo ULEAM"
+      ]
+    },
+    {
+      "samples": 28,
+      "empty": 0,
+      "titles": [
+        "Ingresar · Empleo ULEAM",
+        "Mi búsqueda de empleo · Empleo ULEAM"
+      ]
+    },
+    {
+      "samples": 29,
+      "empty": 0,
+      "titles": [
+        "Ingresar · Empleo ULEAM",
+        "Mi búsqueda de empleo · Empleo ULEAM"
+      ]
+    }
+  ]
+}
