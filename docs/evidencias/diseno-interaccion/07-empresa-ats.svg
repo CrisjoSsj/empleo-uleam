@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="231" viewBox="0 0 360 231">
+<rect x="1" y="1" width="358" height="229" fill="#F8FAFC" stroke="#A5AEBA"/>
+<rect x="1" y="1" width="358" height="35" fill="#E4E8ED"/>
+<text x="14" y="23" font-family="Arial, sans-serif" font-size="15" fill="#263546" font-weight="700">Entrevista</text>
+<rect x="14" y="45" width="332" height="24" fill="#E4EBE9"/>
+<text x="22" y="61" font-family="Arial, sans-serif" font-size="11" fill="#244943" font-weight="700">Preseleccionada</text>
+<rect x="14" y="74" width="332" height="24" fill="#FFFFFF" stroke="#B4BDC6"/>
+<text x="22" y="90" font-family="Arial, sans-serif" font-size="11" fill="#263546" font-weight="400">Fecha y hora</text>
+<rect x="14" y="103" width="332" height="24" fill="#F4EDE8"/>
+<text x="22" y="119" font-family="Arial, sans-serif" font-size="11" fill="#602A21" font-weight="400">Elige una fecha y hora futuras</text>
+<rect x="14" y="132" width="332" height="24" fill="#FFFFFF" stroke="#B4BDC6"/>
+<text x="22" y="148" font-family="Arial, sans-serif" font-size="11" fill="#263546" font-weight="400">Modalidad</text>
+<rect x="14" y="161" width="332" height="24" fill="#FFFFFF" stroke="#B4BDC6"/>
+<text x="22" y="177" font-family="Arial, sans-serif" font-size="11" fill="#263546" font-weight="400">Lugar o enlace</text>
+<rect x="14" y="190" width="332" height="24" fill="#DBE6ED"/>
+<text x="22" y="206" font-family="Arial, sans-serif" font-size="11" fill="#183349" font-weight="700">Agendar entrevista</text>
+</svg>
