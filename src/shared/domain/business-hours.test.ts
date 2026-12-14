@@ -57,3 +57,15 @@ describe("addBusinessHours (Monday to Friday, 08:00–16:00)", () => {
     expect(() => addBusinessHours(at(14, 10), Number.NaN)).toThrow(RangeError);
   });
 });
+
+// En hora de Ecuador, las 17:00 del lunes ya son las 22:00Z y las 20:00 del viernes, el sábado en UTC.
+describe("addBusinessHours across UTC midnight", () => {
+  it("moves an after-hours Monday start to Tuesday 08:00 Ecuador", () => {
+    expect(addBusinessHours(at(14, 17), 1)).toEqual(at(15, 9));
+    expect(addBusinessHours(at(14, 21), 1)).toEqual(at(15, 9));
+  });
+
+  it("moves a Friday night start (already Saturday in UTC) to Monday", () => {
+    expect(addBusinessHours(at(18, 20), 1)).toEqual(at(21, 9));
+  });
+});
