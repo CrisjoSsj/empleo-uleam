@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Pruebas con usuarios y cuestionario SUS · Empleo ULEAM</title>
+  <style>
+    @page { size: A4; margin: 24mm 25mm 22mm; @bottom-center { content: counter(page); font: 10pt "Times New Roman", serif; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #111; font: 11.5pt/1.4 "Times New Roman", Times, serif; }
+    .cover { height: 240mm; padding-top: 48mm; text-align: center; break-after: page; }
+    .cover h1 { font-size: 15pt; margin: 14mm 0 3mm; }
+    .cover p { margin: 0 0 3mm; }
+    .cover .strong { font-weight: bold; font-size: 13pt; }
+    h2 { font-size: 13.5pt; text-align: center; margin: 0 0 4mm; }
+    h2.page { break-before: page; }
+    h3 { font-size: 11.5pt; margin: 4.5mm 0 1.5mm; break-after: avoid; }
+    p { margin: 0 0 2.5mm; }
+    ul { margin: 0 0 2.5mm; padding-left: 6mm; }
+    li { margin-bottom: 1.2mm; }
+    table { width: 100%; border-collapse: collapse; font-size: 10.5pt; line-height: 1.3; margin: 2mm 0 3mm; }
+    th, td { border: 1px solid #9db2c6; padding: 1.5mm 2mm; text-align: left; vertical-align: top; }
+    th { background: #e9eff6; }
+    td.n, th.n { text-align: right; }
+    tr { break-inside: avoid; }
+    a { color: #1f4e79; }
+    .note { border: 1px solid #b7791f; background: #fff8e8; padding: 2.5mm 3.5mm; margin: 0 0 4mm; break-inside: avoid; }
+    .note p:last-child { margin: 0; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <p class="strong">UNIVERSIDAD LAICA ELOY ALFARO DE MANABÍ</p>
+    <p class="strong">Diseño Centrado en el Usuario · IS-701</p>
+    <h1>Informe de pruebas con usuarios y cuestionario SUS</h1>
+    <p class="strong">Plataforma Integral de Empleo y Centro de Negocios ULEAM</p>
+    <p style="margin-top:10mm">Entregable 5 · Issue #11</p>
+    <p>Responsable: Marlon Alvia</p>
+    <p>15 de diciembre de 2026 · Ecuador</p>
+  </section>
+
+  <section>
+    <h2>1. Objetivo y método</h2>
+    <div class="note">
+      <p><strong>Alcance de los datos.</strong> Las cifras de P02 y P03 son provisionales. Sus primeras hojas las describían como estimadas o simuladas, y no se dispone de los registros originales para confirmarlas. La sección 5 detalla qué respaldo tiene cada dato.</p>
+    </div>
+    <h3>Objetivo</h3>
+    <p>Observar cómo las personas encuentran una vacante, guardan un cambio en su perfil y localizan el estado de una postulación. Al final se aplicó el cuestionario SUS de diez ítems para conocer su percepción de la usabilidad.</p>
+    <h3>Participantes y condiciones</h3>
+    <p>El moderador describió tres sesiones del 14 de diciembre de 2026 con cuentas ficticias en el despliegue público. El equipo informó que las tres personas son externas al proyecto. Según el moderador, P01, P02 y P03 comentaron sus acciones en voz alta. No se tomaron capturas.</p>
+    <h3>Consentimiento</h3>
+    <p>El responsable informó que las tres personas dieron su consentimiento y que conserva los formularios en privado. El repositorio solo guarda la constancia por código.</p>
+    <h3>Tareas</h3>
+    <table>
+      <thead><tr><th>Tarea</th><th>Criterio de finalización</th></tr></thead>
+      <tbody>
+        <tr><td>T1 · Encontrar una vacante</td><td>Abrir la ficha de desarrollo web junior para trazabilidad, híbrida en Manta.</td></tr>
+        <tr><td>T2 · Actualizar el perfil</td><td>Guardar «Inmediata» y comprobar que el valor sigue al volver.</td></tr>
+        <tr><td>T3 · Postular y consultar</td><td>Enviar la postulación a j-6 y encontrar «Enviada» en «Tus postulaciones».</td></tr>
+      </tbody>
+    </table>
+    <h3>Medidas</h3>
+    <p>Por tarea se calcula la tasa de éxito sin ayuda (éxitos sin ayuda ÷ intentos × 100), la mediana del tiempo de esos éxitos y el total de errores. El tiempo máximo previsto por tarea es de 300 segundos.</p>
+    <p><a href="https://empleo-uleam-crisjos-projects.vercel.app/">Despliegue público de Empleo ULEAM</a></p>
+  </section>
+
+  <section>
+    <h2 class="page">2. Resultados de las tareas</h2>
+    <table>
+      <thead><tr><th>Código</th><th>Tarea</th><th>Resultado</th><th class="n">Tiempo (s)</th><th class="n">Errores</th><th>Estado del dato</th></tr></thead>
+      <tbody>
+        <tr><td>P01</td><td>T1</td><td>Sin ayuda</td><td class="n">1</td><td class="n">0</td><td>Tiempo atípico</td></tr>
+        <tr><td>P01</td><td>T2</td><td>Con ayuda</td><td class="n">11</td><td class="n">0</td><td>Comunicado</td></tr>
+        <tr><td>P01</td><td>T3</td><td>Con ayuda</td><td class="n">10</td><td class="n">0</td><td>Comunicado</td></tr>
+        <tr><td>P02</td><td>T1</td><td>Sin ayuda</td><td class="n">25</td><td class="n">0</td><td>Provisional</td></tr>
+        <tr><td>P02</td><td>T2</td><td>Sin ayuda</td><td class="n">70</td><td class="n">0</td><td>Provisional</td></tr>
+        <tr><td>P02</td><td>T3</td><td>Sin ayuda</td><td class="n">45</td><td class="n">1</td><td>Provisional</td></tr>
+        <tr><td>P03</td><td>T1</td><td>Sin ayuda</td><td class="n">115</td><td class="n">1</td><td>Provisional</td></tr>
+        <tr><td>P03</td><td>T2</td><td>Con ayuda</td><td class="n">175</td><td class="n">1</td><td>Provisional</td></tr>
+        <tr><td>P03</td><td>T3</td><td>Sin ayuda</td><td class="n">100</td><td class="n">1</td><td>Provisional</td></tr>
+      </tbody>
+    </table>
+    <h3>Resumen por tarea</h3>
+    <table>
+      <thead><tr><th>Tarea</th><th>Éxito sin ayuda</th><th class="n">Con ayuda</th><th class="n">No completadas</th><th>Mediana sin ayuda</th><th class="n">Errores</th></tr></thead>
+      <tbody>
+        <tr><td>T1</td><td>3 de 3 (100 %)</td><td class="n">0</td><td class="n">0</td><td>25 s (n = 3)</td><td class="n">1</td></tr>
+        <tr><td>T2</td><td>1 de 3 (33 %)</td><td class="n">2</td><td class="n">0</td><td>70 s (n = 1)</td><td class="n">1</td></tr>
+        <tr><td>T3</td><td>2 de 3 (67 %)</td><td class="n">1</td><td class="n">0</td><td>72,5 s (n = 2)</td><td class="n">2</td></tr>
+      </tbody>
+    </table>
+    <h3>Lectura de los resultados</h3>
+    <p>Las tres personas terminaron las tres tareas, con ayuda en tres de los nueve intentos. La tarea con más dificultad fue T2: dos de tres personas necesitaron una indicación.</p>
+    <p>El tiempo de P01 en T1 (1 segundo) no alcanza para leer la lista y abrir la ficha, por lo que puede ser un error de medición. Sin ese valor, la mediana de T1 sube de 25 a 70 segundos (n = 2).</p>
+  </section>
+
+  <section>
+    <h2 class="page">3. Cuestionario SUS</h2>
+    <h3>Cálculo</h3>
+    <p>Cada ítem se responde de 1 a 5. En los impares se resta 1 a la respuesta y en los pares se resta la respuesta de 5. La suma de las diez contribuciones se multiplica por 2,5 y da un puntaje de 0 a 100, que no es un porcentaje.</p>
+    <table>
+      <thead><tr><th>Código</th><th class="n">Suma ajustada</th><th class="n">Puntaje SUS</th><th>Frente a la referencia de 68</th><th>Estado del dato</th></tr></thead>
+      <tbody>
+        <tr><td>P01</td><td class="n">35</td><td class="n">87,5</td><td>19,5 puntos por encima</td><td>Comunicado</td></tr>
+        <tr><td>P02</td><td class="n">34</td><td class="n">85,0</td><td>17 puntos por encima</td><td>Provisional</td></tr>
+        <tr><td>P03</td><td class="n">23</td><td class="n">57,5</td><td>10,5 puntos por debajo</td><td>Provisional</td></tr>
+        <tr><td><strong>Promedio</strong></td><td class="n">30,7</td><td class="n"><strong>76,7</strong></td><td>8,7 puntos por encima</td><td>Provisional</td></tr>
+      </tbody>
+    </table>
+    <h3>Interpretación</h3>
+    <p>La referencia habitual del SUS es una media de 68 con desviación estándar de 12,5 (Hyzy y colaboradores, 2022). El promedio de 76,7 queda por encima, lo que apuntaría a una percepción favorable si se confirman las respuestas.</p>
+    <p>El promedio oculta una diferencia de 30 puntos entre P01 y P03. P03 fue también quien más tardó y quien registró un error en cada tarea, así que su puntaje bajo coincide con su recorrido. Con tres personas, un solo cuestionario mueve mucho el resultado: no se puede generalizar a toda la población de estudiantes y graduados.</p>
+  </section>
+
+  <section>
+    <h2 class="page">4. Dificultades y propuestas</h2>
+    <table>
+      <thead><tr><th>Dificultad</th><th>Personas</th><th>Relación con la evaluación heurística</th><th>Propuesta</th></tr></thead>
+      <tbody>
+        <tr><td>Llegar a Disponibilidad para cambiarla y comprobarla. P03 intentó usar el indicador de pasos, que no responde al clic.</td><td>P01 y P03 necesitaron ayuda. En P01 no se registró en qué punto.</td><td>Coincide con H07: los pasos del perfil no se pueden seleccionar.</td><td>Permitir ir directo a cada sección ya guardada del perfil.</td></tr>
+        <tr><td>Encontrar el estado de la postulación. P03 la buscó primero en «Mi perfil».</td><td>P03</td><td>Sin hallazgo equivalente.</td><td>Enlazar «Tus postulaciones» desde la confirmación de envío.</td></tr>
+        <tr><td>Postular sin marcar la autorización.</td><td>P02</td><td>Sin hallazgo equivalente. El mensaje permitió corregir.</td><td>Mantener el mensaje junto a la casilla.</td></tr>
+        <tr><td>Una búsqueda sin resultados. P03 llegó a la vacante con los filtros.</td><td>P03</td><td>Se relaciona con el estado vacío de H10.</td><td>Sugerir otras palabras o filtros cuando no haya resultados.</td></tr>
+      </tbody>
+    </table>
+    <p>La primera propuesta tiene prioridad: coincide de forma directa con un hallazgo reproducido en la evaluación heurística (H07). Por eso se sostiene aunque las cifras de esta prueba sean provisionales.</p>
+
+    <h2 style="margin-top:8mm">5. Respaldo y limitaciones</h2>
+    <table>
+      <thead><tr><th>Dato</th><th>Respaldo disponible</th><th>Cómo leerlo</th></tr></thead>
+      <tbody>
+        <tr><td>Realización de las sesiones, participantes externos, voz alta y consentimiento</td><td>Declaración del moderador y del equipo. Sin capturas ni formularios en el repositorio.</td><td>Comunicado</td></tr>
+        <tr><td>Tareas, tiempos y SUS de P01</td><td>Hoja transcrita, sin el original. No consta qué ayuda recibió.</td><td>Comunicado; T1 es atípico</td></tr>
+        <tr><td>Tiempos y errores de P02 y P03</td><td>Las primeras hojas hablaban de tiempos estimados y errores simulados. El moderador indicó después que midió los tiempos.</td><td>Provisional</td></tr>
+        <tr><td>SUS de P02 y P03</td><td>Las primeras hojas presentaban los mismos valores como simulados. Falta el cuestionario original.</td><td>Provisional</td></tr>
+      </tbody>
+    </table>
+    <p>Según la fecha informada, las sesiones son anteriores al rediseño publicado el 14 de diciembre a las 23:45, por lo que no miden la versión actual.</p>
+  </section>
+
+  <section>
+    <h2 class="page">6. Conclusiones</h2>
+    <ul>
+      <li>Según las hojas, las tres personas completaron las tareas, pero cambiar y comprobar la disponibilidad exigió ayuda a dos de ellas.</li>
+      <li>La mejora prioritaria es el acceso directo a las secciones del perfil, respaldada también por el hallazgo H07.</li>
+      <li>El SUS promedio de 76,7 supera la referencia de 68, con opiniones muy distintas entre participantes. Es un valor provisional y no demuestra por sí solo que la aplicación sea fácil de usar.</li>
+      <li>El siguiente paso es cotejar las hojas con los originales o repetir las sesiones con la versión actual, registrando la hora, cada ayuda y el cuestionario respondido por la persona.</li>
+    </ul>
+    <h3>Fuentes</h3>
+    <ul>
+      <li><a href="https://humanfactors.jmir.org/2020/4/e21161/">Sevilla-González y colaboradores (2020). Cuestionario SUS validado en español.</a></li>
+      <li><a href="https://mhealth.jmir.org/2022/8/e37290">Hyzy y colaboradores (2022). System Usability Scale Benchmarking for Digital Health Apps: Meta-analysis.</a></li>
+      <li><a href="https://github.com/CrisjoSsj/empleo-uleam/blob/main/docs/entregable-4-evaluacion-heuristica.pdf">Entregable 4 · Evaluación heurística de Empleo ULEAM.</a></li>
+      <li><a href="https://github.com/CrisjoSsj/empleo-uleam/issues/11">Issue #11 · Criterios del entregable.</a></li>
+    </ul>
+  </section>
+</body>
+</html>
