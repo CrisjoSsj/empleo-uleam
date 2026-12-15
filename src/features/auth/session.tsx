@@ -37,7 +37,7 @@ export function useSession(): SessionState {
 function PageSkeleton() {
   return (
     <div aria-busy="true" aria-label="Cargando" className="flex flex-1 flex-col">
-      <PageHero title={<span className="inline-block h-9 w-2/3 animate-pulse rounded-control bg-white/20" />} />
+      <PageHero title={<span className="inline-block h-9 w-2/3 animate-pulse rounded-control bg-muted" />} />
       <PageBody>
         <div className="h-32 animate-pulse rounded-card bg-muted" />
         <div className="h-48 animate-pulse rounded-card bg-muted" />
@@ -68,8 +68,8 @@ export function RequireRole({ role, children }: RequireRoleProps) {
   if (session.status !== "authenticated") return <PageSkeleton />;
   if (session.user.role !== role) {
     return (
-      <section className="space-y-4 py-6">
-        <h1 className="text-2xl font-bold">
+      <section className="mx-auto w-full max-w-6xl space-y-5 px-4 py-12 md:px-6">
+        <h1 className="text-3xl font-bold">
           Esta sección es para {ROLE_LABEL[role].toLowerCase()}
         </h1>
         <p className="text-muted-foreground">

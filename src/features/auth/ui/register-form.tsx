@@ -168,7 +168,7 @@ export function RegisterForm() {
           {ROLE_OPTIONS.map((option) => (
             <label
               key={option.value}
-              className="flex cursor-pointer gap-3 rounded-xl border-2 bg-card p-4 has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+              className="flex cursor-pointer gap-3 rounded-card border-2 bg-card p-4 transition-colors has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
             >
               <input
                 type="radio"
@@ -394,7 +394,7 @@ export function RegisterForm() {
       <Button
         type="submit"
         size="lg"
-        className="w-full sm:w-auto"
+        className="w-full"
         disabled={isSubmitting}
       >
         {isSubmitting ? "Creando cuenta…" : "Crear cuenta"}
