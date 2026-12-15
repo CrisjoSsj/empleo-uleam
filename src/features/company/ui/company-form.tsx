@@ -353,15 +353,15 @@ export function CompanyForm({ user }: { readonly user: User }) {
       <ol className="grid grid-cols-5 gap-1.5" aria-label="Pasos del registro">
         {STEPS.map((item, index) => (
           <li key={item.title} aria-current={index === step ? "step" : undefined} className="space-y-1.5">
-            <span className={cn("block h-1.5 rounded-full", index < step ? "bg-success" : index === step ? "bg-info" : "bg-muted")} />
+            <span className={cn("block h-1.5 rounded-full", index < step ? "bg-primary/45" : index === step ? "bg-primary" : "bg-border")} />
             <span className={cn("hidden items-center gap-1 text-sm sm:flex", index === step ? "font-semibold" : "text-muted-foreground")}>
-              {index < step && <Check aria-hidden="true" className="size-4 text-success" />}
+              {index < step && <Check aria-hidden="true" className="size-4 text-primary" />}
               {item.title}
             </span>
           </li>
         ))}
       </ol>
-      <h2 id="paso-titulo" tabIndex={-1} className="text-xl font-semibold outline-none">
+      <h2 id="paso-titulo" tabIndex={-1} className="text-2xl font-bold outline-none">
         Paso {step + 1} de {STEPS.length}: {STEPS[step]?.title}
       </h2>
 
@@ -454,7 +454,7 @@ export function CompanyForm({ user }: { readonly user: User }) {
 
       {step === 4 && (
         <div className="space-y-6">
-          <dl className="grid gap-x-6 gap-y-3 rounded-card border bg-card p-5 sm:grid-cols-2">
+          <dl className="grid gap-x-6 gap-y-3 rounded-card bg-muted p-5 md:p-6 sm:grid-cols-2">
             {[
               ["Razón social", form.legalName],
               ["RUC", form.ruc],

@@ -27,7 +27,7 @@ export default function CompanyRegistrationPage() {
     <RequireRole role="empresa">
       {(user) => (
         <>
-          <PageHero size="compact" title="Registra tu empresa" subtitle="Verificamos tus datos en máximo 48 horas laborables. Puedes guardar y seguir después." />
+          <PageHero width="narrow" title="Registra tu empresa" subtitle="Verificamos tus datos en máximo 48 horas laborables. Puedes guardar y seguir después." />
           <Registration userId={user.id}>
             <CompanyForm user={user} />
           </Registration>
