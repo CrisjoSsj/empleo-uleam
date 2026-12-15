@@ -6,6 +6,10 @@
 
 Para el análisis, calcular por tarea éxitos sin ayuda ÷ intentos válidos × 100 y reportar también éxitos con ayuda e intentos no completados. Para los tiempos, mostrar los datos individuales y la mediana solo de los éxitos sin ayuda, con el número de observaciones. Si no hubo éxitos sin ayuda, informar la mediana como no disponible. Sumar los errores registrados e indicar el alcance de cualquier dato faltante. Para cada dificultad, contar personas distintas, describir la observación y contrastarla con la [evaluación #10](https://github.com/CrisjoSsj/empleo-uleam/pull/31) cuando corresponda.
 
-El [borrador del informe](../../entregable-5-pruebas-usuarios-sus-borrador.pdf) recoge metodología y tablas pendientes. Con al menos nueve intentos válidos, tres cuestionarios completos y las constancias de consentimiento, actualizarlo, generar `docs/entregable-5-pruebas-usuarios-sus.pdf`, retirar el borrador y actualizar el PR.
+El [informe final](../../entregable-5-pruebas-usuarios-sus.pdf) reúne los nueve intentos y los tres cuestionarios. Cada hoja incluye la constancia de consentimiento por código.
 
-Este directorio contiene instrumentos sin aplicar. El ensayo técnico está documentado en el guion.
+- [P01](p01-registro-y-sus.md)
+- [P02](p02-registro-y-sus.md)
+- [P03](p03-registro-y-sus.md)
+
+Las copias de trabajo de P02 y P03 describían los datos como simulados. La coordinación confirmó posteriormente que los tiempos se midieron en sesiones con usuarios y que cada persona respondió su SUS. En P01 se registró ayuda para navegar sin identificar la tarea. Los originales identificables no forman parte de estas evidencias.
