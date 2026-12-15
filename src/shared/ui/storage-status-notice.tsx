@@ -11,7 +11,7 @@ import {
 } from "@/shared/storage/store";
 
 const NOTICE =
-  "mx-auto my-4 flex w-full max-w-5xl flex-col gap-3 rounded-card border p-4 md:flex-row md:items-center md:justify-between md:px-6";
+  "flex w-full flex-col gap-3 border-b px-4 py-3 md:flex-row md:items-center md:justify-center md:gap-8 md:px-6";
 
 // El botón «Entendido» desaparece con el aviso: el foco pasa al contenido principal en vez de perderse.
 function dismissResetNotice() {

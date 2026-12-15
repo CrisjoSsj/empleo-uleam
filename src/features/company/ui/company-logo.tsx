@@ -1,34 +1,30 @@
 import { cn } from "@/lib/utils";
+import { initials } from "@/shared/ui/initials";
 
-const STOP_WORDS = new Set(["del", "de", "la", "el", "y", "s.a.", "cía.", "ltda."]);
-
-function initials(name: string): string {
-  const words = name.split(/\s+/).filter((word) => !STOP_WORDS.has(word.toLowerCase()));
-  return words
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? "")
-    .join("");
-}
+const BOX = { sm: "size-11 text-base", md: "size-14 text-lg", lg: "size-18 text-2xl md:size-20" } as const;
 
 // Logo de la empresa (A.3.1, opcional). Sin logo, muestra sus iniciales en el mismo tamaño final.
 export function CompanyLogo({
   name,
   logoUrl,
   size = "md",
+  className,
 }: {
   readonly name: string;
   readonly logoUrl: string | null;
-  readonly size?: "md" | "lg";
+  readonly size?: keyof typeof BOX;
+  readonly className?: string;
 }) {
-  const box = size === "lg" ? "size-16 text-xl" : "size-14 text-lg";
   if (logoUrl) {
-    // eslint-disable-next-line @next/next/no-img-element -- logos subidos por la empresa, tamaño fijo y pequeño
-    return <img src={logoUrl} alt={`Logo de ${name}`} className={cn(box, "shrink-0 rounded-tile border bg-card object-cover")} />;
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- logos subidos por la empresa, tamaño fijo y pequeño
+      <img src={logoUrl} alt="" className={cn(BOX[size], "shrink-0 rounded-tile bg-card object-cover", className)} />
+    );
   }
   return (
     <span
       aria-hidden="true"
-      className={cn(box, "flex shrink-0 items-center justify-center rounded-tile bg-brand-muted font-bold text-brand-ink")}
+      className={cn(BOX[size], "flex shrink-0 items-center justify-center rounded-tile bg-brand-muted font-bold text-brand-ink", className)}
     >
       {initials(name)}
     </span>

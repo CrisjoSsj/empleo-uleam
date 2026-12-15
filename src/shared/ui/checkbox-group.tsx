@@ -37,7 +37,7 @@ export function CheckboxGroup({
 
   return (
     <fieldset className="space-y-2">
-      <legend className="text-base font-medium">
+      <legend className="text-base font-semibold">
         {legend}
         {!isRequired && <span className="font-normal text-muted-foreground"> (opcional)</span>}
       </legend>
@@ -50,8 +50,8 @@ export function CheckboxGroup({
         {options.map((option) => {
           const isChecked = values.includes(option);
           return (
-            <li key={option} className="rounded-control border bg-card">
-              <label className="flex items-center gap-3 p-3">
+            <li key={option} className="rounded-control border border-input/60 bg-card transition-colors has-data-checked:border-primary has-data-checked:bg-accent">
+              <label className="flex items-center gap-3 p-3.5">
                 <Checkbox
                   checked={isChecked}
                   onCheckedChange={(next) =>
@@ -62,7 +62,7 @@ export function CheckboxGroup({
                 />
                 <span>{option}</span>
               </label>
-              {isChecked && renderDetail && <div className="px-3 pb-3">{renderDetail(option)}</div>}
+              {isChecked && renderDetail && <div className="px-3.5 pb-3.5">{renderDetail(option)}</div>}
             </li>
           );
         })}

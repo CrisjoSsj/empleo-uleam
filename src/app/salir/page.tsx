@@ -21,7 +21,7 @@ export default function SignOutPage() {
 
   return (
     <>
-      <PageHero size="compact" title="Cerrando sesión…" />
+      <PageHero width="narrow" title="Cerrando sesión…" />
       <PageBody width="narrow">
         <div aria-busy="true" aria-label="Cerrando sesión" className="h-16 animate-pulse rounded-card bg-muted" />
       </PageBody>

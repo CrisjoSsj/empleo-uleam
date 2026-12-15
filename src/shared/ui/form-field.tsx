@@ -36,7 +36,7 @@ export function FormField({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id} className="text-base">
+      <Label htmlFor={id} className="text-base font-semibold">
         {label}
         {!isRequired && (
           <span className="font-normal text-muted-foreground">(opcional)</span>
