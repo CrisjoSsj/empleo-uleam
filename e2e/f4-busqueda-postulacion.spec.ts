@@ -44,6 +44,9 @@ test("a candidate filters jobs, applies with consent, sees the status and withdr
   ).toBeVisible();
   await expectNoHorizontalScroll(page);
 
+  // El atajo del celular dice qué hay en el panel: antes y después de postular.
+  const shortcut = page.locator('a[href="#postulacion"]');
+  await expect(shortcut).toHaveText("Ir a postular");
   await page.getByRole("button", { name: "Postularme" }).click();
   await expect(
     page.getByText(
@@ -71,6 +74,7 @@ test("a candidate filters jobs, applies with consent, sees the status and withdr
   const panel = page.getByRole("region", { name: "Postulación" });
   await expect(panel.getByText("Enviada", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Postularme" })).toHaveCount(0);
+  await expect(shortcut).toHaveText("Ver tu postulación");
 
   await page.goto("/candidato");
   const mine = page.getByRole("region", { name: "Tus postulaciones" });
