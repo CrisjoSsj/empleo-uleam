@@ -18,6 +18,10 @@ El [informe](../../entregable-5-pruebas-usuarios-sus.pdf) recoge nueve intentos 
 
 El moderador indicó que las tres personas comentaron sus acciones en voz alta. Durante las sesiones no se tomaron capturas.
 
+El equipo informó el 15 de diciembre que las tres personas son externas al proyecto.
+
 ## Interpretación de las cifras
 
 Las hojas iniciales de P02 y P03 describían tiempos estimados, errores simulados y respuestas SUS simuladas. El responsable informó después que midió los tiempos y remitió los mismos valores SUS como respuestas de los participantes. Las métricas de esas dos hojas y los agregados son provisionales hasta cotejarlos con los registros de las sesiones y los cuestionarios originales o con una nueva medición documentada.
+
+El tiempo de P01 en T1 (1 segundo) es atípico y puede ser un error de medición. El informe muestra la mediana de T1 con ese valor y sin él. La fuente editable del informe es [entregable-5-pruebas-usuarios-sus.html](../../entregable-5-pruebas-usuarios-sus.html).

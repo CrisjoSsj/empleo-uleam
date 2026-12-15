@@ -12,6 +12,8 @@
 
 El moderador confirmó después que hubo ayuda en T2 y T3. La indicación específica de cada tarea no quedó registrada.
 
+El tiempo de T1 (1 segundo) es atípico y puede ser un error de medición. No se dispone del registro original para confirmarlo.
+
 Según el moderador, la persona comentó en voz alta mientras realizaba las tareas.
 
 ## Cuestionario SUS
