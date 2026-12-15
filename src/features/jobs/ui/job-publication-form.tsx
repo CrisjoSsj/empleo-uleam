@@ -42,7 +42,7 @@ function initialInput(job?: Job): JobInput {
 }
 
 function PublicationUnavailable({ title, detail }: { readonly title: string; readonly detail: string }) {
-  return <><PageHero title={title} size="compact" /><PageBody width="narrow">
+  return <><PageHero width="narrow" title={title} /><PageBody width="narrow">
     <p>{detail}</p><Link href="/empresa" className={buttonVariants()}>Volver a mis vacantes</Link>
   </PageBody></>;
 }
@@ -114,8 +114,8 @@ function JobForm({ job, minimum }: { readonly job: Job | undefined; readonly min
   }
 
   const title = job ? "Editar vacante" : "Nueva vacante";
-  if (saved) return <><PageHero title={title} size="compact" /><PageBody width="narrow">
-    <div role="status" className="space-y-3 rounded-card border bg-card p-5">
+  if (saved) return <><PageHero width="narrow" title={title} /><PageBody width="narrow">
+    <div role="status" className="space-y-4 rounded-card bg-muted p-5 md:p-6">
       <h2 ref={heading} tabIndex={-1} className="text-xl font-bold">{saved.action === "enviar" ? "Vacante enviada a revisión." : saved.job.status === "observada" ? "Cambios guardados." : "Borrador guardado."}</h2>
       <StatusBadge meta={JOB_STATUS[saved.job.status]} />
       <p>{saved.action === "enviar" ? "Consulta el estado y el motivo de la decisión desde el detalle de la vacante." : "Puedes volver al detalle de la vacante para continuar antes de enviarla."}</p>
@@ -152,13 +152,13 @@ function JobForm({ job, minimum }: { readonly job: Job | undefined; readonly min
   }
 
   return <>
-    <PageHero title={title} size="compact" subtitle="Completa el formulario A.5 para solicitar la publicación." />
+    <PageHero width="narrow" title={title} subtitle="Completa el formulario A.5 para solicitar la publicación." />
     <PageBody width="narrow">
-      {job?.status === "observada" && <p className="wrap-anywhere rounded-card border bg-card p-4"><strong>Motivo de curaduría:</strong> {job.reviews?.at(-1)?.reason}</p>}
-      <form ref={form} noValidate onSubmit={submit} className="space-y-5 rounded-card border bg-card p-4 md:p-6">
+      {job?.status === "observada" && <p className="wrap-anywhere rounded-card bg-muted p-5"><strong>Motivo de curaduría:</strong> {job.reviews?.at(-1)?.reason}</p>}
+      <form ref={form} noValidate onSubmit={submit} className="space-y-6">
         <div className="space-y-1">
-          <p className="text-sm text-muted-foreground">Paso {step + 1} de {STEPS.length}</p>
-          <h2 ref={heading} tabIndex={-1} className="text-xl font-bold">{STEPS[step]?.name}</h2>
+          <p className="text-muted-foreground">Paso {step + 1} de {STEPS.length}</p>
+          <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">{STEPS[step]?.name}</h2>
         </div>
         {step === 0 && <>
           {textField("title", "Título de la vacante")}
@@ -182,8 +182,8 @@ function JobForm({ job, minimum }: { readonly job: Job | undefined; readonly min
           )}</ul>}
           {textField("minEducation", "Formación mínima")}
           {textField("minExperience", "Experiencia mínima", { hint: "Si no se requiere, escribe «Sin experiencia»." })}
-          <fieldset className="min-w-0 space-y-3 rounded-control border p-3">
-            <legend className="px-1 font-semibold">Competencias técnicas</legend>
+          <fieldset className="min-w-0 space-y-5 rounded-card bg-muted p-5">
+            <legend className="float-left mb-5 w-full text-lg font-bold">Competencias técnicas</legend>
             <FormField id="vacante-competencia" label="Competencia" error={errors.skills ?? null}>
               {(control) => <NativeSelect {...control} value={skill} onChange={(event) => setSkill(event.target.value)}>
                 <option value="">Selecciona una competencia</option>

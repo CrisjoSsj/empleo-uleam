@@ -69,11 +69,11 @@ export function JobCuration({ job, onSuccess }: { readonly job: Job; readonly on
     ["Cierre de postulaciones", DATE_FORMAT.format(new Date(job.closesAt))],
   ];
 
-  return <div className="space-y-4 border-t bg-muted/30 p-4 md:p-5">
+  return <div className="space-y-5 pb-6 md:pl-19">
     <h3 className="text-lg font-bold">Datos de la vacante</h3>
     <p className="wrap-anywhere whitespace-pre-wrap">{job.description}</p>
     <dl className="grid gap-3 wrap-anywhere sm:grid-cols-2">
-      {details.map(([label, value]) => <div key={label}><dt className="font-medium">{label}</dt><dd className="text-muted-foreground">{value}</dd></div>)}
+      {details.map(([label, value]) => <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>)}
     </dl>
     {job.reviews?.at(-1) && <p className="wrap-anywhere"><strong>Motivo anterior:</strong> {job.reviews.at(-1)?.reason}</p>}
     <form ref={form} noValidate onSubmit={submit} className="max-w-xl space-y-4">

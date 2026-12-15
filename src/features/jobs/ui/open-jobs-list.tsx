@@ -48,43 +48,46 @@ export function OpenJobsList({
   const hasFilters = countActiveFilters(filters) > 0;
 
   return (
-    <div className="space-y-4">
-      <JobFiltersBar
-        filters={filters}
-        basicSalary={db.settings.basicSalary}
-        onChange={setFilters}
-      />
-      <p
-        className="text-sm text-muted-foreground tabular-nums"
-        aria-live="polite"
-      >
-        {jobs.length === 1 ? "1 vacante" : `${jobs.length} vacantes`}
-      </p>
-      {jobs.length === 0 ? (
-        <div className="space-y-3 rounded-card bg-muted p-6 text-muted-foreground">
-          <p>
-            {hasFilters || query.trim()
-              ? "Ninguna vacante coincide con tu búsqueda. Quita un filtro o prueba con otra palabra, por ejemplo la carrera o el cantón."
-              : "No hay vacantes abiertas por ahora. Vuelve pronto."}
-          </p>
-          {hasFilters && (
-            <Button variant="outline" onClick={() => setFilters(NO_FILTERS)}>
-              Quitar filtros
-            </Button>
-          )}
-          {query.trim() && onClearQuery && (
-            <Button variant="outline" onClick={onClearQuery}>
-              Limpiar búsqueda
-            </Button>
-          )}
-        </div>
-      ) : (
-        <ul className="divide-y overflow-hidden rounded-card border bg-card">
-          {jobs.map(({ job, company }) => (
-            <JobRow key={job.id} job={job} company={company} now={now} />
-          ))}
-        </ul>
-      )}
+    <div className="grid grid-cols-1 gap-x-12 gap-y-3 lg:grid-cols-[13rem_1fr] lg:items-start">
+      <div className="min-w-0 lg:sticky lg:top-24">
+        <JobFiltersBar
+          filters={filters}
+          basicSalary={db.settings.basicSalary}
+          onChange={setFilters}
+        />
+      </div>
+      <div className="min-w-0">
+        <p className="text-muted-foreground" aria-live="polite">
+          {jobs.length === 1 ? "1 vacante" : `${jobs.length} vacantes`}
+        </p>
+        {jobs.length === 0 ? (
+          <div className="mt-3 space-y-4 rounded-card bg-muted p-6">
+            <p>
+              {hasFilters || query.trim()
+                ? "Ninguna vacante coincide con tu búsqueda. Quita un filtro o prueba con otra palabra, por ejemplo la carrera o el cantón."
+                : "No hay vacantes abiertas por ahora. Vuelve pronto."}
+            </p>
+            <div className="flex flex-wrap gap-3">
+              {hasFilters && (
+                <Button variant="outline" onClick={() => setFilters(NO_FILTERS)}>
+                  Quitar filtros
+                </Button>
+              )}
+              {query.trim() && onClearQuery && (
+                <Button variant="outline" onClick={onClearQuery}>
+                  Limpiar búsqueda
+                </Button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <ul className="divide-y">
+            {jobs.map(({ job, company }) => (
+              <JobRow key={job.id} job={job} company={company} now={now} />
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
