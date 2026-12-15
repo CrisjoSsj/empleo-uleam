@@ -1,7 +1,17 @@
-# Consolidación pendiente de severidades
+# Consolidación de la evaluación heurística
 
-El PR #31 está en cambios solicitados por falta de dos puntuaciones independientes. Use `evaluador-02-pendiente.md` y `evaluador-03-pendiente.md` como hojas separadas. Compártalas sin exponer a cada persona el informe actual ni la puntuación de otra; solicite fecha, rol, entorno, severidad y razón para H01–H11.
+El [informe de evaluación](../../entregable-4-evaluacion-heuristica.pdf) reúne 12 hallazgos, las puntuaciones individuales y 19 capturas numeradas. La referencia fue el commit 8fe1afc del 14 de diciembre de 2026.
 
-La matriz de salida se completará cuando existan ambas hojas y se confirme quién realizó la evaluación inicial. Consolidación prevista: promedio aritmético de las tres puntuaciones; redondeo al entero más cercano y los medios puntos hacia arriba. Las discrepancias deben conservarse junto al promedio. Las hojas completadas se guardarán en esta misma carpeta, sin alterar las plantillas pendientes.
+## Fuentes de las puntuaciones
 
-Las severidades actuales del PDF son provisionales y no deben presentarse como resultado de tres evaluadores. Cualquier hallazgo nuevo debe documentarse con flujo, rol, pantalla, pasos reproducibles, heurística, severidad razonada, propuesta y captura.
+- E01 · Marlon Alvia realizó la inspección inicial con asistencia de Codex. La matriz del informe recoge sus puntuaciones.
+- E02 · [Johan](evaluador-02-johan.md) evaluó el prototipo en ejecución.
+- E03 · [Rolando Delgado](evaluador-03-rolando.md) revisó el código de main.
+
+Los archivos con el sufijo «pendiente» son plantillas en blanco. Las hojas enlazadas arriba contienen las respuestas. La hoja de E02 conserva los nombres de sus capturas originales. Para la revisión del informe se usan las figuras 01 a 19 de esta carpeta.
+
+## Criterio de consolidación
+
+Para H01 a H11 se promediaron las puntuaciones comparables y se redondeó al entero más cercano, con los medios puntos hacia arriba. En H08, E03 evaluó una versión posterior. Su nota se conserva en la matriz y el promedio de E01 y E02 da severidad 2. Las figuras 15 a 17 documentan la reproducción en 8fe1afc.
+
+La observación N1 de E02 originó H12, de severidad 2, verificado en la figura 18. N2 amplía H06 y se documenta en la figura 19. El informe identifica cinco hallazgos de severidad 3 para el plan de mejoras y prioriza H04, H06 y H09.
