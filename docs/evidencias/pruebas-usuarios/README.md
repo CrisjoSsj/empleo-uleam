@@ -6,10 +6,18 @@
 
 Para el análisis, calcular por tarea éxitos sin ayuda ÷ intentos válidos × 100 y reportar también éxitos con ayuda e intentos no completados. Para los tiempos, mostrar los datos individuales y la mediana solo de los éxitos sin ayuda, con el número de observaciones. Si no hubo éxitos sin ayuda, informar la mediana como no disponible. Sumar los errores registrados e indicar el alcance de cualquier dato faltante. Para cada dificultad, contar personas distintas, describir la observación y contrastarla con la [evaluación #10](https://github.com/CrisjoSsj/empleo-uleam/pull/31) cuando corresponda.
 
-El [informe final](../../entregable-5-pruebas-usuarios-sus.pdf) reúne los nueve intentos y los tres cuestionarios. Cada hoja incluye la constancia de consentimiento por código.
+## Consentimiento y alcance de las evidencias
 
-- [P01](p01-registro-y-sus.md)
-- [P02](p02-registro-y-sus.md)
-- [P03](p03-registro-y-sus.md)
+El [informe](../../entregable-5-pruebas-usuarios-sus.pdf) recoge nueve intentos y tres transcripciones SUS. El responsable confirmó el consentimiento de las tres personas y conserva los formularios definitivos con sus nombres en privado. Las constancias por código figuran en las siguientes hojas.
 
-Las primeras copias de trabajo de P02 y P03 describían los datos como simulados. La coordinación confirmó después que las sesiones fueron reales y remitió transcripciones con los mismos valores SUS. Los puntajes de P02 y P03 quedan provisionales hasta verificar las respuestas con cada participante o con su cuestionario original. El moderador confirmó que P01 recibió ayuda en T2 y T3 y que las tres personas comentaron en voz alta. No se tomaron capturas durante las sesiones. Los formularios de consentimiento identificables son definitivos según la coordinación y se conservan en privado.
+| Código | Consentimiento comunicado por el responsable | Observación del moderador |
+| --- | --- | --- |
+| [P01](p01-registro-y-sus.md) | Autorizado | Recibió ayuda en T2 y T3. |
+| [P02](p02-registro-y-sus.md) | Autorizado | Completó T2 correctamente. |
+| [P03](p03-registro-y-sus.md) | Autorizado | Completó T3 y expresó dudas durante el proceso. |
+
+El moderador indicó que las tres personas comentaron sus acciones en voz alta. Durante las sesiones no se tomaron capturas.
+
+## Interpretación de las cifras
+
+Las hojas iniciales de P02 y P03 describían tiempos estimados, errores simulados y respuestas SUS simuladas. El responsable informó después que midió los tiempos y remitió los mismos valores SUS como respuestas de los participantes. Las métricas de esas dos hojas y los agregados son provisionales hasta cotejarlos con los registros de las sesiones y los cuestionarios originales o con una nueva medición documentada.

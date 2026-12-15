@@ -1,8 +1,8 @@
-# Registro de sesión · P02
+# Registro provisional · P02
 
 **Fecha de sesión** · 14/12/2026
 
-**Consentimiento** · La coordinación confirmó que la persona autorizó usar su nombre como firma. El equipo custodia el original fuera del repositorio.
+**Consentimiento** · La coordinación confirmó que la persona autorizó usar su nombre como firma. El responsable confirmó que conserva el formulario definitivo en privado.
 
 | Tarea | Resultado | Segundos | Errores | Observación |
 | --- | --- | ---: | ---: | --- |
@@ -12,7 +12,7 @@
 
 En el seguimiento, el moderador confirmó que observó a P02 completar T2 correctamente.
 
-La coordinación remitió una transcripción del SUS fechada el 14/12/2026. Las primeras copias de trabajo identificaban los mismos valores como simulados. No se adjuntó el cuestionario original ni constancia de cotejo por la persona participante.
+Las hojas iniciales describían tiempos estimados y errores simulados. El moderador indicó después que midió los tiempos. Las cifras quedan pendientes de cotejo. La coordinación remitió una transcripción del SUS fechada el 14/12/2026. Las primeras copias de trabajo identificaban los mismos valores como simulados. No se adjuntó el cuestionario original ni constancia de cotejo por la persona participante.
 
 Según el moderador, la persona comentó en voz alta mientras realizaba las tareas.
 

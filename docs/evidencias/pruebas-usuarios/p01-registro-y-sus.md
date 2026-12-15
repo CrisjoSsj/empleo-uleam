@@ -2,7 +2,7 @@
 
 **Fecha de sesión** · 14/12/2026
 
-**Consentimiento** · La coordinación confirmó que la persona autorizó usar su nombre como firma. El equipo custodia el original fuera del repositorio.
+**Consentimiento** · La coordinación confirmó que la persona autorizó usar su nombre como firma. El responsable confirmó que conserva el formulario definitivo en privado.
 
 | Tarea | Resultado | Segundos | Errores | Observación |
 | --- | --- | ---: | ---: | --- |
