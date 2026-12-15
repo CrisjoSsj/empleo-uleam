@@ -10,6 +10,12 @@
 | T2 | Sin ayuda | 70 | 0 | Verificó Inmediata después de recorrer los pasos del perfil. |
 | T3 | Sin ayuda | 45 | 1 | Recibió un error al postular sin autorización, marcó la casilla y encontró Enviada. |
 
+En el seguimiento, el moderador confirmó que observó a P02 completar T2 correctamente.
+
+La coordinación remitió una transcripción del SUS fechada el 14/12/2026. Las primeras copias de trabajo identificaban los mismos valores como simulados. No se adjuntó el cuestionario original ni constancia de cotejo por la persona participante.
+
+Según el moderador, la persona comentó en voz alta mientras realizaba las tareas.
+
 ## Cuestionario SUS
 
 | Ítem | Respuesta | Contribución |

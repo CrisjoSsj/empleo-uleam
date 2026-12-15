@@ -6,11 +6,13 @@
 
 | Tarea | Resultado | Segundos | Errores | Observación |
 | --- | --- | ---: | ---: | --- |
-| T1 | Ayuda sin clasificar | 1 | 0 | Abrió la ficha j-1. |
-| T2 | Ayuda sin clasificar | 11 | 0 | Guardó Inmediata y comprobó el valor al volver. |
-| T3 | Ayuda sin clasificar | 10 | 0 | Autorizó la visualización del perfil, postuló a j-6 y encontró Enviada. |
+| T1 | Sin ayuda | 1 | 0 | Abrió la ficha j-1. |
+| T2 | Con ayuda | 11 | 0 | Guardó Inmediata y comprobó el valor al volver. |
+| T3 | Con ayuda | 10 | 0 | Autorizó la visualización del perfil, postuló a j-6 y encontró Enviada. |
 
-La hoja original menciona ayuda para navegar. La tarea y la indicación específica no quedaron registradas.
+El moderador confirmó después que hubo ayuda en T2 y T3. La indicación específica de cada tarea no quedó registrada.
+
+Según el moderador, la persona comentó en voz alta mientras realizaba las tareas.
 
 ## Cuestionario SUS
 

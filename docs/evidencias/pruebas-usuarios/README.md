@@ -12,4 +12,4 @@ El [informe final](../../entregable-5-pruebas-usuarios-sus.pdf) reúne los nueve
 - [P02](p02-registro-y-sus.md)
 - [P03](p03-registro-y-sus.md)
 
-Las copias de trabajo de P02 y P03 describían los datos como simulados. La coordinación confirmó posteriormente que los tiempos se midieron en sesiones con usuarios y que cada persona respondió su SUS. En P01 se registró ayuda para navegar sin identificar la tarea. Los originales identificables no forman parte de estas evidencias.
+Las primeras copias de trabajo de P02 y P03 describían los datos como simulados. La coordinación confirmó después que las sesiones fueron reales y remitió transcripciones con los mismos valores SUS. Los puntajes de P02 y P03 quedan provisionales hasta verificar las respuestas con cada participante o con su cuestionario original. El moderador confirmó que P01 recibió ayuda en T2 y T3 y que las tres personas comentaron en voz alta. No se tomaron capturas durante las sesiones. Los formularios de consentimiento identificables son definitivos según la coordinación y se conservan en privado.
