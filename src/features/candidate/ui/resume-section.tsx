@@ -43,8 +43,8 @@ export function ResumeSection({ user }: { readonly user: User }) {
   }
 
   return (
-    <Section title="Hoja de vida" index={1}>
-      <div className="space-y-4 rounded-card border bg-card p-5">
+    <Section title="Hoja de vida">
+      <div className="space-y-4 rounded-card bg-muted p-5 md:p-6">
         {missing.length > 0 ? (
           <p>
             Para descargar tu hoja de vida completa tu perfil en los pasos de arriba. Te falta: {formatSectionList(missing)}.
