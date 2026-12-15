@@ -12,11 +12,17 @@ import { cn } from "@/lib/utils";
 import { CompanyLogo } from "@/features/company/ui/company-logo";
 import { formatDateTime, formatEcuadorDate, hoursBetween } from "@/shared/format";
 import { useDatabase } from "@/shared/storage/store";
+import { Avatar } from "@/shared/ui/avatar";
 import { PageBody, PageHero, Section } from "@/shared/ui/page-shell";
 import { CERTIFICATE_STATUS, COMPANY_STATUS, JOB_STATUS, StatusBadge } from "@/shared/ui/status";
 
 const REVIEW_STATES = new Set(["pendiente", "en_revision"]);
 const URGENT_HOURS = 12;
+
+// Fila de la bandeja: quién, estado y plazo, y el botón. En el celular el estado y el botón bajan a su propia línea.
+const ROW = "grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 py-5 md:grid-cols-[auto_1fr_auto_11rem] md:gap-x-5";
+const ROW_STATUS = "col-span-2 flex flex-wrap items-center gap-x-4 gap-y-2 md:col-span-1 md:flex-col md:items-end";
+const ROW_BUTTON = "col-span-2 md:col-span-1";
 
 // Plazo de la fase 4 del SOP: horas restantes de las 48 laborables (aproximado en horas corridas).
 function Deadline({ submittedAt, limitHours, now }: { readonly submittedAt: string | null; readonly limitHours: number; readonly now: Date }) {
@@ -27,8 +33,8 @@ function Deadline({ submittedAt, limitHours, now }: { readonly submittedAt: stri
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-sm font-medium tabular-nums",
-        isLate ? "bg-destructive/10 text-destructive" : isUrgent ? "bg-warning/15 text-warning" : "bg-muted text-muted-foreground",
+        "inline-flex items-center gap-1.5 font-semibold whitespace-nowrap",
+        isLate ? "text-destructive" : isUrgent ? "text-warning" : "font-medium text-muted-foreground",
       )}
     >
       <Clock aria-hidden="true" className="size-4" />
@@ -65,23 +71,26 @@ export function AdminHome({ user }: { readonly user: User }) {
         subtitle={`${companiesToReview.length} ${companiesToReview.length === 1 ? "empresa" : "empresas"} y ${jobsToReview.length} ${jobsToReview.length === 1 ? "vacante esperan" : "vacantes esperan"} revisión.`}
       />
       <PageBody>
-        <Section title="Empresas por verificar" index={0}>
+        <Section title="Empresas por verificar">
           {companiesToReview.length === 0 ? (
-            <p className="rounded-card bg-muted p-6 text-muted-foreground">No hay empresas esperando verificación.</p>
+            <p className="rounded-card bg-muted p-6">No hay empresas esperando verificación.</p>
           ) : (
-            <ul className="divide-y overflow-hidden rounded-card border bg-card">
+            <ul className="divide-y border-y">
               {companiesToReview.map((company) => (
                 <li key={company.id}>
-                  <div className="flex flex-wrap items-center gap-4 p-4 md:px-5">
+                  <div className={ROW}>
                     <CompanyLogo name={company.tradeName || company.legalName} logoUrl={company.logoUrl} />
-                    <span className="min-w-0 flex-1 space-y-1">
-                      <span className="block truncate font-semibold">{company.legalName}</span>
-                      <span className="block text-sm text-muted-foreground tabular-nums">RUC {company.ruc}</span>
+                    <span className="min-w-0">
+                      <span className="block text-lg leading-snug font-semibold wrap-anywhere">{company.legalName}</span>
+                      <span className="block text-muted-foreground">RUC {company.ruc}</span>
+                    </span>
+                    <span className={ROW_STATUS}>
+                      <StatusBadge meta={COMPANY_STATUS[company.status]} />
                       <Deadline submittedAt={company.submittedAt} limitHours={db.settings.companyReviewHours} now={now} />
                     </span>
-                    <StatusBadge meta={COMPANY_STATUS[company.status]} />
                     <Button
                       variant="outline"
+                      className={ROW_BUTTON}
                       aria-label={`${openId === company.id ? "Cerrar" : "Revisar"} ${company.legalName}`}
                       aria-expanded={openId === company.id}
                       aria-controls={`revision-${company.id}`}
@@ -101,25 +110,27 @@ export function AdminHome({ user }: { readonly user: User }) {
           )}
         </Section>
 
-        <Section title="Vacantes en curaduría" index={1}>
-          <p ref={jobStatus} role="status" tabIndex={-1} className={jobNotice ? "rounded-card border bg-card p-4 font-medium" : "sr-only"}>{jobNotice}</p>
+        <Section title="Vacantes en curaduría">
+          <p ref={jobStatus} role="status" tabIndex={-1} className={jobNotice ? "rounded-card bg-accent p-4 font-semibold text-accent-foreground" : "sr-only"}>{jobNotice}</p>
           {jobsToReview.length === 0 ? (
-            <p className="rounded-card bg-muted p-6 text-muted-foreground">No hay vacantes esperando curaduría.</p>
+            <p className="rounded-card bg-muted p-6">No hay vacantes esperando curaduría.</p>
           ) : (
-            <ul className="divide-y overflow-hidden rounded-card border bg-card">
+            <ul className="divide-y border-y">
               {jobsToReview.map((job) => {
                 const company = db.companies.find((item) => item.id === job.companyId);
                 const name = company?.tradeName || company?.legalName || "Empresa";
                 return (
                   <li key={job.id}>
-                    <div className="flex flex-wrap items-center gap-4 p-4 md:px-5">
+                    <div className={ROW}>
                       <CompanyLogo name={name} logoUrl={company?.logoUrl ?? null} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block wrap-anywhere font-semibold">{job.title}</span>
-                        <span className="block truncate text-sm text-muted-foreground">{name}</span>
+                      <span className="min-w-0">
+                        <span className="block text-lg leading-snug font-semibold wrap-anywhere">{job.title}</span>
+                        <span className="block text-muted-foreground">{name}</span>
                       </span>
-                      <StatusBadge meta={JOB_STATUS[job.status]} />
-                      <Button type="button" variant="outline" aria-expanded={openJob === job.id} aria-controls={openJob === job.id ? `curaduria-${job.id}` : undefined}
+                      <span className={ROW_STATUS}>
+                        <StatusBadge meta={JOB_STATUS[job.status]} />
+                      </span>
+                      <Button type="button" variant="outline" className={ROW_BUTTON} aria-expanded={openJob === job.id} aria-controls={openJob === job.id ? `curaduria-${job.id}` : undefined}
                         aria-label={`${openJob === job.id ? "Cerrar revisión de" : "Revisar vacante:"} ${job.title}`}
                         onClick={() => { setOpenJob(openJob === job.id ? null : job.id); setJobNotice(""); }}>
                         {openJob === job.id ? "Cerrar" : "Revisar vacante"}
@@ -139,12 +150,12 @@ export function AdminHome({ user }: { readonly user: User }) {
           )}
         </Section>
 
-        <Section title="Certificados por verificar" index={2}>
-          <p ref={certificateStatus} role="status" tabIndex={-1} className={certificateNotice ? "rounded-card border bg-card p-4 font-medium" : "sr-only"}>{certificateNotice}</p>
+        <Section title="Certificados por verificar">
+          <p ref={certificateStatus} role="status" tabIndex={-1} className={certificateNotice ? "rounded-card bg-accent p-4 font-semibold text-accent-foreground" : "sr-only"}>{certificateNotice}</p>
           {certificatesToReview.length === 0 ? (
-            <p className="rounded-card bg-muted p-6 text-muted-foreground">No hay certificados esperando verificación.</p>
+            <p className="rounded-card bg-muted p-6">No hay certificados esperando verificación.</p>
           ) : (
-            <ul className="divide-y overflow-hidden rounded-card border bg-card">
+            <ul className="divide-y border-y">
               {certificatesToReview.map(({ userId, certificate }) => {
                 const candidate = db.users.find((item) => item.id === userId);
                 const name = candidate ? `${candidate.firstNames} ${candidate.lastNames}` : "Candidato";
@@ -152,20 +163,23 @@ export function AdminHome({ user }: { readonly user: User }) {
                 const isOpen = openCertificate === certificate.id;
                 return (
                   <li key={certificate.id}>
-                    <div className="flex flex-wrap items-center gap-4 p-4 md:px-5">
-                      <span className="min-w-0 flex-1 space-y-1">
-                        <span className="block wrap-anywhere font-semibold">{name}</span>
-                        <span className="block wrap-anywhere text-sm text-muted-foreground">
+                    <div className={ROW}>
+                      <Avatar name={name} className="size-14" />
+                      <span className="min-w-0">
+                        <span className="block text-lg leading-snug font-semibold wrap-anywhere">{name}</span>
+                        <span className="block wrap-anywhere text-muted-foreground">
                           {certificate.name} · Subido el {formatEcuadorDate(certificate.uploadedAt)}
                         </span>
                         {deadline && (
-                          <span className={cn("block text-sm", deadline.isOverdue ? "font-medium text-destructive" : "text-muted-foreground")}>
+                          <span className={cn("block", deadline.isOverdue ? "font-semibold text-destructive" : "text-muted-foreground")}>
                             {deadline.isOverdue ? "Plazo vencido el" : "Respuesta hasta el"} {formatDateTime(deadline.dueAt)}
                           </span>
                         )}
                       </span>
-                      <StatusBadge meta={CERTIFICATE_STATUS[certificate.verification.status]} />
-                      <Button type="button" variant="outline" aria-expanded={isOpen} aria-controls={isOpen ? `verificacion-${certificate.id}` : undefined}
+                      <span className={ROW_STATUS}>
+                        <StatusBadge meta={CERTIFICATE_STATUS[certificate.verification.status]} />
+                      </span>
+                      <Button type="button" variant="outline" className={ROW_BUTTON} aria-expanded={isOpen} aria-controls={isOpen ? `verificacion-${certificate.id}` : undefined}
                         aria-label={`${isOpen ? "Cerrar revisión de" : "Revisar certificado:"} ${certificate.name}, de ${name}`}
                         onClick={() => { setOpenCertificate(isOpen ? null : certificate.id); setCertificateNotice(""); }}>
                         {isOpen ? "Cerrar" : "Revisar certificado"}

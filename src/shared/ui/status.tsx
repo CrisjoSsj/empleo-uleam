@@ -75,7 +75,7 @@ export const CERTIFICATE_STATUS: Readonly<Record<CertificateStatus, StatusMeta>>
 const TONE_STYLE: Readonly<
   Record<Tone, { readonly className: string; readonly icon: LucideIcon }>
 > = {
-  neutral: { className: "bg-muted text-foreground", icon: CircleDashed },
+  neutral: { className: "bg-foreground/8 text-foreground", icon: CircleDashed },
   progress: { className: "bg-info/12 text-info", icon: Clock },
   success: { className: "bg-success/12 text-success", icon: CircleCheck },
   // El ámbar puro no llega a 4,5:1 sobre su fondo tintado: se mezcla con el color de texto para oscurecerlo.

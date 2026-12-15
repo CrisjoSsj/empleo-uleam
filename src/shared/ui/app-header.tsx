@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -15,6 +15,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ROLE_HOME, ROLE_LABEL, useSession } from "@/features/auth/session";
+import { Avatar } from "./avatar";
+import { BrandMark } from "./brand-mark";
 import { ROLE_NAVIGATION, type NavItem } from "./navigation";
 
 const MIN_ITEMS_FOR_TAB_BAR = 2;
@@ -42,13 +44,13 @@ function DesktopNav({
 }) {
   return (
     <nav aria-label="Principal" className="hidden md:block">
-      <ul className="flex items-center gap-1">
+      <ul className="flex items-stretch gap-7">
         {items.map((item) => (
           <li key={item.href}>
             <Link
               href={item.href}
               aria-current={isCurrent(pathname, item.href, items) ? "page" : undefined}
-              className="flex h-11 items-center rounded-full px-4 text-base text-brand-foreground/85 hover:bg-white/10 hover:text-brand-foreground aria-[current=page]:bg-white/15 aria-[current=page]:font-semibold aria-[current=page]:text-brand-foreground"
+              className="relative flex h-16 items-center text-base font-medium text-muted-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:scale-x-0 after:rounded-t-full after:bg-brand-accent after:transition-transform after:duration-300 after:ease-out hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:after:scale-x-100"
             >
               {item.label}
             </Link>
@@ -70,22 +72,24 @@ function MobileTabBar({
   if (items.length < MIN_ITEMS_FOR_TAB_BAR) return null;
   return (
     <nav
+      data-tab-bar
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul
         className="mx-auto grid max-w-lg"
         style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}
       >
-        {items.map(({ href, label, icon: Icon }) => (
+        {items.map(({ href, label, shortLabel, icon: Icon }) => (
           <li key={href}>
             <Link
               href={href}
               aria-current={isCurrent(pathname, href, items) ? "page" : undefined}
-              className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+              aria-label={label}
+              className="relative flex min-h-15 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground before:absolute before:top-0 before:h-[3px] before:w-10 before:scale-x-0 before:rounded-b-full before:bg-brand-accent before:transition-transform before:duration-300 before:ease-out aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:before:scale-x-100"
             >
               <Icon aria-hidden="true" className="size-6" />
-              {label}
+              {shortLabel ?? label}
             </Link>
           </li>
         ))}
@@ -94,12 +98,25 @@ function MobileTabBar({
   );
 }
 
+const BAR = "mx-auto flex h-16 max-w-6xl items-center gap-x-10 px-4 md:px-6";
+
+function Brand() {
+  return (
+    <>
+      <BrandMark className="size-8" />
+      <span className="text-lg font-bold tracking-tight whitespace-nowrap">Empleo ULEAM</span>
+    </>
+  );
+}
+
 // Encabezado estático mientras llega la ruta: en rutas dinámicas usePathname() solo existe al abrir la página.
 export function AppHeaderFallback() {
   return (
-    <header className="bg-brand text-brand-foreground">
-      <div className="mx-auto flex h-16 max-w-5xl items-center px-4 md:px-6">
-        <span className="text-lg font-bold">Empleo ULEAM</span>
+    <header className="border-b bg-background">
+      <div className={BAR}>
+        <span className="flex items-center gap-2">
+          <Brand />
+        </span>
       </div>
     </header>
   );
@@ -112,32 +129,37 @@ export function AppHeader() {
     session.status === "authenticated"
       ? ROLE_NAVIGATION[session.user.role]
       : [];
+  const fullName = session.status === "authenticated" ? `${session.user.firstNames} ${session.user.lastNames}` : "";
+  // En el inicio público la foto de portada empieza detrás del encabezado.
+  const isOverPhoto = pathname === "/";
 
   return (
     <>
-      <header className="bg-brand text-brand-foreground">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 md:px-6">
+      <header
+        className={cn(
+          "z-30",
+          isOverPhoto ? "relative text-hero-ink" : "sticky top-0 border-b bg-background text-foreground",
+        )}
+      >
+        <div className={BAR}>
           <Link
             href={
               session.status === "authenticated"
                 ? ROLE_HOME[session.user.role]
                 : "/"
             }
-            className="flex items-baseline gap-2 rounded-md text-lg font-bold"
+            className="flex min-h-11 items-center gap-2 rounded-md"
           >
-            Empleo ULEAM
-            <span className="hidden text-sm font-normal text-brand-foreground/80 sm:inline">
-              Bolsa de empleo y centro de negocios
-            </span>
+            <Brand />
           </Link>
-          <div className="flex items-center gap-2">
-            <DesktopNav items={items} pathname={pathname} />
-            {session.status === "anonymous" && (
+          <DesktopNav items={items} pathname={pathname} />
+          <div className="ml-auto flex items-center gap-2">
+            {session.status === "anonymous" && pathname !== "/ingresar" && (
               <Link
                 href="/ingresar"
                 className={cn(
-                  buttonVariants({ variant: "ghost" }),
-                  "text-brand-foreground hover:bg-white/10 hover:text-brand-foreground",
+                  buttonVariants({ variant: isOverPhoto ? "default" : "outline" }),
+                  isOverPhoto && "bg-brand text-brand-foreground hover:bg-brand/90 dark:bg-primary dark:text-primary-foreground",
                 )}
               >
                 Ingresar
@@ -146,16 +168,20 @@ export function AppHeader() {
             {session.status === "authenticated" && (
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  aria-label={`Cuenta de ${session.user.firstNames}`}
-                  className="flex size-11 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+                  className="flex h-11 items-center gap-2 rounded-full pr-1 hover:bg-muted md:pr-3"
                 >
-                  <UserRound aria-hidden="true" className="size-5" />
+                  <Avatar name={fullName} className="size-10 text-sm" />
+                  <span className="font-medium text-foreground max-md:sr-only">
+                    <span className="sr-only">Cuenta de </span>
+                    {session.user.firstNames.split(" ")[0]}
+                  </span>
+                  <ChevronDown aria-hidden="true" className="hidden size-4 text-muted-foreground md:block" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-64">
                   <DropdownMenuGroup>
                     <DropdownMenuLabel className="space-y-0.5">
                       <span className="block truncate text-base font-semibold text-foreground">
-                        {session.user.firstNames} {session.user.lastNames}
+                        {fullName}
                       </span>
                       <span className="block truncate">
                         {session.user.email}

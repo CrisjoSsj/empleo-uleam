@@ -40,9 +40,9 @@ function CertificateItem({
   const { verification } = certificate;
   const deadline = verificationDeadline(certificate, now);
   return (
-    <li className="flex flex-wrap items-start justify-between gap-3 p-4 md:px-5">
+    <li className="flex flex-wrap items-start justify-between gap-3 py-5">
       <div className="min-w-0 flex-1 space-y-2">
-        <p className="font-semibold break-words">{certificate.name}</p>
+        <p className="text-lg font-semibold break-words">{certificate.name}</p>
         <p className="text-sm text-muted-foreground">
           {FORMAT_LABEL[certificate.mimeType] ?? "Archivo"} · {formatFileSize(certificate.sizeBytes)} · Subido el{" "}
           {formatEcuadorDate(certificate.uploadedAt)}
@@ -139,25 +139,25 @@ export function CertificatesSection({ user }: { readonly user: User }) {
   }
 
   return (
-    <Section title="Certificados" index={0}>
+    <Section title="Certificados">
       <p className="text-muted-foreground">
         Agrega tus títulos, cursos o reconocimientos. La Unidad de Empleabilidad los verifica en máximo{" "}
         {CERTIFICATE_REVIEW_HOURS} horas laborables (lunes a viernes, 08:00 a 16:00, sin contar feriados).
       </p>
 
       {!profile ? (
-        <p className="rounded-card bg-muted p-6 text-muted-foreground">
+        <p className="rounded-card bg-muted p-6">
           Para subir certificados primero guarda tus datos personales en el paso 1 de tu perfil.
         </p>
       ) : (
         <>
           {certificates.length === 0 ? (
-            <p className="rounded-card bg-muted p-6 text-muted-foreground">
+            <p className="rounded-card bg-muted p-6">
               Aún no subes certificados. Agrega tu título o un curso para que la Unidad de Empleabilidad lo verifique y
               aparezca en tu hoja de vida.
             </p>
           ) : (
-            <ul aria-label="Tus certificados" className="divide-y overflow-hidden rounded-card border bg-card">
+            <ul aria-label="Tus certificados" className="divide-y border-y">
               {certificates.map((certificate) => (
                 <CertificateItem
                   key={certificate.id}

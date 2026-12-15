@@ -38,7 +38,7 @@ export function CheckInbox() {
       <div
         aria-busy="true"
         aria-label="Cargando"
-        className="h-40 animate-pulse rounded-xl bg-muted"
+        className="h-40 animate-pulse rounded-card bg-muted"
       />
     );
 
@@ -72,7 +72,7 @@ export function CheckInbox() {
       {outcome && !outcome.ok && (
         <p
           role="alert"
-          className="flex items-start gap-2 rounded-xl bg-destructive/10 p-4 text-destructive"
+          className="flex items-start gap-2 rounded-control bg-destructive/10 p-4 text-destructive"
         >
           <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
           {authMessage(outcome.error)}
@@ -80,17 +80,17 @@ export function CheckInbox() {
       )}
       <section
         aria-labelledby="bandeja-titulo"
-        className="rounded-xl border bg-card"
+        className="rounded-card bg-muted"
       >
         <h2
           id="bandeja-titulo"
-          className="flex items-center gap-2 border-b px-4 py-3 text-base font-semibold"
+          className="flex items-center gap-2 border-b px-5 py-4 text-base font-semibold"
         >
           <Mail aria-hidden="true" className="size-5 text-muted-foreground" />
           Bandeja simulada del prototipo
         </h2>
         {latest ? (
-          <div className="space-y-3 p-4">
+          <div className="space-y-4 p-5">
             <p className="font-medium">Empleo ULEAM: verifica tu correo</p>
             <p className="text-muted-foreground">
               Confirma tu correo para empezar. El enlace vence{" "}

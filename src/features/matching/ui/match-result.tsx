@@ -42,12 +42,12 @@ export function MatchResult({ match }: { readonly match: JobMatch }) {
   return (
     <div className="space-y-3">
       <p className="font-medium">Competencias que cumple el perfil: {summary}.</p>
-      <ul className="divide-y rounded-card border bg-card">
+      <ul className="divide-y border-y">
         {items.map((item) => (
-          <li key={item.skill} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 p-4">
+          <li key={item.skill} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3.5">
             <span className="min-w-0">
-              <span className="block font-medium">{item.skill}</span>
-              <span className="block text-sm text-muted-foreground">
+              <span className="block text-lg font-semibold">{item.skill}</span>
+              <span className="block text-muted-foreground">
                 {item.isMandatory ? "Obligatoria" : "Deseable"} · {levelDetail(item)}
               </span>
             </span>

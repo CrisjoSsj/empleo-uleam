@@ -18,7 +18,7 @@ export default function ErrorPage({
 
   return (
     <>
-      <PageHero size="compact" title="No pudimos cargar esta pantalla" />
+      <PageHero width="narrow" title="No pudimos cargar esta pantalla" />
       <PageBody width="narrow">
         <div role="alert" className="space-y-4 rounded-card border border-destructive/30 bg-destructive/5 p-5">
           <p>Ocurrió un problema al mostrar el contenido. Intenta cargarlo de nuevo.</p>

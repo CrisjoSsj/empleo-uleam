@@ -4,18 +4,21 @@ import { useLayoutEffect } from "react";
 import Link from "next/link";
 import { RequireRole } from "@/features/auth/session";
 import { ArrowLeft, CalendarClock } from "lucide-react";
-import { ACADEMIC_STATUS_LABEL, SKILL_LEVEL_LABEL } from "@/shared/domain/catalogs";
+import { ACADEMIC_STATUS_LABEL } from "@/shared/domain/catalogs";
 import type { Application, User } from "@/shared/domain/types";
 import type { Database } from "@/shared/storage/database";
 import { isApplicationClosed } from "@/shared/domain/workflows";
 import { formatDate } from "@/shared/format";
 import { useDatabase, useIsHydrated } from "@/shared/storage/store";
+import { Avatar } from "@/shared/ui/avatar";
 import { PageBody, PageHero, Section } from "@/shared/ui/page-shell";
+import { SkillLevel } from "@/shared/ui/skill-level";
 import { APPLICATION_STATUS, StatusBadge } from "@/shared/ui/status";
 import { matchJob } from "@/features/matching/domain";
 import { MatchResult } from "@/features/matching/ui/match-result";
 import { DiscardForm, HireForm, InterviewForm, StepButtons } from "./ats-forms";
 import { NotYourJob } from "./job-pipeline";
+import { StageSteps } from "./stage-progress";
 
 function formatDateTime(iso: string): string {
   return `${formatDate(iso)} a las ${new Date(iso).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" })}`;
@@ -45,7 +48,7 @@ function Outcome({ application }: { readonly application: Application }) {
   if (application.status === "contratada" && application.hire) {
     const { hire } = application;
     return (
-      <div className="space-y-2 rounded-card border bg-card p-5">
+      <div className="space-y-2">
         <p className="font-semibold">
           {hire.position} · {hire.contractType} · {hire.salaryRange}
         </p>
@@ -119,6 +122,7 @@ export function ApplicationManager({
   const profile = db.candidates.find(
     (item) => item.userId === application.candidateUserId,
   );
+  const candidateName = candidate ? `${candidate.firstNames} ${candidate.lastNames}` : "Candidato";
   const isClosed = isApplicationClosed(application.status);
   const match = matchJob(db, application.candidateUserId, job);
   const actorName = (userId: string) =>
@@ -126,110 +130,120 @@ export function ApplicationManager({
 
   return (
     <>
-      <PageHero
-        size="compact"
-        title={
-          candidate
-            ? `${candidate.firstNames} ${candidate.lastNames}`
-            : "Candidato"
-        }
-        subtitle={job.title}
-      >
-        <StatusBadge
-          meta={APPLICATION_STATUS[application.status]}
-          className="bg-white/90"
-        />
-      </PageHero>
-      <PageBody>
+      <div className="mx-auto w-full max-w-6xl px-4 pt-4 md:px-6">
         <Link
           href={`/empresa/vacantes/${job.id}`}
-          className="inline-flex items-center gap-2 font-medium text-primary underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center gap-2 font-medium text-primary underline-offset-4 hover:underline"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           Volver a las postulaciones
         </Link>
+      </div>
+      <PageHero
+        title={candidateName}
+        subtitle={
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span>{job.title}</span>
+            <StatusBadge meta={APPLICATION_STATUS[application.status]} />
+          </span>
+        }
+        leading={<Avatar name={candidateName} className="hidden size-20 text-2xl sm:flex" />}
+      >
+        <StageSteps status={application.status} />
+      </PageHero>
+      <PageBody>
+        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[1fr_22rem] lg:items-start">
+          {/* Primero la decisión: en el celular va arriba y en pantallas anchas queda fija a la derecha. */}
+          <div className="space-y-8 lg:sticky lg:top-24 lg:order-2">
+            <div className="rounded-card bg-muted p-5 md:p-6">
+              <Section title={isClosed ? "Resultado" : "Siguiente paso"}>
+                {isClosed ? (
+                  <Outcome application={application} />
+                ) : (
+                  <NextStep application={application} user={user} db={db} />
+                )}
+              </Section>
+            </div>
+            {!isClosed && (
+              <div className="md:px-6">
+                <Section title="Descartar">
+                  <DiscardForm application={application} user={user} />
+                </Section>
+              </div>
+            )}
+          </div>
 
-        <Section title={isClosed ? "Resultado" : "Siguiente paso"} index={0}>
-          {isClosed ? (
-            <Outcome application={application} />
-          ) : (
-            <NextStep application={application} user={user} db={db} />
-          )}
-        </Section>
-
-        <Section title="Perfil" index={1}>
-          {profile ? (
-            <div className="space-y-4">
-              <p className="text-lg">
-                {[
-                  profile.career,
-                  profile.academicStatus && ACADEMIC_STATUS_LABEL[profile.academicStatus],
-                  profile.canton,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              {profile.summary && (
-                <p className="max-w-prose text-muted-foreground">
-                  {profile.summary}
+          <div className="min-w-0 space-y-12">
+            <Section title="Perfil">
+              {profile ? (
+                <div className="space-y-6">
+                  <p className="text-lg font-semibold">
+                    {[
+                      profile.career,
+                      profile.academicStatus && ACADEMIC_STATUS_LABEL[profile.academicStatus],
+                      profile.canton,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                  {profile.summary && (
+                    <p className="max-w-prose text-lg leading-relaxed">
+                      {profile.summary}
+                    </p>
+                  )}
+                  {profile.technicalSkills.length > 0 && (
+                    <ul className="grid gap-x-10 border-t sm:grid-cols-2">
+                      {profile.technicalSkills.map((skill) => (
+                        <li key={skill.skill} className="flex items-center justify-between gap-4 border-b py-3">
+                          <span className="font-semibold">{skill.skill}</span>
+                          <SkillLevel level={skill.level} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ) : (
+                <p className="text-muted-foreground">
+                  El candidato aún no completa su perfil.
                 </p>
               )}
-              <ul className="flex flex-wrap gap-2">
-                {profile.technicalSkills.map((skill) => (
+            </Section>
+
+            {application.coverLetter && (
+              <Section title="Carta de presentación">
+                <p className="max-w-prose text-lg leading-relaxed wrap-anywhere whitespace-pre-line">{application.coverLetter}</p>
+              </Section>
+            )}
+
+            {/* Sin consentimiento vigente no se muestra ni se menciona la comparación. */}
+            {match.status !== "sin_consentimiento" && (
+              <Section title="Comparación de competencias">
+                <MatchResult match={match} />
+                <p className="max-w-prose text-muted-foreground">
+                  Es una ayuda calculada con reglas fijas a partir de las competencias técnicas. No ordena ni descarta
+                  postulaciones: una persona debe revisar el perfil completo y tomar la decisión.
+                </p>
+              </Section>
+            )}
+
+            <Section title="Historial">
+              <ol className="space-y-4">
+                {application.history.toReversed().map((entry) => (
                   <li
-                    key={skill.skill}
-                    className="rounded-full bg-muted px-3 py-1.5 text-sm"
+                    key={`${entry.at}-${entry.to}`}
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1"
                   >
-                    {skill.skill} · {SKILL_LEVEL_LABEL[skill.level]}
+                    <StatusBadge meta={APPLICATION_STATUS[entry.to]} />
+                    <span className="text-muted-foreground">
+                      {formatDateTime(entry.at)} · {actorName(entry.byUserId)}
+                      {entry.note && ` · ${entry.note}`}
+                    </span>
                   </li>
                 ))}
-              </ul>
-            </div>
-          ) : (
-            <p className="text-muted-foreground">
-              El candidato aún no completa su perfil.
-            </p>
-          )}
-          {application.coverLetter && (
-            <blockquote className="max-w-prose border-l-4 border-primary/40 pl-4">
-              {application.coverLetter}
-            </blockquote>
-          )}
-        </Section>
-
-        {/* Sin consentimiento vigente no se muestra ni se menciona la comparación. */}
-        {match.status !== "sin_consentimiento" && (
-          <Section title="Comparación de competencias" index={2}>
-            <MatchResult match={match} />
-            <p className="max-w-prose text-sm text-muted-foreground">
-              Es una ayuda calculada con reglas fijas a partir de las competencias técnicas. No ordena ni descarta
-              postulaciones: una persona debe revisar el perfil completo y tomar la decisión.
-            </p>
-          </Section>
-        )}
-
-        {!isClosed && (
-          <Section title="Descartar" index={2}>
-            <DiscardForm application={application} user={user} />
-          </Section>
-        )}
-
-        <Section title="Historial" index={3}>
-          <ol className="space-y-3">
-            {application.history.toReversed().map((entry) => (
-              <li
-                key={`${entry.at}-${entry.to}`}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1"
-              >
-                <StatusBadge meta={APPLICATION_STATUS[entry.to]} />
-                <span className="text-sm text-muted-foreground">
-                  {formatDateTime(entry.at)} · {actorName(entry.byUserId)}
-                  {entry.note && ` · ${entry.note}`}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </Section>
+              </ol>
+            </Section>
+          </div>
+        </div>
       </PageBody>
     </>
   );

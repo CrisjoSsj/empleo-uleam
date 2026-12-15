@@ -96,13 +96,13 @@ export function CertificateReview({
   ];
 
   return (
-    <div className="space-y-4 border-t bg-muted/30 p-4 md:p-5">
+    <div className="space-y-5 pb-6 md:pl-19">
       <h3 className="text-lg font-bold">Datos del certificado</h3>
       <dl className="grid gap-3 wrap-anywhere sm:grid-cols-2">
         {details.map(([label, value]) => (
           <div key={label}>
-            <dt className="font-medium">{label}</dt>
-            <dd className="text-muted-foreground">{value}</dd>
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="font-medium">{value}</dd>
           </div>
         ))}
       </dl>

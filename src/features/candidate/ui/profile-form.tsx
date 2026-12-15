@@ -400,7 +400,7 @@ export function ProfileForm({ user }: { readonly user: User }) {
 
   return (
     <>
-      <div className="space-y-4 rounded-card border bg-card p-5">
+      <div className="on-brand space-y-4 rounded-card p-5 md:p-6">
         <ProfileProgress completion={completion} />
         {!profile && (
           <p className="text-muted-foreground">
@@ -427,10 +427,10 @@ export function ProfileForm({ user }: { readonly user: User }) {
             const isDone = index !== step && !completion.missing.includes(item);
             return (
               <li key={item} aria-current={index === step ? "step" : undefined} className="space-y-1.5">
-                <span className={cn("block h-1.5 rounded-full", index === step ? "bg-info" : isDone ? "bg-success" : "bg-muted")} />
+                <span className={cn("block h-1.5 rounded-full", index === step ? "bg-primary" : isDone ? "bg-primary/45" : "bg-border")} />
                 {/* En pantallas angostas el nombre del paso queda solo para lectores de pantalla. */}
                 <span className={cn("sr-only items-center gap-1 text-sm sm:not-sr-only sm:flex", index === step ? "font-semibold" : "text-muted-foreground")}>
-                  {isDone && <Check aria-hidden="true" className="size-4 shrink-0 text-success" />}
+                  {isDone && <Check aria-hidden="true" className="size-4 shrink-0 text-primary" />}
                   {SECTION_TITLE[item]}
                   {isDone && <span className="sr-only">(completo)</span>}
                 </span>
@@ -438,7 +438,7 @@ export function ProfileForm({ user }: { readonly user: User }) {
             );
           })}
         </ol>
-        <h2 id="paso-titulo" tabIndex={-1} className="text-xl font-semibold outline-none">
+        <h2 id="paso-titulo" tabIndex={-1} className="text-2xl font-bold outline-none">
           Paso {step + 1} de {PROFILE_SECTIONS.length}: {SECTION_TITLE[section]}
         </h2>
 
@@ -575,7 +575,7 @@ export function ProfileForm({ user }: { readonly user: User }) {
               isDestructive
             />
             {experiencia.hasNoExperience ? (
-              <p className="rounded-card bg-muted p-5 text-muted-foreground">
+              <p className="rounded-card bg-muted p-5">
                 No pasa nada: muchas vacantes de prácticas y primer empleo no piden experiencia. Tus competencias y tu formación hablan por ti.
               </p>
             ) : (
@@ -585,7 +585,7 @@ export function ProfileForm({ user }: { readonly user: User }) {
                   const itemErrors = errors.experiencia.items[index] ?? {};
                   const field = (name: keyof ExperienceInput) => `${base}-${name}`;
                   return (
-                    <div key={item.key} role="group" aria-labelledby={`${base}-titulo`} className="space-y-6 rounded-card border bg-card p-5">
+                    <div key={item.key} role="group" aria-labelledby={`${base}-titulo`} className="space-y-6 rounded-card bg-muted p-5 md:p-6">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <h3 id={`${base}-titulo`} className="text-lg font-semibold">
                           Experiencia {index + 1}
@@ -644,7 +644,7 @@ export function ProfileForm({ user }: { readonly user: User }) {
               error={shown("disponibilidad", "perfil-desiredJobTypes", errors.disponibilidad.desiredJobTypes)}
             />
             {consent ? (
-              <div className="space-y-4 rounded-card border bg-card p-5">
+              <div className="space-y-4 rounded-card bg-muted p-5">
                 <p>
                   El {formatDate(consent.grantedAt)} autorizaste que las empresas verificadas vean tu perfil, según la versión{" "}
                   {consent.version} de la política de privacidad. Puedes retirar esta autorización cuando quieras.

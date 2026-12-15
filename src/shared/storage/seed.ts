@@ -127,12 +127,12 @@ function approvedCompany(
     | "canton"
     | "address"
     | "institutionalEmail"
+    | "logoUrl"
   >,
 ): Company {
   return {
     status: "aprobada",
     organizationType: "empresa_privada",
-    logoUrl: null,
     website: "",
     province: "Manabí",
     phone: "052610000",
@@ -176,7 +176,7 @@ const COMPANIES: readonly Company[] = [
     foundedYear: 1998,
     description:
       "Procesamos y exportamos conservas de atún desde el puerto de Manta a Europa y Latinoamérica. Buscamos talento en calidad, logística, tecnología y administración para nuestras plantas de Manta y Jaramijó.",
-    logoUrl: null,
+    logoUrl: "/logos/conservera-pacifico.svg",
     website: "https://conservera-pacifico.example.ec",
     province: "Manabí",
     canton: "Manta",
@@ -219,7 +219,7 @@ const COMPANIES: readonly Company[] = [
     foundedYear: 2019,
     description:
       "Acopiamos y exportamos cacao fino de aroma y frutas tropicales de productores de Portoviejo, Santa Ana y Rocafuerte, con trazabilidad desde la finca hasta el contenedor.",
-    logoUrl: null,
+    logoUrl: "/logos/valle-portoviejo.svg",
     website: "",
     province: "Manabí",
     canton: "Portoviejo",
@@ -243,6 +243,7 @@ const COMPANIES: readonly Company[] = [
   },
   approvedCompany({
     id: "c-3",
+    logoUrl: "/logos/murcielago-suites.svg",
     ownerUserId: "u-emp-3",
     ruc: "1390034567001",
     legalName: "Hotelera Playa Murciélago Suites S.A.",
@@ -259,6 +260,7 @@ const COMPANIES: readonly Company[] = [
   }),
   approvedCompany({
     id: "c-4",
+    logoUrl: "/logos/nodo-digital.svg",
     ownerUserId: "u-emp-4",
     ruc: "1390045678001",
     legalName: "Nodo Digital Manabí Cía. Ltda.",

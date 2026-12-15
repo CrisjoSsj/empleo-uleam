@@ -29,10 +29,10 @@ export function ProfileProgress({ completion }: { readonly completion: ProfileCo
   return (
     <div className="space-y-3">
       <Progress value={completion.percent} getAriaValueText={() => text}>
-        <ProgressLabel className="text-base">Avance de tu perfil</ProgressLabel>
-        <ProgressValue className="text-base font-semibold text-foreground">{() => text}</ProgressValue>
+        <ProgressLabel className="text-lg font-semibold">Avance de tu perfil</ProgressLabel>
+        <ProgressValue className="text-lg font-semibold text-foreground">{() => text}</ProgressValue>
       </Progress>
-      <p className="text-muted-foreground">
+      <p>
         {completion.isComplete
           ? "Completaste las cinco secciones."
           : `Te falta: ${formatSectionList(completion.missing)}.`}

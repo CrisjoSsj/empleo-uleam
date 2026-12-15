@@ -12,8 +12,7 @@ export default function CandidateProfilePage() {
     <RequireRole role="candidato">
       {(user) => (
         <>
-          <PageHero
-            size="compact"
+          <PageHero width="narrow"
             title="Mi perfil"
             subtitle="Tu perfil por competencias es gratis para estudiantes y graduados ULEAM. Puedes guardar y seguir después."
           />

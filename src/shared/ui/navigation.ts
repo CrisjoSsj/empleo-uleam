@@ -12,6 +12,8 @@ import type { Role } from "@/shared/domain/types";
 export interface NavItem {
   readonly href: string;
   readonly label: string;
+  // Texto corto para la barra inferior del celular; el nombre accesible sigue siendo `label`.
+  readonly shortLabel?: string;
   readonly icon: LucideIcon;
 }
 
@@ -20,7 +22,7 @@ export const ROLE_NAVIGATION: Readonly<Record<Role, readonly NavItem[]>> = {
   candidato: [
     { href: "/candidato", label: "Inicio", icon: House },
     { href: "/candidato/perfil", label: "Mi perfil", icon: UserRoundPen },
-    { href: "/candidato/emparejamiento", label: "Comparar competencias", icon: ListChecks },
+    { href: "/candidato/emparejamiento", label: "Comparar competencias", shortLabel: "Comparar", icon: ListChecks },
   ],
   empresa: [{ href: "/empresa", label: "Inicio", icon: Building2 }],
   admin: [

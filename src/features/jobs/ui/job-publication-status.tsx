@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { Job } from "@/shared/domain/types";
 import { canTransitionJob } from "@/shared/domain/workflows";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
@@ -41,7 +42,7 @@ export function JobPublicationStatus({ job, canManage }: { readonly job: Job; re
 
   if (!review && !editable && actions.length === 0 && !message && job.status !== "en_revision") return null;
 
-  return <section aria-label="Publicación de la vacante" className="space-y-4 rounded-card border bg-card p-4 md:p-5">
+  return <section aria-label="Publicación de la vacante" className={cn("space-y-4", (review || job.status === "en_revision") && "rounded-card bg-muted p-5 md:p-6")}>
     <p ref={status} role="status" tabIndex={-1} className={message ? "font-medium" : "sr-only"}>{message}</p>
     {error && <p role="alert" className="text-destructive">{error}</p>}
     {review && <div className="space-y-1"><h2 className="font-bold">Motivo de curaduría</h2><p className="wrap-anywhere">{review.reason}</p></div>}

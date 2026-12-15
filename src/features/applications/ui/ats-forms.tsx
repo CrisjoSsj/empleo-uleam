@@ -74,7 +74,7 @@ export function StepButtons({
   const steps = NEXT_STEPS[application.status] ?? [];
   if (steps.length === 0) return null;
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="grid gap-3">
       {steps.map((step, index) => (
         <Button
           key={step}
