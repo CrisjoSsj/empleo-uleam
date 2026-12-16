@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { Company, User } from "@/shared/domain/types";
 import { formatDate } from "@/shared/format";
 import { FormField } from "@/shared/ui/form-field";
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { beginCompanyReview, companyMessage, resolveCompany } from "../actions";
 import { MIN_REVIEW_REASON_LENGTH, type ReviewDecision } from "../domain";
 
@@ -20,6 +21,7 @@ export function CompanyReviewPanel({ company, admin }: { readonly company: Compa
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<ReviewDecision | null>(null);
+  const [confirmApproval, setConfirmApproval] = useState(false);
   const rep = company.legalRepresentative;
 
   function start() {
@@ -33,6 +35,10 @@ export function CompanyReviewPanel({ company, admin }: { readonly company: Compa
       document.getElementById(`motivo-${company.id}`)?.focus();
       return;
     }
+    if (decision === "aprobada" && !confirmApproval) {
+      setConfirmApproval(true);
+      return;
+    }
     // Rechazar es definitivo (estado final): pide confirmación antes de aplicar.
     if (decision === "rechazada" && pending !== "rechazada") {
       setPending("rechazada");
@@ -41,6 +47,7 @@ export function CompanyReviewPanel({ company, admin }: { readonly company: Compa
     const result = resolveCompany(company.id, decision, reason, admin.id);
     if (!result.ok) setError(companyMessage(result.error));
     setPending(null);
+    setConfirmApproval(false);
   }
 
   return (
@@ -60,6 +67,9 @@ export function CompanyReviewPanel({ company, admin }: { readonly company: Compa
           </li>
         ))}
       </ul>
+      <p className="rounded-control border border-warning/40 bg-warning/10 p-3 text-sm text-foreground">
+        Esta demo conserva solo el nombre y el tamaño de cada PDF; el contenido del archivo no está disponible para revisión.
+      </p>
       {company.reviews.length > 0 && (
         <ul className="space-y-1 text-sm text-muted-foreground">
           {company.reviews.map((review) => (
@@ -86,7 +96,7 @@ export function CompanyReviewPanel({ company, admin }: { readonly company: Compa
             )}
           </FormField>
           <div className="flex flex-wrap gap-3">
-            <Button onClick={() => decide("aprobada")}>Aprobar</Button>
+            <Button onClick={() => setConfirmApproval(true)}>Aprobar</Button>
             <Button variant="outline" onClick={() => decide("observada")}>Observar</Button>
             <Button variant="destructive" onClick={() => decide("rechazada")}>
               {pending === "rechazada" ? "Confirmar rechazo definitivo" : "Rechazar"}
@@ -96,6 +106,14 @@ export function CompanyReviewPanel({ company, admin }: { readonly company: Compa
         </div>
       )}
       {error && company.status !== "en_revision" && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <ConfirmDialog
+        isOpen={confirmApproval}
+        onOpenChange={setConfirmApproval}
+        title="Confirmar aprobación de empresa"
+        description={<>Vas a aprobar a <strong>{company.tradeName || company.legalName}</strong>. La empresa podrá publicar vacantes después de esta decisión.</>}
+        confirmLabel="Sí, aprobar empresa"
+        onConfirm={() => decide("aprobada")}
+      />
     </div>
   );
 }

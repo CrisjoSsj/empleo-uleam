@@ -16,6 +16,7 @@ import {
 } from "@/shared/domain/catalogs";
 import type {
   CompanySize,
+  Company,
   OrganizationType,
   User,
 } from "@/shared/domain/types";
@@ -191,22 +192,52 @@ function draftKey(userId: string): string {
   return `empleo-uleam:borrador-empresa:${userId}`;
 }
 
-function loadDraft(userId: string): FormState {
-  try {
-    const raw = window.localStorage.getItem(draftKey(userId));
-    const parsed = raw ? (JSON.parse(raw) as Partial<FormState>) : null;
-    // La autorización nunca se recupera: el consentimiento se da al enviar (casilla no premarcada).
-    return parsed ? { ...EMPTY, ...parsed, hasAcceptedAuthorization: false } : EMPTY;
-  } catch {
-    return EMPTY;
-  }
+function formFromCompany(company: Company): FormState {
+  return {
+    organizationType: company.organizationType,
+    ruc: company.ruc,
+    legalName: company.legalName,
+    tradeName: company.tradeName,
+    sectors: company.sectors,
+    size: company.size,
+    employees: String(company.employees),
+    foundedYear: String(company.foundedYear),
+    description: company.description,
+    province: company.province,
+    canton: company.canton,
+    address: company.address,
+    phone: company.phone,
+    institutionalEmail: company.institutionalEmail,
+    website: company.website,
+    repDocument: company.legalRepresentative.documentNumber,
+    repName: company.legalRepresentative.fullName,
+    repPosition: company.legalRepresentative.position,
+    repEmail: company.legalRepresentative.email,
+    repMobile: company.legalRepresentative.mobile,
+    docs: {
+      docRuc: company.documents.ruc ? { name: company.documents.ruc.name, sizeBytes: company.documents.ruc.sizeBytes } : null,
+      docAppointment: company.documents.appointment ? { name: company.documents.appointment.name, sizeBytes: company.documents.appointment.sizeBytes } : null,
+      docRepresentative: company.documents.representativeId ? { name: company.documents.representativeId.name, sizeBytes: company.documents.representativeId.sizeBytes } : null,
+    },
+    docErrors: EMPTY.docErrors,
+    hasAcceptedAuthorization: false,
+  };
 }
 
-export function CompanyForm({ user }: { readonly user: User }) {
+export function CompanyForm({ user, existingCompany }: { readonly user: User; readonly existingCompany?: Company }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const { settings } = useDatabase();
-  const [form, setForm] = useState<FormState>(() => loadDraft(user.id));
+  const [form, setForm] = useState<FormState>(() => {
+    const recovered = existingCompany ? formFromCompany(existingCompany) : EMPTY;
+    try {
+      const raw = window.localStorage.getItem(draftKey(user.id));
+      const parsed = raw ? (JSON.parse(raw) as Partial<FormState>) : null;
+      return parsed ? { ...recovered, ...parsed, hasAcceptedAuthorization: false } : recovered;
+    } catch {
+      return recovered;
+    }
+  });
   const [step, setStep] = useState(0);
   const [touched, setTouched] = useState<ReadonlySet<FieldName>>(new Set());
   const [serverError, setServerError] = useState<string | null>(null);
@@ -217,8 +248,14 @@ export function CompanyForm({ user }: { readonly user: User }) {
   const stepErrors = (index: number): FieldName[] => fieldsOf(index).filter((field) => errors[field]);
 
   function update<K extends keyof FormState>(field: K, value: FormState[K]) {
-    setForm((current) => ({ ...current, [field]: value }));
+    const next = { ...form, [field]: value };
+    setForm(next);
     setServerError(null);
+    try {
+      window.localStorage.setItem(draftKey(user.id), JSON.stringify(next));
+    } catch {
+      setServerError("No se pudo guardar automáticamente el borrador en este navegador. Usa «Guardar y seguir después».");
+    }
   }
   const touch = (field: FieldName) => setTouched((current) => new Set(current).add(field));
 
@@ -251,6 +288,12 @@ export function CompanyForm({ user }: { readonly user: User }) {
       docs: { ...current.docs, [key]: error ? null : { name: file.name, sizeBytes: file.size } },
       docErrors: { ...current.docErrors, [key]: error },
     }));
+    try {
+      const next = { ...form, docs: { ...form.docs, [key]: error ? null : { name: file.name, sizeBytes: file.size } }, docErrors: { ...form.docErrors, [key]: error } };
+      window.localStorage.setItem(draftKey(user.id), JSON.stringify(next));
+    } catch {
+      setServerError("No se pudo guardar automáticamente el borrador en este navegador. Usa «Guardar y seguir después».");
+    }
     touch(key);
   }
 
@@ -436,7 +479,7 @@ export function CompanyForm({ user }: { readonly user: User }) {
 
       {step === 3 && (
         <div className="space-y-6">
-          <p className="text-muted-foreground">Sube cada documento en PDF de máximo 5 MB. En este prototipo solo se guarda el nombre y el tamaño; usa archivos ficticios.</p>
+            <p className="text-muted-foreground">Sube cada documento en PDF de máximo 5 MB. En este prototipo solo se guarda el nombre y el tamaño; usa archivos ficticios.</p>
           {(Object.keys(DOC_LABELS) as DocKey[]).map((key) => (
             <FormField
               key={key}
@@ -446,7 +489,12 @@ export function CompanyForm({ user }: { readonly user: User }) {
               {...(form.docs[key] ? { hint: `Archivo cargado: ${form.docs[key]?.name} (${((form.docs[key]?.sizeBytes ?? 0) / 1048576).toFixed(2)} MB)` } : {})}
               isRequired
             >
-              {(control) => <Input {...control} type="file" accept="application/pdf,.pdf" onChange={(event) => onDocument(key, event)} />}
+              {(control) => (
+                <div className="space-y-2">
+                  <Input {...control} type="file" accept="application/pdf,.pdf" onChange={(event) => onDocument(key, event)} />
+                  {form.docs[key] && <p className="text-sm text-muted-foreground">Documento ya registrado: {form.docs[key]?.name}. El prototipo conserva sus datos, pero no el archivo; vuelve a adjuntarlo solo si necesitas reemplazarlo.</p>}
+                </div>
+              )}
             </FormField>
           ))}
         </div>
