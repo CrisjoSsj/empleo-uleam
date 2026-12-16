@@ -15,6 +15,8 @@ interface FormFieldProps {
   readonly hint?: string;
   readonly error?: string | null;
   readonly isRequired?: boolean;
+  // "alert" anuncia el error apenas aparece, para campos que fallan sin mover el foco (por ejemplo, al elegir un archivo).
+  readonly errorRole?: "alert";
   readonly children: (control: FieldControlProps) => ReactNode;
 }
 
@@ -25,6 +27,7 @@ export function FormField({
   hint,
   error,
   isRequired = false,
+  errorRole,
   children,
 }: FormFieldProps) {
   const hintId = hint ? `${id}-ayuda` : undefined;
@@ -33,7 +36,7 @@ export function FormField({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id} className="text-base">
+      <Label htmlFor={id} className="text-base font-semibold">
         {label}
         {!isRequired && (
           <span className="font-normal text-muted-foreground">(opcional)</span>
@@ -45,14 +48,10 @@ export function FormField({
         "aria-describedby": describedBy,
         "aria-required": isRequired,
       })}
-      {error && (
-        <p
-          id={errorId}
-          className="flex items-start gap-1.5 text-sm text-destructive"
-        >
-          <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span>{error}</span>
-        </p>
+      {error && errorId && (
+        <FieldErrorText id={errorId} {...(errorRole ? { role: errorRole } : {})}>
+          {error}
+        </FieldErrorText>
       )}
       {hint && (
         <p id={hintId} className="text-sm text-muted-foreground">
@@ -60,6 +59,24 @@ export function FormField({
         </p>
       )}
     </div>
+  );
+}
+
+// Error junto al campo o al grupo: siempre con ícono y texto (el color nunca va solo).
+export function FieldErrorText({
+  id,
+  role,
+  children,
+}: {
+  readonly id: string;
+  readonly role?: "alert";
+  readonly children: ReactNode;
+}) {
+  return (
+    <p id={id} role={role} className="flex items-start gap-1.5 text-sm text-destructive">
+      <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <span>{children}</span>
+    </p>
   );
 }
 

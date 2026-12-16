@@ -1,7 +1,6 @@
 "use client";
 
-import { Clock, Hourglass, ShieldAlert, Timer } from "lucide-react";
-import type { ReactNode } from "react";
+import { CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDatabase, useIsHydrated } from "@/shared/storage/store";
 import { PageBody, PageHero, Section } from "@/shared/ui/page-shell";
@@ -46,24 +45,26 @@ function StatusBars<K extends string>({
   readonly emptyText: string;
 }) {
   if (total === 0) {
-    return <p className="rounded-card bg-muted p-6 text-muted-foreground">{emptyText}</p>;
+    return <p className="rounded-card bg-muted p-6">{emptyText}</p>;
   }
   return (
-    <ul aria-label={`${title}: ${total} en total`} className="divide-y overflow-hidden rounded-card border bg-card">
+    <ul aria-label={`${title}: ${total} en total`} className="divide-y border-y">
       {slices.map((slice) => (
-        <li key={slice.key} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 p-3 sm:grid-cols-[9.5rem_1fr_auto] md:px-5">
-          <StatusBadge meta={meta[slice.key]} className="justify-self-start" />
-          <span aria-hidden="true" className="order-3 col-span-2 h-2.5 overflow-hidden rounded-full bg-muted sm:order-none sm:col-span-1">
+        <li key={slice.key} className="space-y-2.5 py-3">
+          <span className="flex items-center justify-between gap-3">
+            <StatusBadge meta={meta[slice.key]} className="bg-transparent px-0 py-0 text-base" />
+            <span className={cn("whitespace-nowrap", slice.count === 0 && "text-muted-foreground")}>
+              <strong className="font-bold">{slice.count}</strong>{" "}
+              <span className="text-muted-foreground">
+                {slice.count === 1 ? "registro" : "registros"} · {slice.percent} %
+              </span>
+            </span>
+          </span>
+          <span aria-hidden="true" className="block h-2 rounded-r-sm bg-muted">
             <span
-              className={cn("block h-full rounded-full", BAR_TONE[meta[slice.key].tone])}
+              className={cn("block h-full rounded-r-sm", BAR_TONE[meta[slice.key].tone])}
               style={{ width: `${slice.percent}%` }}
             />
-          </span>
-          <span className="text-sm tabular-nums">
-            <strong className="font-semibold">{slice.count}</strong>{" "}
-            <span className="text-muted-foreground">
-              {slice.count === 1 ? "registro" : "registros"} · {slice.percent} %
-            </span>
           </span>
         </li>
       ))}
@@ -71,15 +72,25 @@ function StatusBars<K extends string>({
   );
 }
 
-function Kpi({ icon, label, value, detail }: { readonly icon: ReactNode; readonly label: string; readonly value: string; readonly detail: string }) {
+function Kpi({
+  label,
+  value,
+  detail,
+  isAlert = false,
+}: {
+  readonly label: string;
+  readonly value: string;
+  readonly detail: string;
+  readonly isAlert?: boolean;
+}) {
   return (
-    <div className="space-y-1 rounded-card border bg-card p-4">
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <span aria-hidden="true">{icon}</span>
+    <div className="flex flex-col gap-1 py-5 sm:px-6 sm:py-1 sm:first:pl-0">
+      <dt className="flex items-center gap-1.5 font-semibold">
+        {isAlert && <CircleAlert aria-hidden="true" className="size-5 shrink-0 text-destructive" />}
         {label}
-      </p>
-      <p className="text-3xl font-bold tabular-nums">{value}</p>
-      <p className="text-sm text-muted-foreground">{detail}</p>
+      </dt>
+      <dd className={cn("text-4xl font-bold tracking-tight", isAlert && "text-destructive")}>{value}</dd>
+      <dd className="text-muted-foreground">{detail}</dd>
     </div>
   );
 }
@@ -91,33 +102,33 @@ function VerificationKpis({ indicators }: { readonly indicators: Indicators }) {
       ? "Sin datos"
       : `${verification.averageHours.toLocaleString("es-EC", { maximumFractionDigits: 1 })} h`;
   const within = verification.withinLimitPercent === null ? "Sin datos" : `${verification.withinLimitPercent} %`;
+  const resolved = `${verification.resolved} ${verification.resolved === 1 ? "empresa resuelta" : "empresas resueltas"}`;
+  const hasDecisions = verification.resolved > 0;
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <dl className="grid divide-y border-y sm:grid-cols-2 sm:gap-y-8 sm:divide-y-0 sm:py-6 lg:grid-cols-4 lg:divide-x">
       <Kpi
-        icon={<Timer className="size-4" />}
         label="Tiempo medio de verificación"
         value={average}
-        detail={verification.resolved === 0 ? "Aún no hay decisiones" : `Sobre ${verification.resolved} ${verification.resolved === 1 ? "empresa resuelta" : "empresas resueltas"}`}
+        detail={hasDecisions ? `Sobre ${resolved}` : "Aún no hay decisiones"}
       />
+      {/* Solo cuenta lo ya decidido: las que siguen esperando fuera de plazo van en su propia cifra. */}
       <Kpi
-        icon={<Clock className="size-4" />}
-        label={`Dentro de ${verification.limitHours} h`}
+        label={`Resueltas en ${verification.limitHours} h`}
         value={within}
-        detail="Decisiones tomadas en el plazo del SOP"
+        detail={hasDecisions ? `De ${resolved}; no cuenta las pendientes` : "Aún no hay decisiones"}
       />
       <Kpi
-        icon={<Hourglass className="size-4" />}
         label="Esperando verificación"
         value={String(verification.pending)}
         detail={verification.pending === 1 ? "Empresa pendiente o en revisión" : "Empresas pendientes o en revisión"}
       />
       <Kpi
-        icon={<ShieldAlert className="size-4" />}
         label="Plazo vencido"
         value={String(verification.overdue)}
-        detail={verification.overdue === 0 ? "Ninguna fuera de plazo" : "Superan las horas permitidas"}
+        detail={verification.overdue === 0 ? "Ninguna fuera de plazo" : `${verification.overdue === 1 ? "Sigue" : "Siguen"} sin respuesta después de ${verification.limitHours} h`}
+        isAlert={verification.overdue > 0}
       />
-    </div>
+    </dl>
   );
 }
 
@@ -146,36 +157,38 @@ export function IndicatorsDashboard() {
         subtitle="Estado de empresas, vacantes y postulaciones, y qué tan rápido se verifica a las empresas."
       />
       <PageBody>
-        <Section title="Verificación de empresas" index={0}>
+        <Section title="Verificación de empresas">
           <VerificationKpis indicators={indicators} />
         </Section>
-        <Section title="Empresas por estado" index={1}>
-          <StatusBars
-            title="Empresas por estado"
-            slices={indicators.companies}
-            meta={COMPANY_STATUS}
-            total={indicators.totals.companies}
-            emptyText="Aún no hay empresas registradas. Cuando una empresa envíe su registro aparecerá aquí."
-          />
-        </Section>
-        <Section title="Vacantes por estado" index={2}>
-          <StatusBars
-            title="Vacantes por estado"
-            slices={indicators.jobs}
-            meta={JOB_STATUS}
-            total={indicators.totals.jobs}
-            emptyText="Aún no hay vacantes. Aparecerán cuando una empresa aprobada publique."
-          />
-        </Section>
-        <Section title="Postulaciones por estado" index={3}>
-          <StatusBars
-            title="Postulaciones por estado"
-            slices={indicators.applications}
-            meta={APPLICATION_STATUS}
-            total={indicators.totals.applications}
-            emptyText="Aún no hay postulaciones. Aparecerán cuando los candidatos se postulen."
-          />
-        </Section>
+        <div className="grid gap-x-12 gap-y-12 lg:grid-cols-3">
+          <Section title="Empresas por estado">
+            <StatusBars
+              title="Empresas por estado"
+              slices={indicators.companies}
+              meta={COMPANY_STATUS}
+              total={indicators.totals.companies}
+              emptyText="Aún no hay empresas registradas. Cuando una empresa envíe su registro aparecerá aquí."
+            />
+          </Section>
+          <Section title="Vacantes por estado">
+            <StatusBars
+              title="Vacantes por estado"
+              slices={indicators.jobs}
+              meta={JOB_STATUS}
+              total={indicators.totals.jobs}
+              emptyText="Aún no hay vacantes. Aparecerán cuando una empresa aprobada publique."
+            />
+          </Section>
+          <Section title="Postulaciones por estado">
+            <StatusBars
+              title="Postulaciones por estado"
+              slices={indicators.applications}
+              meta={APPLICATION_STATUS}
+              total={indicators.totals.applications}
+              emptyText="Aún no hay postulaciones. Aparecerán cuando los candidatos se postulen."
+            />
+          </Section>
+        </div>
       </PageBody>
     </>
   );

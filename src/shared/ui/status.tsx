@@ -6,8 +6,10 @@ import {
   Eye,
   type LucideIcon,
 } from "lucide-react";
+import { CERTIFICATE_STATUS_LABEL } from "@/shared/domain/catalogs";
 import type {
   ApplicationStatus,
+  CertificateStatus,
   CompanyStatus,
   JobStatus,
 } from "@/shared/domain/types";
@@ -34,6 +36,7 @@ export const JOB_STATUS: Readonly<Record<JobStatus, StatusMeta>> = {
   borrador: { label: "Borrador", tone: "neutral" },
   en_revision: { label: "En revisión", tone: "progress" },
   observada: { label: "Observada", tone: "warning" },
+  rechazada: { label: "Rechazada", tone: "danger" },
   publicada: { label: "Publicada", tone: "success" },
   pausada: { label: "Pausada", tone: "neutral" },
   cerrada: { label: "Cerrada", tone: "neutral" },
@@ -54,10 +57,25 @@ export const APPLICATION_STATUS: Readonly<
   retirada: { label: "Retirada", tone: "neutral" },
 };
 
+// A.4.5: el perfil es visible para las empresas solo si está completo y la persona lo autorizó.
+export const PROFILE_VISIBILITY: Readonly<
+  Record<"visible" | "oculto", StatusMeta>
+> = {
+  visible: { label: "Visible para empresas", tone: "success" },
+  oculto: { label: "No visible para empresas", tone: "neutral" },
+};
+
+// Fase 4 del SOP: verificación de los certificados del candidato (las etiquetas vienen del catálogo, que también usa la hoja de vida).
+export const CERTIFICATE_STATUS: Readonly<Record<CertificateStatus, StatusMeta>> = {
+  en_verificacion: { label: CERTIFICATE_STATUS_LABEL.en_verificacion, tone: "progress" },
+  verificado: { label: CERTIFICATE_STATUS_LABEL.verificado, tone: "success" },
+  observado: { label: CERTIFICATE_STATUS_LABEL.observado, tone: "warning" },
+};
+
 const TONE_STYLE: Readonly<
   Record<Tone, { readonly className: string; readonly icon: LucideIcon }>
 > = {
-  neutral: { className: "bg-muted text-foreground", icon: CircleDashed },
+  neutral: { className: "bg-foreground/8 text-foreground", icon: CircleDashed },
   progress: { className: "bg-info/12 text-info", icon: Clock },
   success: { className: "bg-success/12 text-success", icon: CircleCheck },
   // El ámbar puro no llega a 4,5:1 sobre su fondo tintado: se mezcla con el color de texto para oscurecerlo.

@@ -1,6 +1,8 @@
 // Catálogos controlados (Anexo A: listas controladas, no texto libre).
 // Valores de ejemplo para el prototipo; el catálogo oficial lo mantiene la administración (A.17).
 
+import type { AcademicStatus, Availability, CertificateStatus, SkillLevel } from "./types";
+
 export const PROVINCES = [
   "Azuay",
   "Bolívar",
@@ -158,3 +160,64 @@ export const SALARY_RANGES = [
 
 // A.7: modalidad de la entrevista.
 export const INTERVIEW_MODES = ["Presencial", "Videollamada", "Llamada telefónica"] as const;
+
+// A.4.2: estado académico y nivel de cada competencia (también los muestran el detalle de la vacante y el ATS).
+export const ACADEMIC_STATUS_LABEL: Readonly<Record<AcademicStatus, string>> = {
+  estudiante_ultimo_nivel: "Estudiante de último nivel",
+  egresado: "Egresado",
+  graduado: "Graduado",
+};
+
+export const SKILL_LEVEL_LABEL: Readonly<Record<SkillLevel, string>> = {
+  basico: "básico",
+  intermedio: "intermedio",
+  avanzado: "avanzado",
+};
+
+// A.4.2: idiomas adicionales al español y su nivel (Marco Común Europeo).
+export const LANGUAGES = [
+  "Inglés",
+  "Francés",
+  "Portugués",
+  "Alemán",
+  "Italiano",
+  "Chino mandarín",
+  "Kichwa",
+] as const;
+
+export const LANGUAGE_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2", "Nativo"] as const;
+
+// A.4.4: tipo de experiencia.
+export const EXPERIENCE_KINDS = [
+  "Empleo",
+  "Prácticas preprofesionales",
+  "Pasantía",
+  "Vinculación con la sociedad",
+  "Voluntariado",
+  "Emprendimiento propio",
+] as const;
+
+// A.4.5: disponibilidad y tipos de empleo que busca.
+export const AVAILABILITY_LABEL: Readonly<Record<Availability, string>> = {
+  inmediata: "Inmediata",
+  en_15_dias: "En 15 días",
+  en_30_dias: "En 30 días",
+  fines_de_semana: "Solo fines de semana",
+};
+
+export const DESIRED_JOB_TYPES = [
+  "Tiempo completo",
+  "Medio tiempo",
+  "Prácticas",
+  "Por proyecto",
+  "Presencial",
+  "Remoto",
+  "Híbrido",
+] as const;
+
+// Fase 4 del SOP: estado de la verificación de cada certificado (lo muestran el perfil y la hoja de vida).
+export const CERTIFICATE_STATUS_LABEL: Readonly<Record<CertificateStatus, string>> = {
+  en_verificacion: "En verificación",
+  verificado: "Verificado",
+  observado: "Observado",
+};

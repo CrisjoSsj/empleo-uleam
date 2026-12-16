@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { STORAGE_KEY } from "../src/shared/storage/storage-key";
 import { expectNoAxeViolations, expectNoHorizontalScroll, signInWithDemoAccount } from "./support";
 
 // Funcionalidad adicional (issue #7): comparación explicable por competencias con consentimiento `uso_ia`.
@@ -92,6 +93,33 @@ test("a candidate turns it on from a job and can still apply with missing skills
   await page.getByRole("checkbox", { name: /autorizo que esta empresa vea mi perfil/ }).click();
   await page.getByRole("button", { name: "Postularme" }).click();
   await expect(page.getByText("Postulación enviada. La empresa ya puede ver tu perfil.")).toBeVisible();
+});
+
+test("without technical skills the comparison sends the candidate to complete the profile", async ({ page }) => {
+  await signInAsCandidate(page);
+  // Deja a la candidata sin competencias técnicas, como quien recién empieza su perfil.
+  await page.evaluate((storageKey) => {
+    const db = JSON.parse(window.localStorage.getItem(storageKey) ?? "null");
+    db.candidates = db.candidates.map((profile: { userId: string }) =>
+      profile.userId === db.session.userId ? { ...profile, technicalSkills: [] } : profile,
+    );
+    window.localStorage.setItem(storageKey, JSON.stringify(db));
+  }, STORAGE_KEY);
+  await page.goto("/vacantes/j-7");
+  await page.getByRole("link", { name: "Activar la comparación" }).click();
+  await enableMatching(page);
+
+  await expect(page.getByText(/Tu perfil aún no tiene competencias técnicas/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Completar mi perfil" })).toHaveAttribute("href", "/candidato/perfil");
+  await expectNoAxeViolations(page);
+
+  await page.goto("/vacantes/j-7");
+  const skills = page.getByRole("region", { name: "Tus competencias", exact: true });
+  await expect(skills.getByText(/también hacen falta para postular/)).toBeVisible();
+  await expect(skills.getByText(/puedes postularte aunque te falten competencias/)).toHaveCount(0);
+  await expect(skills.getByRole("link", { name: "Completar mi perfil" })).toHaveAttribute("href", "/candidato/perfil?volver=%2Fvacantes%2Fj-7");
+  await expectNoHorizontalScroll(page);
+  await expectNoAxeViolations(page);
 });
 
 test("a company sees the comparison only with the candidate's consent, as an aid for a person", async ({ page }) => {

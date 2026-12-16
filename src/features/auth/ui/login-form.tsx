@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { User } from "@/shared/domain/types";
 import { DEMO_ACCOUNTS } from "@/shared/storage/seed";
-import { FormField } from "@/shared/ui/form-field";
+import { focusFirstInvalid, FormField } from "@/shared/ui/form-field";
 import { PasswordInput } from "@/shared/ui/password-input";
 import { normalizeEmail } from "@/shared/validation/rules";
 import { resendEmail, signIn, submitSecondFactor } from "../actions";
@@ -24,7 +24,7 @@ interface FormError {
 
 function FormAlert({ error, children }: { readonly error: FormError; readonly children?: React.ReactNode }) {
   return (
-    <div role="alert" className="space-y-3 rounded-xl bg-destructive/10 p-4 text-destructive">
+    <div role="alert" className="space-y-3 rounded-control bg-destructive/10 p-4 text-destructive">
       <p className="flex items-start gap-2">
         <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
         <span>{error.message}</span>
@@ -56,7 +56,7 @@ function SecondFactorStep({ code, onDone }: { readonly code: string; readonly on
           Las cuentas de administración piden un código de 6 dígitos además de la contraseña.
         </p>
       </div>
-      <div className="flex items-start gap-3 rounded-xl bg-muted p-4">
+      <div className="flex items-start gap-3 rounded-card bg-muted p-5">
         <Mail aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
         <p>
           <span className="block text-sm text-muted-foreground">Bandeja simulada del prototipo</span>
@@ -91,18 +91,30 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<FormError | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [pendingCode, setPendingCode] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function finish(user: User) {
     toast.success(`Ingresaste como ${ROLE_LABEL[user.role].toLowerCase()}.`);
-    router.push(safeNextPath(nextParam, window.location.origin) ?? ROLE_HOME[user.role]);
+    const destination =
+      safeNextPath(nextParam, window.location.origin) ?? ROLE_HOME[user.role];
+    if (destination === ROLE_HOME.candidato) {
+      document.title = "Mi búsqueda de empleo · Empleo ULEAM";
+    }
+    router.push(destination);
   }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!email.trim() || !password) {
-      setError({ code: "vacio", message: "Escribe tu correo y tu contraseña para ingresar." });
+    const nextEmailError = email.trim() ? null : "Escribe tu correo electrónico.";
+    const nextPasswordError = password ? null : "Escribe tu contraseña.";
+    setEmailError(nextEmailError);
+    setPasswordError(nextPasswordError);
+    if (nextEmailError || nextPasswordError) {
+      setError(null);
+      focusFirstInvalid(event.currentTarget);
       return;
     }
     setIsSubmitting(true);
@@ -142,7 +154,7 @@ export function LoginForm() {
             )}
           </FormAlert>
         )}
-        <FormField id="ingreso-correo" label="Correo electrónico" isRequired>
+        <FormField id="ingreso-correo" label="Correo electrónico" error={emailError} isRequired>
           {(control) => (
             <Input
               {...control}
@@ -150,24 +162,35 @@ export function LoginForm() {
               inputMode="email"
               autoComplete="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setEmailError(null);
+              }}
             />
           )}
         </FormField>
-        <FormField id="ingreso-clave" label="Contraseña" isRequired>
+        <FormField id="ingreso-clave" label="Contraseña" error={passwordError} isRequired>
           {(control) => (
             <PasswordInput
               {...control}
               autoComplete="current-password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setPasswordError(null);
+              }}
             />
           )}
         </FormField>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-4">
           <Button type="submit" size="lg" disabled={isSubmitting}>
             {isSubmitting ? "Ingresando…" : "Ingresar"}
           </Button>
+          {isSubmitting && (
+            <p role="status" className="text-sm text-muted-foreground">
+              Validando tus datos…
+            </p>
+          )}
           <p className="text-muted-foreground">
             ¿No tienes cuenta?{" "}
             <Link href="/registro" className="font-medium text-primary underline underline-offset-4">
@@ -177,16 +200,16 @@ export function LoginForm() {
         </div>
       </form>
 
-      <section id="cuentas-prueba" aria-labelledby="cuentas-prueba-titulo" className="space-y-3 border-t pt-6">
-        <h2 id="cuentas-prueba-titulo" className="text-lg font-bold">
+      <section id="cuentas-prueba" aria-labelledby="cuentas-prueba-titulo" className="scroll-mt-24 space-y-4 rounded-card bg-muted p-5 md:p-6">
+        <h2 id="cuentas-prueba-titulo" className="text-xl font-bold">
           Cuentas de prueba
         </h2>
         <p className="text-muted-foreground">Datos ficticios para revisar el prototipo. Elige una para llenar el formulario.</p>
-        <ul className="divide-y rounded-xl border bg-card">
+        <ul className="divide-y border-t">
           {DEMO_ACCOUNTS.map((account) => (
-            <li key={account.email} className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <li key={account.email} className="flex flex-wrap items-center justify-between gap-3 pt-4 not-last:pb-4">
               <span className="min-w-0">
-                <span className="block font-medium">{account.label}</span>
+                <span className="block font-semibold">{account.label}</span>
                 <span className="block truncate text-sm text-muted-foreground">
                   {account.email} · {account.password}
                 </span>
@@ -194,7 +217,6 @@ export function LoginForm() {
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 aria-label={`Usar esta cuenta: ${account.label}`}
                 onClick={() => {
                   setEmail(account.email);

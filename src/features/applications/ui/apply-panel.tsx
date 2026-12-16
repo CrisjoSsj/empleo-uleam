@@ -15,6 +15,9 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { FormField, focusFirstInvalid } from "@/shared/ui/form-field";
 import { APPLICATION_STATUS, StatusBadge } from "@/shared/ui/status";
 import { ROLE_LABEL, useSession } from "@/features/auth/session";
+import { missingApplicationSections } from "@/features/candidate/domain";
+import { profilePathFromJob } from "@/features/candidate/return-path";
+import { formatSectionList } from "@/features/candidate/ui/profile-progress";
 import { isJobOpen } from "@/features/jobs/labels";
 import { acceptHire, cancelApplication, submitApplication } from "../actions";
 import {
@@ -23,8 +26,9 @@ import {
   type ApplyError,
 } from "../domain";
 import { applicationMessage } from "../messages";
+import { StageBar } from "./stage-progress";
 
-const PANEL = "space-y-4 rounded-card border bg-card p-5";
+const PANEL = "space-y-5";
 
 // A.8: la empresa registra la contratación y el candidato la confirma desde su postulación.
 function HireConfirmation({ application, user }: { readonly application: Application; readonly user: User }) {
@@ -82,6 +86,7 @@ function ApplicationStatusCard({
           Postulaste el {formatDate(application.createdAt)}
         </span>
       </div>
+      {!isClosed && <StageBar status={application.status} />}
       {application.discardReason && (
         <p>
           <span className="font-medium">Motivo que indicó la empresa:</span>{" "}
@@ -170,7 +175,7 @@ function ApplyForm({ job, user }: { readonly job: Job; readonly user: User }) {
       {generalError && (
         <p
           role="alert"
-          className="flex items-start gap-2 rounded-xl bg-destructive/10 p-4 text-destructive"
+          className="flex items-start gap-2 rounded-control bg-destructive/10 p-4 text-destructive"
         >
           <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
           <span>{generalError}</span>
@@ -249,7 +254,7 @@ export function ApplyPanel({
       <div
         aria-busy="true"
         aria-label="Cargando postulación"
-        className="h-48 animate-pulse rounded-card bg-muted"
+        className="h-48 animate-pulse rounded-card bg-border"
       />
     );
   }
@@ -261,7 +266,7 @@ export function ApplyPanel({
           Ingresa con tu cuenta de candidato para postularte. Es gratis para
           estudiantes y graduados ULEAM.
         </p>
-        <div className="flex flex-wrap gap-3">
+        <div className="grid gap-3">
           <Link
             href={`/ingresar?siguiente=${next}`}
             className={buttonVariants({ size: "lg" })}
@@ -282,7 +287,7 @@ export function ApplyPanel({
   const { user } = session;
   if (user.role !== "candidato") {
     return (
-      <p className="rounded-card bg-muted p-5 text-muted-foreground">
+      <p>
         Las postulaciones son para candidatos. Ingresaste como{" "}
         {ROLE_LABEL[user.role].toLowerCase()}.
       </p>
@@ -294,9 +299,23 @@ export function ApplyPanel({
     return <ApplicationStatusCard application={current} user={user} />;
   if (!isJobOpen(job, now)) {
     return (
-      <p className="rounded-card bg-muted p-5 text-muted-foreground">
+      <p>
         Esta vacante ya no recibe postulaciones.
       </p>
+    );
+  }
+  // Antes de escribir la carta: sin las cuatro secciones básicas del perfil no se puede postular.
+  const missing = missingApplicationSections(db, user.id, now);
+  if (missing.length > 0) {
+    return (
+      <div className={PANEL}>
+        <p>
+          Para postular completa tu perfil. Te falta: {formatSectionList(missing)}.
+        </p>
+        <Link href={profilePathFromJob(job.id)} className={buttonVariants({ size: "lg" })}>
+          Completar mi perfil
+        </Link>
+      </div>
     );
   }
   return <ApplyForm job={job} user={user} />;

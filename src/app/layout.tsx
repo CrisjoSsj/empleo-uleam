@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense, ViewTransition, type ReactNode } from "react";
-import Link from "next/link";
+import { Schibsted_Grotesk } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { AppHeader, AppHeaderFallback } from "@/shared/ui/app-header";
+import { SiteFooter } from "@/shared/ui/site-footer";
+import { StorageStatusNotice } from "@/shared/ui/storage-status-notice";
 import "./globals.css";
+
+const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted", display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -16,8 +20,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#8f1d1f" },
-    { media: "(prefers-color-scheme: dark)", color: "#5c1b1b" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1110" },
   ],
 };
 
@@ -27,41 +31,25 @@ export default function RootLayout({
   readonly children: ReactNode;
 }) {
   return (
-    <html lang="es-EC" className="h-full antialiased">
+    <html lang="es-EC" className={`h-full antialiased ${schibsted.variable}`}>
       <body className="flex min-h-full flex-col">
         <a
           href="#contenido"
-          className="sr-only z-50 rounded-lg bg-card px-4 py-3 text-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+          className="sr-only z-50 rounded-control bg-card px-4 py-3 text-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
         >
           Saltar al contenido
         </a>
+        {/* Antes del encabezado: en el inicio la foto sube por detrás de él y taparía el aviso. */}
+        <StorageStatusNotice />
         <Suspense fallback={<AppHeaderFallback />}>
           <AppHeader />
         </Suspense>
-        <main id="contenido" className="flex flex-1 flex-col">
+        <main id="contenido" tabIndex={-1} className="flex flex-1 flex-col outline-none">
           <ViewTransition default="page">
             <div className="flex flex-1 flex-col">{children}</div>
           </ViewTransition>
         </main>
-        <footer className="border-t">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 text-sm text-muted-foreground md:px-6">
-            <span>
-              Prototipo académico IS-701 · ULEAM · Datos 100 % ficticios
-            </span>
-            <Link
-              href="/terminos"
-              className="underline underline-offset-4 hover:text-foreground"
-            >
-              Términos de uso
-            </Link>
-            <Link
-              href="/privacidad"
-              className="underline underline-offset-4 hover:text-foreground"
-            >
-              Política de privacidad
-            </Link>
-          </div>
-        </footer>
+        <SiteFooter />
         {/* Los avisos aparecen bajo el encabezado (64 px) para no tapar la navegación ni la cuenta. */}
         <Toaster position="top-center" offset={{ top: 76 }} mobileOffset={{ top: 76 }} richColors closeButton />
       </body>

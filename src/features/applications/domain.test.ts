@@ -109,6 +109,37 @@ describe("applyToJob (F4, A.6)", () => {
     expect(expired).toEqual({ ok: false, error: "vacante_no_disponible" });
   });
 
+  it("rejects a profile with only the personal data section", () => {
+    const seed = createSeedDatabase();
+    const db = {
+      ...seed,
+      candidates: seed.candidates.map((item) =>
+        item.userId === CANDIDATE
+          ? {
+              ...item,
+              career: "",
+              academicStatus: null,
+              technicalSkills: [],
+              softSkills: [],
+              experiences: [],
+              hasNoExperience: false,
+            }
+          : item,
+      ),
+    };
+    expect(applyToJob(db, VALID, context())).toEqual({
+      ok: false,
+      error: "perfil_requerido",
+    });
+  });
+
+  it("accepts the four core sections without availability (profile at 80 %)", () => {
+    const seed = createSeedDatabase();
+    const profile = seed.candidates.find((item) => item.userId === CANDIDATE);
+    expect(profile?.availability).toBeNull();
+    expect(applyToJob(seed, VALID, context()).ok).toBe(true);
+  });
+
   it("requires a candidate profile before applying", () => {
     const result = applyToJob(
       createSeedDatabase(),

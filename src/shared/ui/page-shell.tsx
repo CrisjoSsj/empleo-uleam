@@ -1,69 +1,66 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-// La franja de marca continúa el encabezado y la hoja de contenido se monta sobre ella (capas, no cajas sueltas).
+type Width = "wide" | "narrow";
+
+// El encabezado y el cuerpo comparten el mismo eje: cada página pasa el mismo ancho a los dos.
+const CONTAINER: Readonly<Record<Width, string>> = {
+  wide: "mx-auto w-full max-w-6xl px-4 md:px-6",
+  narrow: "mx-auto w-full max-w-2xl px-4 md:px-6",
+};
+
+// Encabezado de página: título a la izquierda y, si hay, la acción principal a la derecha.
 export function PageHero({
   title,
   subtitle,
+  leading,
+  action,
   children,
-  size = "default",
+  width = "wide",
 }: {
   readonly title: ReactNode;
   readonly subtitle?: ReactNode;
+  readonly leading?: ReactNode;
+  readonly action?: ReactNode;
   readonly children?: ReactNode;
-  readonly size?: "default" | "compact";
+  readonly width?: Width;
 }) {
   return (
-    <section className="bg-brand text-brand-foreground">
-      <div
-        className={cn(
-          "mx-auto max-w-5xl space-y-3 px-4 md:px-6",
-          size === "compact" ? "pt-4 pb-12" : "pt-6 pb-14 md:pt-10 md:pb-20",
-        )}
-      >
-        <h1 className={cn("rise max-w-3xl font-bold text-balance", size === "compact" ? "text-3xl" : "text-3xl md:text-4xl")}>
-          {title}
-        </h1>
-        {subtitle && (
-          <p className="rise max-w-2xl text-lg text-brand-foreground/85" style={{ "--i": 1 } as React.CSSProperties}>
-            {subtitle}
-          </p>
-        )}
-        {children && (
-          <div className="rise pt-3" style={{ "--i": 2 } as React.CSSProperties}>
-            {children}
+    <section>
+      <div className={cn(CONTAINER[width], "space-y-5 pt-8 md:pt-12")}>
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+          <div className="flex min-w-0 items-center gap-4 md:gap-5">
+            {leading}
+            <div className="min-w-0 space-y-1.5">
+              <h1 className="max-w-3xl text-3xl leading-[1.12] font-bold wrap-anywhere md:text-[2.5rem]">{title}</h1>
+              {subtitle && <div className="max-w-2xl text-lg text-muted-foreground">{subtitle}</div>}
+            </div>
           </div>
-        )}
+          {action}
+        </div>
+        {children}
       </div>
     </section>
   );
 }
 
-export function PageBody({ children, width = "wide" }: { readonly children: ReactNode; readonly width?: "wide" | "narrow" }) {
-  return (
-    <div className="relative z-10 -mt-7 flex-1 rounded-t-sheet bg-background shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.25)]">
-      <div className={cn("mx-auto space-y-10 px-4 pt-7 pb-24 md:px-6 md:pb-14", width === "wide" ? "max-w-5xl" : "max-w-2xl")}>
-        {children}
-      </div>
-    </div>
-  );
+export function PageBody({ children, width = "wide" }: { readonly children: ReactNode; readonly width?: Width }) {
+  return <div className={cn(CONTAINER[width], "flex-1 space-y-12 pt-8 pb-16 md:pt-10 md:pb-24")}>{children}</div>;
 }
 
 export function Section({
   title,
   action,
-  index = 0,
   children,
 }: {
   readonly title: string;
   readonly action?: ReactNode;
-  readonly index?: number;
   readonly children: ReactNode;
 }) {
   const id = `seccion-${title.toLowerCase().replace(/[^a-z0-9áéíóúñ]+/g, "-")}`;
   return (
-    <section aria-labelledby={id} className="rise space-y-4" style={{ "--i": index + 3 } as React.CSSProperties}>
-      <div className="flex items-baseline justify-between gap-4">
+    <section aria-labelledby={id} className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 id={id} className="text-xl font-bold md:text-2xl">
           {title}
         </h2>

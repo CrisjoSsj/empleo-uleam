@@ -20,7 +20,7 @@ const CONSENT_ID = "emparejamiento-consentimiento";
 
 function HowItWorks() {
   return (
-    <ul className="max-w-prose list-disc space-y-2 pl-5">
+    <ul className="max-w-prose list-disc space-y-2.5 pl-5 marker:text-primary">
       <li>Compara solo tus competencias técnicas y su nivel con las que pide cada vacante.</li>
       <li>No usa tu sexo, edad, etnia, discapacidad, nombre ni lugar de residencia.</li>
       <li>Aplica reglas fijas que puedes revisar. No usa un modelo de inteligencia artificial.</li>
@@ -47,9 +47,9 @@ function ConsentForm({ user }: { readonly user: User }) {
   }
 
   return (
-    <form ref={formRef} noValidate onSubmit={handleSubmit} className="max-w-prose space-y-4 rounded-card border bg-card p-5">
+    <form ref={formRef} noValidate onSubmit={handleSubmit} className="space-y-5">
       {error && !isFieldError && (
-        <p role="alert" className="flex items-start gap-2 rounded-xl bg-destructive/10 p-4 text-destructive">
+        <p role="alert" className="flex items-start gap-2 rounded-control bg-destructive/10 p-4 text-destructive">
           <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
           <span>{matchingMessage(error)}</span>
         </p>
@@ -116,12 +116,18 @@ function RevokeConsent({ user }: { readonly user: User }) {
   );
 }
 
-function EmptyMatches({ children }: { readonly children: string }) {
+function EmptyMatches({
+  children,
+  action = { href: "/candidato", label: "Volver al inicio" },
+}: {
+  readonly children: string;
+  readonly action?: { readonly href: string; readonly label: string };
+}) {
   return (
     <div className="space-y-4 rounded-card bg-muted p-6">
       <p>{children}</p>
-      <Link href="/candidato" className={buttonVariants({ variant: "outline" })}>
-        Volver al inicio
+      <Link href={action.href} className={buttonVariants({ variant: "outline" })}>
+        {action.label}
       </Link>
     </div>
   );
@@ -135,7 +141,7 @@ function Matches({ user }: { readonly user: User }) {
     return <EmptyMatches>No hay vacantes abiertas para comparar. Vuelve a revisar en unos días.</EmptyMatches>;
   if (items.some(({ match }) => match.status === "perfil_sin_competencias"))
     return (
-      <EmptyMatches>
+      <EmptyMatches action={{ href: "/candidato/perfil", label: "Completar mi perfil" }}>
         Tu perfil aún no tiene competencias técnicas. Cuando las agregues, verás aquí la comparación con cada vacante.
       </EmptyMatches>
     );
@@ -146,12 +152,12 @@ function Matches({ user }: { readonly user: User }) {
         Primero aparecen las vacantes con menos competencias obligatorias pendientes; si empatan, las que más
         competencias cumples. El orden no limita a cuáles puedes postularte.
       </p>
-      <ul className="space-y-8">
+      <ul className="space-y-12">
         {items.map(({ job, match }) => (
           <li key={job.id} className="space-y-3">
             <div>
-              <h3 className="text-lg leading-snug font-semibold">
-                <Link href={jobHref(job.id)} className="text-primary underline-offset-4 hover:underline">
+              <h3 className="text-xl leading-snug font-bold">
+                <Link href={jobHref(job.id)} className="underline-offset-4 hover:underline">
                   {job.title}
                 </Link>
               </h3>
@@ -172,22 +178,27 @@ export function MatchingScreen({ user }: { readonly user: User }) {
   return (
     <>
       <PageHero
-        size="compact"
         title="Tus competencias y las vacantes"
         subtitle="Mira qué competencias coinciden y cuáles te faltan en cada vacante abierta."
       />
       <PageBody>
-        {isActive && (
-          <Section title="Comparación por vacante" index={0}>
-            <Matches user={user} />
-          </Section>
-        )}
-        <Section title="Cómo funciona" index={1}>
-          <HowItWorks />
-        </Section>
-        <Section title="Tu autorización" index={2}>
-          {isActive ? <RevokeConsent user={user} /> : <ConsentForm user={user} />}
-        </Section>
+        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[1fr_22rem] lg:items-start">
+          <div className="min-w-0 space-y-12">
+            {isActive && (
+              <Section title="Comparación por vacante">
+                <Matches user={user} />
+              </Section>
+            )}
+            <Section title="Cómo funciona">
+              <HowItWorks />
+            </Section>
+          </div>
+          <div className="rounded-card bg-muted p-5 md:p-6 lg:sticky lg:top-24">
+            <Section title="Tu autorización">
+              {isActive ? <RevokeConsent user={user} /> : <ConsentForm user={user} />}
+            </Section>
+          </div>
+        </div>
       </PageBody>
     </>
   );

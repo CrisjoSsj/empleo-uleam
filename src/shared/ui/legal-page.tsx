@@ -19,12 +19,12 @@ export function LegalPage({
 }) {
   return (
     <>
-      <PageHero size="compact" title={title} subtitle={`Versión ${version}. Texto simulado para un prototipo académico.`} />
+      <PageHero width="narrow" title={title} subtitle={`Versión ${version}. Texto simulado para un prototipo académico.`} />
       <PageBody width="narrow">
         <p className="text-lg">{intro}</p>
         {sections.map((section) => (
           <section key={section.title} className="space-y-2">
-            <h2 className="text-xl font-bold">{section.title}</h2>
+            <h2 className="text-2xl font-bold">{section.title}</h2>
             <div className="space-y-2 leading-relaxed [&_li]:ml-5 [&_li]:list-disc">{section.body}</div>
           </section>
         ))}

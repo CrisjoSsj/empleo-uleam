@@ -141,6 +141,15 @@ export interface Experience {
   readonly achievements: string;
 }
 
+// A.4.5: cuándo puede empezar a trabajar.
+export type Availability =
+  | "inmediata"
+  | "en_15_dias"
+  | "en_30_dias"
+  | "fines_de_semana";
+
+// A.4.1–A.4.5. El perfil se guarda por secciones: una sección sin guardar queda vacía
+// ("" , [] o null) y una guardada siempre es válida. El avance lo calcula computeProfileCompletion.
 export interface CandidateProfile {
   readonly userId: Id;
   readonly cedula: string;
@@ -149,8 +158,9 @@ export interface CandidateProfile {
   readonly province: string;
   readonly canton: string;
   readonly summary: string;
+  readonly portfolioUrl: string | null;
   readonly career: string;
-  readonly academicStatus: AcademicStatus;
+  readonly academicStatus: AcademicStatus | null;
   readonly graduationDate: string | null;
   readonly degreeTitle: string;
   readonly experiences: readonly Experience[];
@@ -161,16 +171,36 @@ export interface CandidateProfile {
     readonly language: string;
     readonly level: string;
   }[];
+  readonly availability: Availability | null;
   readonly desiredJobTypes: readonly string[];
-  readonly certificates: readonly UploadedDocument[];
+  readonly certificates: readonly CandidateCertificate[];
   readonly updatedAt: IsoDateTime;
 }
 
-// A.5: Borrador → En revisión → (Observada) → Publicada → Pausada → Cerrada / Vencida.
+// Fase 4 del SOP: la Unidad de Empleabilidad verifica cada certificado en máximo 48 horas laborables.
+export type CertificateStatus = "en_verificacion" | "verificado" | "observado";
+
+export interface CertificateVerification {
+  readonly status: CertificateStatus;
+  // Fin del plazo de verificación (48 horas laborables desde la carga).
+  readonly dueAt: IsoDateTime;
+  // Qué debe corregir la persona cuando el certificado queda observado.
+  readonly note?: string;
+}
+
+// Solo se guardan los datos del archivo (nombre, tipo y tamaño), nunca su contenido.
+export interface CandidateCertificate extends UploadedDocument {
+  readonly id: Id;
+  readonly mimeType: string;
+  readonly verification: CertificateVerification;
+}
+
+// A.5: Borrador → En revisión → Publicada, Observada o Rechazada.
 export type JobStatus =
   | "borrador"
   | "en_revision"
   | "observada"
+  | "rechazada"
   | "publicada"
   | "pausada"
   | "cerrada"
@@ -178,6 +208,14 @@ export type JobStatus =
 
 export type JobKind = "empleo" | "pasantia" | "proyecto";
 export type WorkMode = "presencial" | "remoto" | "hibrido";
+export type JobDecision = "publicada" | "observada" | "rechazada";
+
+export interface JobReview {
+  readonly decision: JobDecision;
+  readonly reason: string;
+  readonly reviewerId: Id;
+  readonly decidedAt: IsoDateTime;
+}
 
 export interface RequiredSkill {
   readonly skill: string;
@@ -206,8 +244,14 @@ export interface Job {
   readonly salaryMax: number;
   readonly isSalaryHidden: boolean;
   readonly publishedAt: IsoDateTime | null;
+  readonly opensAt?: IsoDateTime;
   readonly closesAt: IsoDateTime;
   readonly createdAt: IsoDateTime;
+  readonly publicationConfirmation?: {
+    readonly version: string;
+    readonly at: IsoDateTime;
+  };
+  readonly reviews?: readonly JobReview[];
 }
 
 // A.7: estados de la postulación; los cambios quedan en bitácora.

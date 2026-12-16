@@ -127,12 +127,12 @@ function approvedCompany(
     | "canton"
     | "address"
     | "institutionalEmail"
+    | "logoUrl"
   >,
 ): Company {
   return {
     status: "aprobada",
     organizationType: "empresa_privada",
-    logoUrl: null,
     website: "",
     province: "Manabí",
     phone: "052610000",
@@ -176,7 +176,7 @@ const COMPANIES: readonly Company[] = [
     foundedYear: 1998,
     description:
       "Procesamos y exportamos conservas de atún desde el puerto de Manta a Europa y Latinoamérica. Buscamos talento en calidad, logística, tecnología y administración para nuestras plantas de Manta y Jaramijó.",
-    logoUrl: null,
+    logoUrl: "/logos/conservera-pacifico.svg",
     website: "https://conservera-pacifico.example.ec",
     province: "Manabí",
     canton: "Manta",
@@ -219,7 +219,7 @@ const COMPANIES: readonly Company[] = [
     foundedYear: 2019,
     description:
       "Acopiamos y exportamos cacao fino de aroma y frutas tropicales de productores de Portoviejo, Santa Ana y Rocafuerte, con trazabilidad desde la finca hasta el contenedor.",
-    logoUrl: null,
+    logoUrl: "/logos/valle-portoviejo.svg",
     website: "",
     province: "Manabí",
     canton: "Portoviejo",
@@ -243,6 +243,7 @@ const COMPANIES: readonly Company[] = [
   },
   approvedCompany({
     id: "c-3",
+    logoUrl: "/logos/murcielago-suites.svg",
     ownerUserId: "u-emp-3",
     ruc: "1390034567001",
     legalName: "Hotelera Playa Murciélago Suites S.A.",
@@ -259,6 +260,7 @@ const COMPANIES: readonly Company[] = [
   }),
   approvedCompany({
     id: "c-4",
+    logoUrl: "/logos/nodo-digital.svg",
     ownerUserId: "u-emp-4",
     ruc: "1390045678001",
     legalName: "Nodo Digital Manabí Cía. Ltda.",
@@ -285,6 +287,7 @@ const CANDIDATES: readonly CandidateProfile[] = [
     canton: "Manta",
     summary:
       "Ingeniera de Software graduada de la ULEAM con prácticas en desarrollo web y soporte de sistemas en el sector pesquero. Me interesa construir productos digitales útiles para empresas de Manabí.",
+    portfolioUrl: "https://valentina-zambrano.example.ec",
     career: "Ingeniería de Software",
     academicStatus: "graduado",
     graduationDate: "28/08/2026",
@@ -295,7 +298,7 @@ const CANDIDATES: readonly CandidateProfile[] = [
         position: "Practicante de desarrollo web",
         startDate: "03/02/2025",
         endDate: "30/07/2025",
-        kind: "prácticas preprofesionales",
+        kind: "Prácticas preprofesionales",
         achievements:
           "Migré el formulario de solicitudes de crédito a React y reduje los errores de captura.",
       },
@@ -309,8 +312,19 @@ const CANDIDATES: readonly CandidateProfile[] = [
     ],
     softSkills: ["Trabajo en equipo", "Resolución de problemas"],
     languages: [{ language: "Inglés", level: "B1" }],
+    // Perfil parcial a propósito (80 %): falta la disponibilidad, para mostrar el avance en la demostración.
+    availability: null,
     desiredJobTypes: ["Tiempo completo", "Remoto"],
-    certificates: [DOC("titulo-ingenieria-software.pdf")],
+    // Certificado ya verificado (fase 4 del SOP): subido el viernes 20/11 a las 09:00 de Ecuador, con plazo
+    // de 48 horas laborables hasta el lunes 30/11 a las 09:00.
+    certificates: [
+      {
+        ...DOC("titulo-ingenieria-software.pdf"),
+        id: "cert-1",
+        mimeType: "application/pdf",
+        verification: { status: "verificado", dueAt: "2026-11-30T14:00:00.000Z" },
+      },
+    ],
     updatedAt: "2026-12-01T13:00:00.000Z",
   },
   {
@@ -322,6 +336,7 @@ const CANDIDATES: readonly CandidateProfile[] = [
     canton: "Portoviejo",
     summary:
       "Estudiante de último nivel de Comercio Exterior. Busco prácticas en logística o exportaciones para aplicar lo aprendido en clasificación arancelaria y negociación internacional.",
+    portfolioUrl: null,
     career: "Comercio Exterior",
     academicStatus: "estudiante_ultimo_nivel",
     graduationDate: null,
@@ -335,6 +350,7 @@ const CANDIDATES: readonly CandidateProfile[] = [
     ],
     softSkills: ["Comunicación efectiva"],
     languages: [{ language: "Inglés", level: "A2" }],
+    availability: "inmediata",
     desiredJobTypes: ["Prácticas"],
     certificates: [],
     updatedAt: "2026-12-05T18:20:00.000Z",

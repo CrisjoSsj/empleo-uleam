@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="202" viewBox="0 0 360 202">
+<rect x="1" y="1" width="358" height="200" fill="#F8FAFC" stroke="#A5AEBA"/>
+<rect x="1" y="1" width="358" height="35" fill="#E4E8ED"/>
+<text x="14" y="23" font-family="Arial, sans-serif" font-size="15" fill="#263546" font-weight="700">Indicadores de la plataforma</text>
+<rect x="14" y="45" width="332" height="24" fill="#F8FAFC"/>
+<text x="22" y="61" font-family="Arial, sans-serif" font-size="11" fill="#425371" font-weight="400">Verificación de empresas</text>
+<rect x="14" y="74" width="332" height="24" fill="#E4EBE9"/>
+<text x="22" y="90" font-family="Arial, sans-serif" font-size="11" fill="#244943" font-weight="700">Tiempo medio  |  Dentro de 48 h</text>
+<rect x="14" y="103" width="332" height="24" fill="#E4EBE9"/>
+<text x="22" y="119" font-family="Arial, sans-serif" font-size="11" fill="#244943" font-weight="700">Esperando verificación  |  Plazo vencido</text>
+<rect x="14" y="132" width="332" height="24" fill="#F8FAFC"/>
+<text x="22" y="148" font-family="Arial, sans-serif" font-size="11" fill="#425371" font-weight="400">Empresas por estado</text>
+<rect x="14" y="161" width="332" height="24" fill="#FFFFFF" stroke="#B4BDC6"/>
+<text x="22" y="177" font-family="Arial, sans-serif" font-size="11" fill="#263546" font-weight="400">Estado  |  Barra proporcional  |  Recuento y %</text>
+</svg>

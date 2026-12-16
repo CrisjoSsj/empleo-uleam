@@ -1,6 +1,8 @@
 // Reglas de validación del Anexo A.1 del Modelo de Gestión.
 // Cada función devuelve null si el valor es válido, o un mensaje en español que dice qué corregir.
 
+import { formatFileSize } from "@/shared/format";
+
 export type FieldError = string | null;
 
 export interface FileLike {
@@ -16,6 +18,7 @@ const MAX_EMAIL_LENGTH = 120;
 const MIN_PASSWORD_LENGTH = 10;
 const MIN_NAME_LENGTH = 2;
 const MAX_NAME_LENGTH = 60;
+const MIN_WORKING_AGE = 15; // Edad mínima para trabajar en Ecuador.
 const MAX_PROVINCE_CODE = 24;
 const ABROAD_PROVINCE_CODE = 30;
 const CEDULA_COEFFICIENTS = [2, 1, 2, 1, 2, 1, 2, 1, 2] as const;
@@ -168,6 +171,46 @@ export function validateDate(value: string): FieldError {
     : "Esa fecha no existe. Revisa el día y el mes.";
 }
 
+// Ecuador está siempre en UTC−5 (sin horario de verano).
+const ECUADOR_OFFSET_MS = -5 * 60 * 60 * 1000;
+
+// Medianoche local del día que corre en Ecuador: se compara con parseDate, que también arma fechas locales.
+// Así "hoy" no cambia si el navegador está en otra zona (en Tokio ya es mañana cuando en Guayaquil es de mañana).
+function startOfDay(date: Date): Date {
+  const ecuador = new Date(date.getTime() + ECUADOR_OFFSET_MS);
+  return new Date(
+    ecuador.getUTCFullYear(),
+    ecuador.getUTCMonth(),
+    ecuador.getUTCDate(),
+  );
+}
+
+// Fechas que ya ocurrieron (nacimiento, graduación, experiencia): hoy vale, mañana no.
+// `now` llega como parámetro para que la regla sea pura y se pueda probar.
+export function validatePastDate(value: string, now: Date): FieldError {
+  const formatError = validateDate(value);
+  if (formatError) return formatError;
+  const date = parseDate(value);
+  return date && date > startOfDay(now)
+    ? "La fecha no puede ser posterior a hoy."
+    : null;
+}
+
+export function validateBirthDate(value: string, now: Date): FieldError {
+  const pastError = validatePastDate(value, now);
+  if (pastError) return pastError;
+  const birth = parseDate(value);
+  if (!birth) return null;
+  const minimumAgeDay = new Date(
+    birth.getFullYear() + MIN_WORKING_AGE,
+    birth.getMonth(),
+    birth.getDate(),
+  );
+  return minimumAgeDay > startOfDay(now)
+    ? `Debes tener al menos ${MIN_WORKING_AGE} años, la edad mínima para trabajar en Ecuador.`
+    : null;
+}
+
 export function validateDateRange(start: string, end: string): FieldError {
   const endFormatError = validateDate(end);
   if (endFormatError) return endFormatError;
@@ -197,16 +240,15 @@ export function validateAmount(
   return null;
 }
 
-function sizeInMb(bytes: number): string {
-  return (bytes / BYTES_PER_MB).toFixed(1);
-}
+const EMPTY_FILE_ERROR = "El archivo está vacío. Elige otro.";
 
 export function validatePdfFile(file: FileLike): FieldError {
   const isPdf =
     file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
   if (!isPdf) return "Sube el documento en formato PDF.";
+  if (file.size === 0) return EMPTY_FILE_ERROR;
   if (file.size > MAX_PDF_MB * BYTES_PER_MB) {
-    return `El PDF pesa ${sizeInMb(file.size)} MB; el máximo es ${MAX_PDF_MB} MB.`;
+    return `El PDF pesa ${formatFileSize(file.size)}; el máximo es ${MAX_PDF_MB} MB.`;
   }
   return null;
 }
@@ -214,8 +256,9 @@ export function validatePdfFile(file: FileLike): FieldError {
 export function validateImageFile(file: FileLike): FieldError {
   if (!(IMAGE_TYPES as readonly string[]).includes(file.type))
     return "Sube una imagen JPG o PNG.";
+  if (file.size === 0) return EMPTY_FILE_ERROR;
   if (file.size > MAX_IMAGE_MB * BYTES_PER_MB) {
-    return `La imagen pesa ${sizeInMb(file.size)} MB; el máximo es ${MAX_IMAGE_MB} MB.`;
+    return `La imagen pesa ${formatFileSize(file.size)}; el máximo es ${MAX_IMAGE_MB} MB.`;
   }
   return null;
 }
@@ -264,4 +307,28 @@ export function validateText(
 
 export function validateRequired(value: string, label: string): FieldError {
   return value.trim().length > 0 ? null : `Completa ${label}.`;
+}
+
+// Anexo A: los catálogos son listas controladas; no se acepta texto libre.
+export function validateChoice(
+  value: string,
+  options: readonly string[],
+  label: string,
+): FieldError {
+  return options.includes(value) ? null : `Elige ${label} de la lista.`;
+}
+
+// Selección múltiple de un catálogo. Con requiredLabel exige al menos una opción.
+export function validateChoices(
+  values: readonly string[],
+  options: readonly string[],
+  requiredLabel: string | null,
+): FieldError {
+  if (requiredLabel && values.length === 0)
+    return `Elige al menos ${requiredLabel}.`;
+  if (values.some((value) => !options.includes(value)))
+    return "Elige solo opciones de la lista.";
+  return new Set(values).size === values.length
+    ? null
+    : "Cada opción se elige una sola vez.";
 }

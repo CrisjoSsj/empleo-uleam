@@ -20,6 +20,7 @@ import type {
   User,
 } from "@/shared/domain/types";
 import { useDatabase } from "@/shared/storage/store";
+import { CheckboxGroup } from "@/shared/ui/checkbox-group";
 import { NativeSelect } from "@/shared/ui/native-select";
 import { FormField, focusFirstInvalid } from "@/shared/ui/form-field";
 import {
@@ -352,15 +353,15 @@ export function CompanyForm({ user }: { readonly user: User }) {
       <ol className="grid grid-cols-5 gap-1.5" aria-label="Pasos del registro">
         {STEPS.map((item, index) => (
           <li key={item.title} aria-current={index === step ? "step" : undefined} className="space-y-1.5">
-            <span className={cn("block h-1.5 rounded-full", index < step ? "bg-success" : index === step ? "bg-info" : "bg-muted")} />
+            <span className={cn("block h-1.5 rounded-full", index < step ? "bg-primary/45" : index === step ? "bg-primary" : "bg-border")} />
             <span className={cn("hidden items-center gap-1 text-sm sm:flex", index === step ? "font-semibold" : "text-muted-foreground")}>
-              {index < step && <Check aria-hidden="true" className="size-4 text-success" />}
+              {index < step && <Check aria-hidden="true" className="size-4 text-primary" />}
               {item.title}
             </span>
           </li>
         ))}
       </ol>
-      <h2 id="paso-titulo" tabIndex={-1} className="text-xl font-semibold outline-none">
+      <h2 id="paso-titulo" tabIndex={-1} className="text-2xl font-bold outline-none">
         Paso {step + 1} de {STEPS.length}: {STEPS[step]?.title}
       </h2>
 
@@ -370,24 +371,17 @@ export function CompanyForm({ user }: { readonly user: User }) {
           {text("ruc", "RUC", { hint: "13 dígitos, sin guiones. Ejemplo ficticio: 1391234567001.", inputMode: "numeric", maxLength: 13 })}
           {text("legalName", "Razón social", { maxLength: 120 })}
           {text("tradeName", "Nombre comercial", { maxLength: 80 })}
-          <fieldset className="space-y-2">
-            <legend className="text-base font-medium">Sectores económicos</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {ECONOMIC_SECTORS.map((sector) => (
-                <label key={sector} className="flex items-center gap-3 rounded-control border bg-card p-3">
-                  <Checkbox
-                    checked={form.sectors.includes(sector)}
-                    onCheckedChange={(isChecked) => {
-                      update("sectors", isChecked ? [...form.sectors, sector] : form.sectors.filter((item) => item !== sector));
-                      touch("sectors");
-                    }}
-                  />
-                  <span>{sector}</span>
-                </label>
-              ))}
-            </div>
-            {shown("sectors") && <p role="alert" className="text-sm text-destructive">{shown("sectors")}</p>}
-          </fieldset>
+          <CheckboxGroup
+            id="empresa-sectors"
+            legend="Sectores económicos"
+            options={ECONOMIC_SECTORS}
+            values={form.sectors}
+            onChange={(sectors) => {
+              update("sectors", sectors);
+              touch("sectors");
+            }}
+            error={shown("sectors")}
+          />
           <div className="grid gap-6 sm:grid-cols-3">
             {select("size", "Tamaño", Object.entries(SIZES))}
             {text("employees", "Empleados", { inputMode: "numeric", maxLength: 6 })}
@@ -460,7 +454,7 @@ export function CompanyForm({ user }: { readonly user: User }) {
 
       {step === 4 && (
         <div className="space-y-6">
-          <dl className="grid gap-x-6 gap-y-3 rounded-card border bg-card p-5 sm:grid-cols-2">
+          <dl className="grid gap-x-6 gap-y-3 rounded-card bg-muted p-5 md:p-6 sm:grid-cols-2">
             {[
               ["Razón social", form.legalName],
               ["RUC", form.ruc],

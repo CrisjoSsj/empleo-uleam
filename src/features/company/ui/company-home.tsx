@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, ChevronRight, Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { MODE_LABEL } from "@/features/jobs/labels";
 import { canEditCompany } from "@/features/company/domain";
 import type { CompanyStatus, User } from "@/shared/domain/types";
 import { canCompanyPublishJobs } from "@/shared/domain/workflows";
@@ -41,9 +42,9 @@ function VerificationSteps({ status }: { readonly status: CompanyStatus }) {
         const isCurrent = index === current && status !== "aprobada";
         return (
           <li key={label} className="space-y-2" aria-current={isCurrent ? "step" : undefined}>
-            <span className={cn("block h-1.5 rounded-full", isDone ? "bg-success" : isCurrent ? "bg-info" : "bg-muted")} />
-            <span className={cn("flex items-center gap-1 text-sm", isCurrent ? "font-semibold" : "text-muted-foreground")}>
-              {isDone && <Check aria-hidden="true" className="size-4 text-success" />}
+            <span className={cn("block h-1.5 rounded-full", isDone ? "bg-primary/45" : isCurrent ? "bg-primary" : "bg-border")} />
+            <span className={cn("flex items-center gap-1", isCurrent ? "font-semibold" : "text-muted-foreground")}>
+              {isDone && <Check aria-hidden="true" className="size-4 shrink-0 text-primary" />}
               {label}
             </span>
           </li>
@@ -60,79 +61,108 @@ export function CompanyHome({ user }: { readonly user: User }) {
   const lastReview = company?.reviews.at(-1);
   const name = company?.tradeName || company?.legalName || "Tu empresa";
 
+  const canPublish = company !== undefined && canCompanyPublishJobs(company.status);
+
   return (
     <>
       <PageHero
-        title={
-          <span className="flex items-center gap-4">
-            {company && <CompanyLogo name={name} logoUrl={company.logoUrl} size="lg" />}
-            <span>{name}</span>
-          </span>
+        title={name}
+        subtitle={
+          company ? (
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              RUC {company.ruc} · {company.canton}
+              {canPublish && <StatusBadge meta={COMPANY_STATUS[company.status]} />}
+            </span>
+          ) : (
+            "Registra tu empresa para publicar vacantes."
+          )
         }
-        subtitle={company ? `RUC ${company.ruc} · ${company.canton}` : "Registra tu empresa para publicar vacantes."}
+        leading={company && <CompanyLogo name={name} logoUrl={company.logoUrl} size="lg" />}
+        action={
+          canPublish && (
+            <Link href="/empresa/vacantes/nueva" className={buttonVariants({ size: "lg" })}>
+              <Plus aria-hidden="true" />
+              Nueva vacante
+            </Link>
+          )
+        }
       />
       <PageBody>
-        <Section title="Verificación" index={0}>
-          {company ? (
-            <div className="space-y-5 rounded-card border bg-card p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <StatusBadge meta={COMPANY_STATUS[company.status]} />
-                {company.submittedAt && (
-                  <span className="text-sm text-muted-foreground">Enviado el {formatDate(company.submittedAt)}</span>
+        {/* Con la empresa aprobada la verificación ya no pide nada: basta la etiqueta junto al RUC. */}
+        {!canPublish && (
+          <Section title="Verificación">
+            {company ? (
+              <div className="space-y-6 rounded-card bg-muted p-5 md:p-7">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <StatusBadge meta={COMPANY_STATUS[company.status]} />
+                  {company.submittedAt && (
+                    <span className="text-muted-foreground">Enviado el {formatDate(company.submittedAt)}</span>
+                  )}
+                </div>
+                {company.status !== "rechazada" && company.status !== "suspendida" && (
+                  <VerificationSteps status={company.status} />
                 )}
-              </div>
-              {company.status !== "rechazada" && company.status !== "suspendida" && (
-                <VerificationSteps status={company.status} />
-              )}
-              <p className="text-lg">{STATUS_GUIDANCE[company.status]}</p>
-              {lastReview && lastReview.decision !== "aprobada" && (
-                <p className="text-muted-foreground">
-                  Motivo ({formatDate(lastReview.decidedAt)}): {lastReview.reason}
-                </p>
-              )}
-              {canEditCompany(company) && (
-                <Link href="/empresa/registro" className={buttonVariants({ size: "lg" })}>
-                  Corregir y reenviar
-                </Link>
-              )}
-              {!canCompanyPublishJobs(company.status) && (
+                <p className="max-w-prose text-lg">{STATUS_GUIDANCE[company.status]}</p>
+                {lastReview && lastReview.decision !== "aprobada" && (
+                  <p>
+                    <span className="font-semibold">Motivo ({formatDate(lastReview.decidedAt)}):</span> {lastReview.reason}
+                  </p>
+                )}
+                {canEditCompany(company) && (
+                  <Link href="/empresa/registro" className={buttonVariants({ size: "lg" })}>
+                    Corregir y reenviar
+                  </Link>
+                )}
                 <p className="text-muted-foreground">Publicar vacantes se habilita cuando la empresa esté aprobada.</p>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-4 rounded-card bg-muted p-6">
-              <p className="text-muted-foreground">
-                Aún no registras los datos de tu empresa. Necesitamos el RUC, el representante legal y los documentos de
-                verificación.
-              </p>
-              <Link href="/empresa/registro" className={buttonVariants({ size: "lg" })}>
-                Registrar mi empresa
-              </Link>
-            </div>
-          )}
-        </Section>
-
-        {company && canCompanyPublishJobs(company.status) && (
-          <Section title="Tus vacantes" index={1}>
-            {jobs.length === 0 ? (
-              <p className="rounded-card bg-muted p-6 text-muted-foreground">Todavía no publicas vacantes.</p>
+              </div>
             ) : (
-              <ul className="divide-y overflow-hidden rounded-card border bg-card">
-                {jobs.map((job) => {
-                  const count = db.applications.filter((item) => item.jobId === job.id).length;
+              <div className="space-y-5 rounded-card bg-muted p-5 md:p-7">
+                <p className="max-w-prose text-lg">
+                  Aún no registras los datos de tu empresa. Necesitamos el RUC, el representante legal y los documentos de
+                  verificación.
+                </p>
+                <Link href="/empresa/registro" className={buttonVariants({ size: "lg" })}>
+                  Registrar mi empresa
+                </Link>
+              </div>
+            )}
+          </Section>
+        )}
+
+        {canPublish && (
+          <Section title="Tus vacantes">
+            {jobs.length === 0 ? (
+              <p className="rounded-card bg-muted p-6">Todavía no publicas vacantes.</p>
+            ) : (
+              <ul className="divide-y border-y">
+                {jobs.toSorted((left, right) => right.createdAt.localeCompare(left.createdAt)).map((job) => {
+                  const applications = db.applications.filter((item) => item.jobId === job.id);
+                  const unread = applications.filter((item) => item.status === "enviada").length;
                   return (
                     <li key={job.id}>
                       <Link
                         href={`/empresa/vacantes/${job.id}`}
-                        className="pressable flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-muted/60 md:px-5"
+                        className="group pressable -mx-3 grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-2 rounded-card px-3 py-5 hover:bg-muted md:grid-cols-[4.5rem_1fr_9rem_1.25rem]"
                       >
-                        <span className="min-w-0 flex-1">
-                          <span className="line-clamp-2 block font-semibold">{job.title}</span>
-                          <span className="block text-sm text-muted-foreground tabular-nums">
-                            {count === 1 ? "1 postulación" : `${count} postulaciones`}
-                          </span>
+                        <span className="order-2 text-right md:order-none md:text-left">
+                          <span className="block text-3xl leading-none font-bold">{applications.length}</span>
+                          <span className="block text-sm text-muted-foreground">{applications.length === 1 ? "postulación" : "postulaciones"}</span>
                         </span>
-                        <StatusBadge meta={JOB_STATUS[job.status]} />
+                        <span className="min-w-0 md:pl-4">
+                          <span className="line-clamp-2 text-lg leading-snug font-semibold wrap-anywhere underline-offset-4 group-hover:underline">{job.title}</span>
+                          <span className="block text-muted-foreground">
+                            {job.canton} · {MODE_LABEL[job.mode]} · Cierra el {formatDate(job.closesAt)}
+                          </span>
+                          {unread > 0 && (
+                            <span className="block font-semibold text-primary">
+                              {unread === 1 ? "1 sin revisar" : `${unread} sin revisar`}
+                            </span>
+                          )}
+                        </span>
+                        <span className="order-3 col-span-2 md:order-none md:col-span-1 md:justify-self-end">
+                          <StatusBadge meta={JOB_STATUS[job.status]} />
+                        </span>
+                        <ChevronRight aria-hidden="true" className="hidden size-5 text-muted-foreground md:block" />
                       </Link>
                     </li>
                   );
