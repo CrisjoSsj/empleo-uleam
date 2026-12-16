@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -41,14 +41,30 @@ function initialInput(job?: Job): JobInput {
   };
 }
 
+function draftKey(userId: string) {
+  return `empleo-uleam:borrador-vacante:${userId}`;
+}
+
+/** Lo escrito en una vacante nueva que aún no se guarda. La declaración se acepta al enviar. */
+function readDraft(userId: string): JobInput | undefined {
+  try {
+    const raw = window.localStorage.getItem(draftKey(userId));
+    return raw ? { ...initialInput(), ...(JSON.parse(raw) as Partial<JobInput>), confirmsPublication: false } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function PublicationUnavailable({ title, detail }: { readonly title: string; readonly detail: string }) {
   return <><PageHero width="narrow" title={title} /><PageBody width="narrow">
     <p>{detail}</p><Link href="/empresa" className={buttonVariants()}>Volver a mis vacantes</Link>
   </PageBody></>;
 }
 
-function JobForm({ job, minimum }: { readonly job: Job | undefined; readonly minimum: number }) {
-  const [input, setInput] = useState(() => initialInput(job));
+function JobForm({ job, minimum, userId }: { readonly job: Job | undefined; readonly minimum: number; readonly userId: string }) {
+  const [draft] = useState(() => (job ? undefined : readDraft(userId)));
+  const [input, setInput] = useState(() => draft ?? initialInput(job));
+  const [isRecovered, setIsRecovered] = useState(draft !== undefined);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<JobFieldErrors>({});
   const [message, setMessage] = useState("");
@@ -66,6 +82,23 @@ function JobForm({ job, minimum }: { readonly job: Job | undefined; readonly min
     setInput((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
     setMessage("");
+  }
+
+  useEffect(() => {
+    if (job || saved) return;
+    try {
+      if (JSON.stringify(input) === JSON.stringify(initialInput())) window.localStorage.removeItem(draftKey(userId));
+      else window.localStorage.setItem(draftKey(userId), JSON.stringify(input));
+    } catch {
+      // Sin almacenamiento disponible el formulario sigue funcionando; solo no se recupera al salir.
+    }
+  }, [input, job, saved, userId]);
+
+  function discardDraft() {
+    setInput(initialInput());
+    setErrors({});
+    setIsRecovered(false);
+    showStep(0);
   }
 
   function showStep(index: number) {
@@ -97,6 +130,7 @@ function JobForm({ job, minimum }: { readonly job: Job | undefined; readonly min
     if (!check(action)) return;
     const result = saveJobPublication(input, action, job?.id);
     if (result.ok) {
+      if (!job) window.localStorage.removeItem(draftKey(userId));
       setSaved({ job: result.value.job, action });
       requestAnimationFrame(() => heading.current?.focus());
     } else {
@@ -155,6 +189,10 @@ function JobForm({ job, minimum }: { readonly job: Job | undefined; readonly min
     <PageHero width="narrow" title={title} subtitle="Completa el formulario A.5 para solicitar la publicación." />
     <PageBody width="narrow">
       {job?.status === "observada" && <p className="wrap-anywhere rounded-card bg-muted p-5"><strong>Motivo de curaduría:</strong> {job.reviews?.at(-1)?.reason}</p>}
+      {isRecovered && <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-muted p-5">
+        <p>Recuperamos lo que habías escrito.</p>
+        <Button type="button" size="sm" variant="outline" onClick={discardDraft}>Empezar de cero</Button>
+      </div>}
       <form ref={form} noValidate onSubmit={submit} className="space-y-6">
         <div className="space-y-1">
           <p className="text-muted-foreground">Paso {step + 1} de {STEPS.length}</p>
@@ -235,7 +273,7 @@ function CompanyJobPublication({ user, jobId }: { readonly user: User; readonly 
   if (!company) return <PublicationUnavailable title="Publicación no habilitada" detail={NOT_APPROVED} />;
   const job = db.jobs.find((item) => item.id === jobId && item.companyId === company.id);
   if (jobId && !job) return <PublicationUnavailable title="No encontramos esta vacante" detail="Revisa el enlace o regresa al listado de tu empresa." />;
-  return <JobForm key={jobId ?? "nueva"} job={job} minimum={db.settings.basicSalary} />;
+  return <JobForm key={jobId ?? "nueva"} job={job} minimum={db.settings.basicSalary} userId={user.id} />;
 }
 
 export function JobPublicationScreen({ jobId }: { readonly jobId?: string }) {
