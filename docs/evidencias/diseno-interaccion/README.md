@@ -1,6 +1,6 @@
 # Evidencias del diseño de interacción
 
-Capturas de [Empleo Uleam](https://empleo-uleam.vercel.app). Se usaron cuentas, vacantes y documentos ficticios. El [informe](../../diseno-interaccion.pdf) identifica las capturas que corresponden a cada recorrido.
+Capturas del despliegue de [Empleo ULEAM](https://empleo-uleam.vercel.app) verificadas el 15 de diciembre de 2026. Se usaron cuentas, vacantes y documentos ficticios. El [informe](../../diseno-interaccion.pdf) identifica las capturas que corresponden a cada recorrido.
 
 | Recorrido | Wireframe vectorial | Capturas del MVP |
 | --- | --- | --- |
@@ -9,6 +9,6 @@ Capturas de [Empleo Uleam](https://empleo-uleam.vercel.app). Se usaron cuentas, 
 | Empresa · Registro por pasos | [04](04-empresa-registro.svg) | [Paso de identificación y errores de campo](04-empresa-registro.png) |
 | Administración · Verificación | [05](05-admin-revision.svg) | [Motivo de observación obligatorio](05-admin-revision.png) |
 | Administración · Indicadores | [06](06-admin-indicadores.svg) | [Indicadores disponibles](06-admin-indicadores.png) |
-| Empresa · ATS | [07](07-empresa-ats.svg) | [Fecha de entrevista pendiente](07-empresa-ats.png), [entrevista registrada](08-entrevista-agendada.png) |
+| Empresa · ATS | [07](07-empresa-ats.svg) | [Error junto a Fecha y hora](07-empresa-ats.png), [entrevista registrada](08-entrevista-agendada.png) |
 
-
+Los wireframes vectoriales son reconstrucciones de baja fidelidad que se pueden importar en Figma.
