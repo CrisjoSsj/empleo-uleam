@@ -14,4 +14,4 @@ La auditoría previa registró una lectura inicial de título vacío al entrar a
 
 ## Insumos de pruebas con participantes
 
-No se localizaron hojas de participación completadas, consentimientos ni métricas. El protocolo disponible es una plantilla sin aplicar. No se atribuyen estos hallazgos a participantes ni se reportan tasa de éxito, tiempo o SUS.
+El plan se complementa con tres sesiones documentadas en el Entregable 5 (P01, P02 y P03). Las hojas de P02 y P03 son provisionales hasta cotejarlas con los originales, y el tiempo de P01 en la búsqueda también requiere cotejo. Véase `../pruebas-usuarios/`.
