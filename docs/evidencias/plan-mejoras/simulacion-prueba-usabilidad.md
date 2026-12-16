@@ -1,6 +1,6 @@
 # Simulación de tareas del Entregable 7
 
-**Simulación sintética, no estudio con participantes.** No hubo personas reclutadas, entrevistas, consentimiento, think-aloud ni citas. No usar este registro como evidencia de participación real ni para calcular SUS o métricas humanas.
+**Alcance.** SIM-01 a SIM-03 son comprobaciones sintéticas y automatizadas; no se deben presentar como observaciones humanas. Además, el 14 de diciembre se realizó una prueba individual asistida (n=1), con consentimiento y respuestas SUS, registrada por separado en `registro-ensayo.md` y `sus-ensayo.md`. La asistencia de navegación y el tamaño de muestra limitan la interpretación.
 
 Fecha de ejecución: 13 de diciembre de 2026. Entorno: prototipo local, Chrome headless, viewport móvil. Todos los datos pertenecen a las cuentas ficticias de demostración.
 
@@ -10,6 +10,12 @@ Fecha de ejecución: 13 de diciembre de 2026. Entorno: prototipo local, Chrome h
 | SIM-02, acceso | Enviar el formulario con correo y contraseña vacíos. | Los mensajes aparecen junto a ambos campos y el foco va al primero inválido. Ejercicio de interfaz automatizado. | `ingreso-antes.png`, `ingreso-despues.png` |
 | SIM-03, candidata | Ingresar y revisar el título del documento durante la transición. | Cinco transiciones; 146 muestras; cero títulos vacíos después del ajuste. | `inspeccion-auditoria.json`, `a12-01-titulo-despues.json` |
 
+## Prueba individual asistida
+
+La participante completó T1 (j-1, vacante híbrida en Manta; 1 s), T2 (guardar «Inmediata» y verificar persistencia; 11 s) y T3 (enviar solicitud a j-6 y comprobar «Enviada»; 10 s). La navegación fue asistida para agilizar el recorrido. Se usó la cuenta ficticia «Candidata graduada»; j-1 ya tenía una postulación previa. Una sola respuesta SUS dio 87,5/100. Véanse las hojas de registro y SUS con código `PRUEBA-INDIVIDUAL`.
+
+La prueba individual asistida del 14/12/2026 completó T1, T2 y T3. Los intentos técnicos previos que dejaron T3 parcial quedan supersedidos por el registro final de la participante; no se cuentan como sesiones adicionales ni como resultados de participantes diferentes.
+
 ## Para completar la evaluación real
 
-Repetir las tareas con al menos tres personas de los segmentos definidos, solicitar consentimiento informado antes de registrar datos, usar códigos anónimos y guardar hojas de registro auténticas. El ejercicio actual solo comprueba el comportamiento del prototipo; no demuestra que las personas entiendan el flujo ni reemplaza las pruebas del Entregable 5.
+Ampliar la muestra con dos sesiones más para alcanzar tres participantes, usando consentimiento, códigos y hojas individuales. La sesión asistida n=1 no permite generalizar los resultados.

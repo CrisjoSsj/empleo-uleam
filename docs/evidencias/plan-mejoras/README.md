@@ -10,7 +10,8 @@ Las capturas comparativas usan una vista móvil de 360 × 780 px para los enlace
 - `a12-01-titulo-despues.png`: estado estable posterior a la navegación.
 - `busqueda-vacia-antes.png` y `busqueda-vacia-despues.png`: quinta mejora, recuperación en el mensaje de cero resultados.
 - `simulacion-prueba-usabilidad.md`: escenarios sintéticos, expresamente no equivalentes a participación real.
+- `h04-antes.png`, `origen-07-antes-de-aprobar.png`, `h09-antes.png` y `origen-14-correccion-sin-datos-previos.png`: capturas iniciales enlazadas a H04, H06, H09 y H11 de la evaluación heurística consolidada en la PR #31. Las capturas después quedan pendientes de sus PR de implementación.
 - `revision-heuristica.md`: inspección de las decisiones de retroalimentación y recuperación del prototipo.
 - `estados-por-pantalla.md`: matriz de estados aplicables por ruta, estados compartidos y resultado de las verificaciones automatizadas tras `b9174bd`.
 
-Las capturas son evidencia visual de interfaz; no sustituyen registros de participantes. El protocolo del Entregable 2 encontrado en las ramas disponibles sigue pendiente de aplicación.
+Las capturas son evidencia visual de interfaz; no sustituyen los registros individuales. El protocolo ya se aplicó en una sesión asistida (n=1); faltan dos participantes para completar la muestra prevista.

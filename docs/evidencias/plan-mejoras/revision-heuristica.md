@@ -14,4 +14,4 @@ La auditoría previa registró una lectura inicial de título vacío al entrar a
 
 ## Insumos de pruebas con participantes
 
-No se localizaron hojas de participación completadas, consentimientos ni métricas. El protocolo disponible es una plantilla sin aplicar. No se atribuyen estos hallazgos a participantes ni se reportan tasa de éxito, tiempo o SUS.
+El plan se complementa con una prueba individual asistida (n=1), con consentimiento registrado y una respuesta SUS de 87,5/100. La participante completó T1, T2 y T3 con cuenta ficticia; la navegación recibió ayuda para agilizar el recorrido. Los tiempos anotados fueron 1 s, 11 s y 10 s. El registro y SUS están identificados como `PRUEBA-INDIVIDUAL`. Esta muestra pequeña y asistida aporta una observación inicial, no una medida representativa ni sustituye las dos sesiones adicionales previstas.
