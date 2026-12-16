@@ -14,8 +14,8 @@ Las capturas comparativas usan una vista móvil de 360 × 780 px para los enlace
 - `h04-limitacion-tecnica.png`: aviso añadido en `/admin`; deja visible que el contenido de los PDF no existe en el prototipo. H04 sigue abierto porque no se puede inspeccionar el documento.
 - `h06-despues.png`: diálogo que pide confirmar la empresa antes de aprobarla.
 - `h11-despues.png`: formulario de empresa observada con la información remitida recuperada.
-- H09 no tiene captura posterior: la ruta `/empresa/vacantes/nueva` y su formulario no existen en el checkout, por lo que queda fuera hasta implementar ese flujo.
+- `h09-despues.png`: vacante nueva con lo escrito recuperado al volver.
 - `revision-heuristica.md`: inspección de las decisiones de retroalimentación y recuperación del prototipo.
 - `estados-por-pantalla.md`: matriz de estados aplicables por ruta, estados compartidos y resultado de las verificaciones automatizadas tras `b9174bd`.
 
-Las capturas son evidencia visual de interfaz; no sustituyen los registros individuales. El protocolo ya se aplicó en una sesión asistida (n=1); faltan dos participantes para completar la muestra prevista.
+Las capturas son evidencia visual de interfaz; no sustituyen los registros individuales. Las pruebas con usuarios están en `../pruebas-usuarios/`: tres sesiones, con P02 y P03 provisionales.

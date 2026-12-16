@@ -12,10 +12,12 @@ Fecha de ejecución: 13 de diciembre de 2026. Entorno: prototipo local, Chrome h
 
 ## Prueba individual asistida
 
+Esta sesión es la P01 del Entregable 5, no una adicional.
+
 La participante completó T1 (j-1, vacante híbrida en Manta; 1 s), T2 (guardar «Inmediata» y verificar persistencia; 11 s) y T3 (enviar solicitud a j-6 y comprobar «Enviada»; 10 s). La navegación fue asistida para agilizar el recorrido. Se usó la cuenta ficticia «Candidata graduada»; j-1 ya tenía una postulación previa. Una sola respuesta SUS dio 87,5/100. Véanse las hojas de registro y SUS con código `PRUEBA-INDIVIDUAL`.
 
 La prueba individual asistida del 14/12/2026 completó T1, T2 y T3. Los intentos técnicos previos que dejaron T3 parcial quedan supersedidos por el registro final de la participante; no se cuentan como sesiones adicionales ni como resultados de participantes diferentes.
 
 ## Para completar la evaluación real
 
-Ampliar la muestra con dos sesiones más para alcanzar tres participantes, usando consentimiento, códigos y hojas individuales. La sesión asistida n=1 no permite generalizar los resultados.
+Las sesiones con participantes están en `../pruebas-usuarios/`: hay tres sesiones documentadas en el Entregable 5 (P01, P02 y P03). Las hojas de P02 y P03 son provisionales hasta cotejarlas con los originales, y el tiempo de P01 en la búsqueda también requiere cotejo.
